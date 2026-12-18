@@ -72,7 +72,7 @@ cp.Bold = true;
 cp.ForeColor = Color.DarkBlue;
 cp.Italic = false;
 cp.Underline = UnderlineType.Single;
-cp.StrikeoutType = StrikeoutType.None;
+cp.Strikeout = StrikeoutType.None;
 
 doc.EndUpdateCharacters(cp);
 ```
@@ -276,7 +276,12 @@ if (targetRanges.Length > 0)
 ```csharp
 // Insert a comment on the first paragraph
 DocumentRange commentRange = doc.Paragraphs[0].Range;
-doc.Comments.Create(commentRange, "ReviewerName", "This paragraph needs revision.");
+Comment comment = doc.Comments.Create(commentRange, "ReviewerName", DateTime.Now);
+
+// Comment text is a separate sub-document
+SubDocument commentDoc = comment.BeginUpdate();
+commentDoc.AppendText("This paragraph needs revision.");
+comment.EndUpdate(commentDoc);
 ```
 
 ## Troubleshooting

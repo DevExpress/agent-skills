@@ -114,7 +114,7 @@ class QuickstartDemo
 
                 // ── Data Borders ─────────────────────────────────────────────
                 CellRange dataRange = sheet.Range.FromLTRB(0, dataStartRow, 5, totalsRow);
-                dataRange.Borders.SetInsideBorders(Color.LightGray, BorderLineStyle.Thin);
+                dataRange.Borders.SetAllBorders(Color.LightGray, BorderLineStyle.Thin);
                 dataRange.Borders.SetOutsideBorders(Color.FromArgb(68, 114, 196), BorderLineStyle.Medium);
 
                 // ── Column Widths ────────────────────────────────────────────
@@ -138,13 +138,17 @@ class QuickstartDemo
             {
                 // Configure page setup for a clean PDF
                 sheet.ActiveView.Orientation = PageOrientation.Landscape;
-                var printOpts = sheet.ActiveView.PrintOptions;
+                WorksheetPrintOptions printOpts = sheet.PrintOptions;
                 printOpts.FitToPage = true;
                 printOpts.FitToWidth = 1;
                 printOpts.FitToHeight = 0;
-                sheet.ActiveView.CenterHorizontally = true;
-                sheet.HeaderFooterOptions.OddHeader = "&CQuarterly Report";
-                sheet.HeaderFooterOptions.OddFooter = "&LGenerated: &[Date]&RPage &[Page] of &[Pages]";
+                printOpts.CenterHorizontally = true;
+                // OddHeader/OddFooter are read-only objects: set their sections, not the property.
+                sheet.HeaderFooterOptions.OddHeader.Center = "Quarterly Report";
+                sheet.HeaderFooterOptions.OddFooter.FromLCR(
+                    "Generated: " + HeaderFooterCode.Date,
+                    "",
+                    "Page " + HeaderFooterCode.PageNumber + " of " + HeaderFooterCode.PageTotal);
 
                 string pdfPath = System.IO.Path.ChangeExtension(xlsxPath, ".pdf");
                 workbook.ExportToPdf(pdfPath);

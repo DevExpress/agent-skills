@@ -68,7 +68,6 @@ using DevExpress.UnitConversion;
 // Combine feet and inches, then convert to meters (fluent pattern)
 QuantityValue<Distance> height = (5.0).Feet() + (4.0).Inches();
 Console.WriteLine($"5'4\" = {height.ToMeters().Value:F3} m");      // 1.626 m
-Console.WriteLine($"5'4\" = {height.ToCentimeters().Value:F1} cm"); // 162.6 cm
 Console.WriteLine($"5'4\" = {height.ToElls().Value:F3} ells");
 
 // Using Units.Convert() directly
@@ -83,20 +82,20 @@ Console.WriteLine($"100 ft = {meters:F3} m");   // 30.480 m
 ```csharp
 using DevExpress.UnitConversion;
 
-// Fluent: km to miles
-QuantityValue<Distance> marathon = (42.195).Kilometers();
-Console.WriteLine($"Marathon: {marathon.ToMiles().Value:F3} miles");   // 26.219 miles
+// Fluent: meters to statute miles (42.195 km = 42195 m)
+QuantityValue<Distance> marathon = (42195.0).Meters();
+Console.WriteLine($"Marathon: {marathon.ToMilesStatute().Value:F3} miles");   // 26.219 miles
 
 // Direct: foot to meter
 double m = Units.Distance.Convert(1.0, Distance.Foot, Distance.Meter);
 Console.WriteLine($"1 ft = {m:F4} m");   // 0.3048 m
 
-// Compound: 6 feet 2 inches to centimeters
+// Compound: 6 feet 2 inches to meters
 var tall = (6.0).Feet() + (2.0).Inches();
-Console.WriteLine($"6'2\" = {tall.ToCentimeters().Value:F1} cm");   // 187.9 cm
+Console.WriteLine($"6'2\" = {tall.ToMeters().Value:F3} m");   // 1.880 m
 ```
 
-**Key extension methods**: `.Meters()`, `.Kilometers()`, `.Centimeters()`, `.Millimeters()`, `.Feet()`, `.Inches()`, `.Yards()`, `.Miles()`, `.NauticalMiles()`, `.Ells()`
+**Key extension methods**: `.Meters()`, `.Feet()`, `.Inches()`, `.Yards()`, `.MilesStatute()`, `.MilesNautical()`, `.MilesUSSurvey()`, `.Ells()`, `.Angstroms()` (and `To...()` counterparts). For kilometers, centimeters, and millimeters, see [Kilometers, Centimeters, and Millimeters](../SKILL.md#kilometers-centimeters-and-millimeters).
 
 **Key `Distance` enum values**: `Distance.Meter`, `Distance.Foot`, `Distance.Inch`, `Distance.Yard`, `Distance.MileStatute`, `Distance.MileNautical`
 
@@ -115,14 +114,14 @@ Console.WriteLine($"175 lbs = {w.ToGrams().Value:F0} g");        // 79379 g
 // Fluent: kilograms to pounds and ounces
 QuantityValue<Mass> w2 = (70.0).Kilograms();
 Console.WriteLine($"70 kg = {w2.ToPounds().Value:F2} lbs");      // 154.32 lbs
-Console.WriteLine($"70 kg = {w2.ToOunces().Value:F1} oz");       // 2469.1 oz
+Console.WriteLine($"70 kg = {w2.ToOunceMass().Value:F1} oz");    // 2469.2 oz
 
 // Direct: grams to pounds
 double lbs = Units.Mass.Convert(500.0, Mass.Gram, Mass.Pound);
 Console.WriteLine($"500 g = {lbs:F4} lbs");   // 1.1023 lbs
 ```
 
-**Key extension methods**: `.Grams()`, `.Kilograms()`, `.Milligrams()`, `.Pounds()`, `.Ounces()`, `.Tons()`
+**Key extension methods**: `.Grams()`, `.Kilograms()`, `.Pounds()`, `.OunceMass()`, `.Stones()`, `.Tons()` (US short ton), `.TonsImperial()`
 
 **Key `Mass` enum values**: `Mass.Gram`, `Mass.Pound`, `Mass.Ounce`, `Mass.Ton`, `Mass.TonImperial`, `Mass.Slug`, `Mass.Stone`
 
@@ -165,7 +164,7 @@ double hectares = Units.Area.Convert(10.0, Area.AcreStatute, Area.Hectare);
 Console.WriteLine($"10 acres = {hectares:F4} ha");   // 4.0469 ha
 ```
 
-**Key extension methods**: `.SquareMeters()`, `.SquareFeet()`, `.SquareInches()`, `.SquareYards()`, `.SquareMiles()`, `.Hectares()`, `.Acres()`
+**Key extension methods**: `.SquareMeters()`, `.SquareFeet()`, `.SquareInches()`, `.SquareYards()`, `.SquareMiles()`, `.Hectares()`, `.AcresStatute()`, `.AcresInternational()`
 
 **Key `Area` enum values**: `Area.SquareMeter`, `Area.SquareFoot`, `Area.SquareInch`, `Area.SquareYard`, `Area.SquareMile`, `Area.Hectare`, `Area.AcreStatute`, `Area.AcreInternational`
 
@@ -187,7 +186,7 @@ double bblLiters = Units.Volume.Convert(1.0, Volume.OilBarrel, Volume.Liter);
 Console.WriteLine($"1 bbl = {bblLiters:F2} L");   // 158.99 L
 ```
 
-**Key extension methods**: `.Liters()`, `.Milliliters()`, `.CubicMeters()`, `.CubicFeet()`, `.CubicInches()`, `.Gallons()`, `.Quarts()`, `.Pints()`, `.OuncesFl()`
+**Key extension methods**: `.Liters()`, `.CubicMeters()`, `.CubicFeet()`, `.CubicInches()`, `.Gallons()`, `.Quarts()`, `.Pints()`, `.OuncesFluid()`, `.Cups()`
 
 **Key `Volume` enum values**: `Volume.Liter`, `Volume.CubicMeter`, `Volume.CubicFoot`, `Volume.CubicInch`, `Volume.Gallon`, `Volume.GallonImperial`, `Volume.Quart`, `Volume.QuartImperial`, `Volume.Pint`, `Volume.PintImperial`, `Volume.OunceFluid`, `Volume.OilBarrel`
 
@@ -196,8 +195,8 @@ Console.WriteLine($"1 bbl = {bblLiters:F2} L");   // 158.99 L
 ```csharp
 using DevExpress.UnitConversion;
 
-// Direct: km/h to mph
-double mph = Units.Speed.Convert(100.0, Speed.MetersPerHour, Speed.MilesPerHour);
+// Direct: km/h to mph — MetersPerHour is meters per hour, so 100 km/h = 100,000 m/h
+double mph = Units.Speed.Convert(100_000.0, Speed.MetersPerHour, Speed.MilesPerHour);
 Console.WriteLine($"100 km/h = {mph:F2} mph");   // 62.14 mph
 
 // Direct: knot to m/s
@@ -232,7 +231,7 @@ double hPa = Units.Metric.Convert(pa, MetricPrefix.None, MetricPrefix.Hecto);
 Console.WriteLine($"{pa} Pa = {hPa} hPa");   // 1013.25 hPa
 ```
 
-**`MetricPrefix` enum values**: `MetricPrefix.Tera`, `MetricPrefix.Giga`, `MetricPrefix.Mega`, `MetricPrefix.Kilo`, `MetricPrefix.Hecto`, `MetricPrefix.Deca`, `MetricPrefix.None`, `MetricPrefix.Deci`, `MetricPrefix.Centi`, `MetricPrefix.Milli`, `MetricPrefix.Micro`, `MetricPrefix.Nano`, `MetricPrefix.Pico`, `MetricPrefix.Femto`, `MetricPrefix.Atto`
+**`MetricPrefix` enum values**: `MetricPrefix.Tera`, `MetricPrefix.Giga`, `MetricPrefix.Mega`, `MetricPrefix.Kilo`, `MetricPrefix.Hecto`, `MetricPrefix.Dekao`, `MetricPrefix.None`, `MetricPrefix.Deci`, `MetricPrefix.Centi`, `MetricPrefix.Milli`, `MetricPrefix.Micro`, `MetricPrefix.Nano`, `MetricPrefix.Pico`, `MetricPrefix.Femto`, `MetricPrefix.Atto`
 
 ## Combining Values with Arithmetic
 
@@ -242,13 +241,13 @@ Console.WriteLine($"{pa} Pa = {hPa} hPa");   // 1013.25 hPa
 using DevExpress.UnitConversion;
 
 // Add different units in the same category — result inherits the first operand's unit
-QuantityValue<Distance> total = (42.0).Kilometers() + (195.0).Meters();
-Console.WriteLine($"Marathon: {total.ToMiles().Value:F3} miles");   // 26.219 miles
+QuantityValue<Distance> total = (26.0).MilesStatute() + (385.0).Yards();
+Console.WriteLine($"Marathon: {total.ToMeters().Value:F0} m");   // 42195 m
 
 // Multiply by a scalar
 QuantityValue<Distance> lap = (400.0).Meters();
 QuantityValue<Distance> race = lap * 10;
-Console.WriteLine($"10 laps of 400m = {race.ToKilometers().Value} km");   // 4 km
+Console.WriteLine($"10 laps of 400m = {race.ToMeters().Value} m");   // 4000 m
 
 // Cannot add different categories — compile error:
 // QuantityValue<Distance> d = (1.0).Meters();

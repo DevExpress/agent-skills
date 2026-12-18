@@ -27,7 +27,7 @@
     {
       "name": "dx-office-file-api",
       "source": "./plugins/dx-office-file-api",
-      "description": "DevExpress Office File API skills: Spreadsheet, Word Processing, legacy PDF, new PDF (CTP), Presentation, Barcode, Unit Conversion, Excel Export, Zip, and AI-Powered Extensions for headless .NET document automation."
+      "description": "DevExpress Office File API skills: Spreadsheet, Word Processing, legacy PDF, new PDF, Presentation, Barcode, Unit Conversion, Excel Export, Zip, and AI-Powered Extensions for headless .NET document automation."
     },
     {
       "name": "dx-reporting",

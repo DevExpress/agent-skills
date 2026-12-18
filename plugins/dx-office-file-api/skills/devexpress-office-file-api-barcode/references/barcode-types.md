@@ -22,7 +22,7 @@ Use this when you need to:
 | GS1 Data Matrix | 2D / GS1 | `DataMatrixGS1Options` | GS1-compliant Data Matrix |
 | PDF417 | 2D | `PDF417Options` | Transport, ID cards, large data sets |
 | Aztec Code | 2D | `AztecCodeOptions` | Ticketing, logistics, no quiet zone needed |
-| Micro QR Code | 2D | `MicroQRCodeOptions` | Small labels (v26.1+) |
+| Micro QR Code | 2D | `MicroQRCodeOptions` | Small labels |
 | Intelligent Mail | 2D / Postal | `IntelligentMailOptions` | USPS mail sorting |
 | Code 128 | Linear | `Code128Options` | Alphanumeric; shipping, inventory |
 | Code 39 (USD-3) | Linear | `Code39Options` | Uppercase alphanumeric; general use |
@@ -97,7 +97,7 @@ using System.IO;
 
 var dmOptions = new DataMatrixOptions();
 dmOptions.ModuleSize = 5;
-dmOptions.Padding = new System.Drawing.Padding(5);
+dmOptions.Padding = new DevExpress.Docs.Padding(5);
 dmOptions.BorderWidth = 1;
 dmOptions.CompactionMode = DataMatrixCompactionMode.ASCII;
 
@@ -129,7 +129,7 @@ pdf417Options.TruncateSymbol = false;
 pdf417Options.ErrorCorrectionLevel = PDF417ErrorCorrectionLevel.Level2;
 pdf417Options.BackColor = Color.White;
 pdf417Options.ShowText = false;
-pdf417Options.Padding = new System.Drawing.Padding(5);
+pdf417Options.Padding = new DevExpress.Docs.Padding(5);
 pdf417Options.BorderWidth = 1;
 pdf417Options.BorderColor = Color.Blue;
 
@@ -192,9 +192,9 @@ var epcOptions = new QRCodeEPCOptions();
 epcOptions.BeneficiaryName = "Example GmbH";
 epcOptions.IBAN = "DE89370400440532013000";
 epcOptions.BIC = "COBADEFFXXX";
-epcOptions.TransferAmount = 100.00m;
+epcOptions.TransferAmount = 100.00; // Type: double? (nullable), not decimal
 epcOptions.RemittanceInformation = "Invoice 2025-001";
-epcOptions.ErrorCorrectionLevel = QRCodeErrorCorrectionLevel.M;
+// No ErrorCorrectionLevel property: the EPC standard fixes the level at M
 
 using var stream = new FileStream("epc_qr.png", FileMode.Create, FileAccess.Write);
 using var generator = new BarcodeGenerator(epcOptions);
@@ -203,7 +203,7 @@ generator.Export(string.Empty, stream, DXImageFormat.Png);
 
 ### Micro QR Code
 
-> This barcode type requires DevExpress v26.1+. Reference to be added in a future update.
+See [Micro QR Code](new-barcode-api.md#micro-qr-code).
 
 ---
 
@@ -223,7 +223,7 @@ var code128Options = new Code128Options();
 code128Options.ShowText = true;
 code128Options.Charset = Code128CharacterSet.CharsetB;
 code128Options.AddLeadingZero = true;
-code128Options.Padding = new System.Drawing.Padding(5);
+code128Options.Padding = new DevExpress.Docs.Padding(5);
 code128Options.BorderWidth = 1;
 
 using var stream = new FileStream("code128.png", FileMode.Create, FileAccess.Write);

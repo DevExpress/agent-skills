@@ -37,15 +37,15 @@ using System.Drawing;
 
 Worksheet sheet = workbook.Worksheets[0];
 
-// Single cell — direct property access
-Cell cell = sheet["A1"];
+// Single cell — direct property access (sheet["A1"] returns a CellRange; use Cells for a Cell)
+Cell cell = sheet.Cells["A1"];
 cell.Value = "Bold Title";
 cell.Font.Bold = true;
 cell.Font.Size = 14;
 cell.Font.Name = "Calibri";
 cell.Font.Color = Color.DarkBlue;
 cell.Font.Italic = true;
-cell.Font.Underline = UnderlineType.Single;
+cell.Font.UnderlineType = UnderlineType.Single;
 
 // Range of cells — direct property access (each cell updated individually)
 CellRange range = sheet.Range["B2:D2"];
@@ -100,7 +100,10 @@ range.Borders.SetAllBorders(Color.Black, BorderLineStyle.Thin);
 range.Borders.SetOutsideBorders(Color.Black, BorderLineStyle.Medium);
 
 // Inside borders only (grid lines)
-range.Borders.SetInsideBorders(Color.Gray, BorderLineStyle.Hair);
+range.Borders.InsideHorizontalBorders.LineStyle = BorderLineStyle.Hair;
+range.Borders.InsideHorizontalBorders.Color = Color.Gray;
+range.Borders.InsideVerticalBorders.LineStyle = BorderLineStyle.Hair;
+range.Borders.InsideVerticalBorders.Color = Color.Gray;
 
 // Specific sides
 range.Borders.BottomBorder.LineStyle = BorderLineStyle.Double;
@@ -113,7 +116,7 @@ range.Borders.SetAllBorders(Color.Empty, BorderLineStyle.None);
 ### Alignment
 
 ```csharp
-Cell cell = sheet["A1"];
+Cell cell = sheet.Cells["A1"];
 cell.Alignment.Horizontal = SpreadsheetHorizontalAlignment.Center;
 cell.Alignment.Vertical = SpreadsheetVerticalAlignment.Center;
 cell.Alignment.WrapText = true;
@@ -191,30 +194,42 @@ sheet.Rows.AutoFit(0, 10); // Rows 1 through 11 (0-based)
 ConditionalFormattingCollection cf = sheet.ConditionalFormattings;
 
 // Cells > 1000 → green background
-var rule = cf.AddCellIs(sheet.Range["B2:B100"],
-    ConditionalFormattingOperator.GreaterThan, "1000");
+ExpressionConditionalFormatting rule = cf.AddExpressionConditionalFormatting(
+    sheet.Range["B2:B100"], ConditionalFormattingExpressionCondition.GreaterThan, "1000");
 rule.Formatting.Fill.BackgroundColor = Color.LightGreen;
 
 // Cells between 500 and 1000 → yellow
-var rule2 = cf.AddCellIs(sheet.Range["B2:B100"],
-    ConditionalFormattingOperator.Between, "500", "1000");
+RangeConditionalFormatting rule2 = cf.AddRangeConditionalFormatting(
+    sheet.Range["B2:B100"], ConditionalFormattingRangeCondition.Inside, "500", "1000");
 rule2.Formatting.Fill.BackgroundColor = Color.LightYellow;
 
+// Scale points: lowest/highest value in the range, and the 50th percentile
+ConditionalFormattingValue minPoint = cf.CreateValue(ConditionalFormattingValueType.MinMax);
+ConditionalFormattingValue maxPoint = cf.CreateValue(ConditionalFormattingValueType.MinMax);
+ConditionalFormattingValue midPoint = cf.CreateValue(ConditionalFormattingValueType.Percentile, "50");
+
 // Data bars
-cf.AddDataBar(sheet.Range["C2:C20"], Color.CornflowerBlue);
+cf.AddDataBarConditionalFormatting(sheet.Range["C2:C20"], minPoint, maxPoint, Color.CornflowerBlue);
 
 // Two-color scale (red → green)
-cf.AddColorScale2(sheet.Range["D2:D20"], Color.Red, Color.Green);
+cf.AddColorScale2ConditionalFormatting(sheet.Range["D2:D20"],
+    minPoint, Color.Red, maxPoint, Color.Green);
 
 // Three-color scale (red → yellow → green)
-cf.AddColorScale3(sheet.Range["E2:E20"], Color.Red, Color.Yellow, Color.Green);
+cf.AddColorScale3ConditionalFormatting(sheet.Range["E2:E20"],
+    minPoint, Color.Red, midPoint, Color.Yellow, maxPoint, Color.Green);
 
-// Icon set
-cf.AddIconSet(sheet.Range["F2:F20"], IconSetType.Arrows3);
+// Icon set — one threshold per icon (percent of the range)
+ConditionalFormattingIconSetValue[] iconPoints = {
+    cf.CreateIconSetValue(ConditionalFormattingValueType.Percent, "0", ConditionalFormattingValueOperator.GreaterOrEqual),
+    cf.CreateIconSetValue(ConditionalFormattingValueType.Percent, "33", ConditionalFormattingValueOperator.GreaterOrEqual),
+    cf.CreateIconSetValue(ConditionalFormattingValueType.Percent, "67", ConditionalFormattingValueOperator.GreaterOrEqual)
+};
+cf.AddIconSetConditionalFormatting(sheet.Range["F2:F20"], IconSetType.Arrows3, iconPoints);
 
 // Top/bottom ranked values — highlight top 10
-var topRule = cf.AddTopBottom(sheet.Range["G2:G20"],
-    ConditionalFormattingTopBottomType.Top, 10, false);
+RankConditionalFormatting topRule = cf.AddRankConditionalFormatting(sheet.Range["G2:G20"],
+    ConditionalFormattingRankCondition.TopByRank, 10);
 topRule.Formatting.Fill.BackgroundColor = Color.LightBlue;
 ```
 
@@ -297,7 +312,7 @@ To apply formatting to a portion of an existing cell value, use `Characters(star
 
 ```csharp
 // Set the cell value and base font first
-Cell cell = sheet["B2"];
+Cell cell = sheet.Cells["B2"];
 cell.Value = "Rich text formatting";
 cell.Font.Name = "Arial";
 cell.Font.Size = 14;

@@ -1,13 +1,13 @@
 # New Barcode Generation API — DevExpress.Docs.Barcode
 
-**v26.1+** — Modern barcode API in the `DevExpress.Docs.Barcode` namespace (NuGet: `DevExpress.Docs.Barcode`).
+Modern barcode API in the `DevExpress.Docs.Barcode` namespace (NuGet: `DevExpress.Docs.Barcode`).
 
 ## When You Need to:
 - Generate barcode images for any supported symbology with the new API
 - Use the fluent builder pattern to configure barcodes in a type-safe, chainable way
 - Export barcodes asynchronously to streams or get `DXImage` objects
 - Migrate from the legacy `DevExpress.BarCodes` namespace
-- Use Micro QR Code (v26.1+ only)
+- Use Micro QR Code
 
 ## Installation
 
@@ -128,7 +128,7 @@ using var generator = new BarcodeGenerator(new Code128Options());
 generator.ExportToPdf("12345678", output);
 ```
 
-## Micro QR Code (v26.1+)
+## Micro QR Code
 
 Micro QR Code produces a compact 2D barcode for small labels.
 

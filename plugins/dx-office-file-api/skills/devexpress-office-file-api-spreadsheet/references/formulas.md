@@ -48,7 +48,7 @@ string formula = sheet["B4"].FormulaInvariant;
 Console.WriteLine(formula); // "=SUM(B2:B3)"
 
 // Read the calculated value
-double result = (double)sheet["B4"].Value;
+double result = sheet["B4"].Value.NumericValue;
 ```
 
 ### Trigger Calculation
@@ -227,12 +227,14 @@ Parse and analyze formula expression trees:
 ```csharp
 using DevExpress.Spreadsheet;
 using DevExpress.Spreadsheet.Formulas;
+using DevExpress.Spreadsheet.Functions; // ParameterValue
 
 // Access the formula engine
 FormulaEngine engine = workbook.FormulaEngine;
 
 // Parse a formula string into an expression tree
-ExpressionContext context = new ExpressionContext(sheet, sheet["A1"]);
+// Context = zero-based column and row of the cell that hosts the formula (A1 here)
+ExpressionContext context = new ExpressionContext(0, 0, sheet);
 ParsedExpression parsed = engine.Parse("=SUM(A1:A10)+B1", context);
 
 // Get all cell ranges referenced in the formula
@@ -244,7 +246,7 @@ foreach (CellRange r in refs)
 string formulaText = parsed.ToString(context);
 
 // Evaluate a formula string against a context
-CellValue result = engine.Evaluate("=SUM(A1:A5)", context);
+ParameterValue result = engine.Evaluate("=SUM(A1:A5)", context);
 Console.WriteLine(result.NumericValue);
 ```
 
@@ -258,7 +260,7 @@ Console.WriteLine(result.NumericValue);
 | `DocumentSettings.Calculation.EnableMultiThreading` | `true` | Use multiple threads for calculation |
 | `Options.CalculationEngineType` | `Recursive` (Workbook) | Chain-based (UI) or Recursive (server) |
 
-## Dynamic Array Formulas (v26.1+)
+## Dynamic Array Formulas
 
 Dynamic array formulas spill results into adjacent cells automatically. Assign them without the leading `=` to `DynamicArrayFormula` (localized) or `DynamicArrayFormulaInvariant` (portable):
 
@@ -268,12 +270,12 @@ worksheet["A1"].DynamicArrayFormula = "SORT(C1:C10)";
 workbook.Calculate();
 
 // Read the spilled range
-CellRange spillRange = worksheet["A1"].GetSpillRange();
+CellRange spillRange = worksheet.Cells["A1"].GetDynamicArrayFormulaRange(); // defined on Cell
 foreach (Cell cell in spillRange)
     Console.WriteLine(cell.Value);
 ```
 
-### Supported Dynamic Array Functions (v26.1+)
+### Supported Dynamic Array Functions
 
 | Function | Description |
 |----------|-------------|

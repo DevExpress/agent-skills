@@ -1,7 +1,5 @@
 # Migrate from PdfDocumentProcessor to PdfDocument
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## Overview
 
 The new `DevExpress.Docs.Pdf` namespace replaces the legacy `DevExpress.Pdf` namespace. Both are available side by side — you can migrate incrementally.
@@ -75,8 +73,8 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor()) {
 using DevExpress.Docs.Pdf;
 using System.Drawing;
 
-using (PdfDocument document = new PdfDocument(
-    File.OpenRead("Result.pdf"), new LoadOptions())) {
+using (FileStream input = File.OpenRead("Result.pdf"))
+using (PdfDocument document = new PdfDocument(input, new LoadOptions())) {
 
     // Annotations — direct typed access
     Page page = document.Pages[0];
@@ -98,7 +96,8 @@ using (PdfDocument document = new PdfDocument(
     for (int i = 0; i < document.Pages.Count; i++)
         document.Pages[i].Fragments.Add(watermark);
 
-    document.Save(new FileStream("Result_1.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result_1.pdf"))
+        document.Save(output);
 }
 ```
 
@@ -201,6 +200,23 @@ using (PdfDocument document = new PdfDocument(
 | `DevExpress.Pdf.Xmp.XmpMetadata` | `DevExpress.Docs.Pdf.XmpMetadata` |
 | `DevExpress.Pdf.Xmp.XmpSimpleNode` | `DevExpress.Docs.Pdf.XmpValue` |
 | `DevExpress.Pdf.Xmp.XmpArray` | `XmpBoolArray` / `XmpDateArray` / `XmpStringArray` |
+
+### Signatures, Compliance, Optimization, and Navigation
+
+| Legacy | New |
+|--------|-----|
+| `PdfDocumentSigner.SaveDocument(stream, PdfSignatureBuilder[])` | `PdfDocument.AddSignature(SignatureField, SignatureOptions)`, then `Save` |
+| `Pkcs7Signer` | `Pkcs7DocumentSigner` with `SignatureOptions` (see [digital-signatures.md](digital-signatures.md)) |
+| `PdfDocumentSigner.GetSignatureInfo()` | `PdfDocument.GetSignatures()` |
+| `PdfDocumentSigner.GetPdfPkcs7Signature(name)` / `PdfPkcs7Signature` | `PdfSignatureValidator.GetPkcs7Signature(name)` / `Pkcs7Signature` |
+| `PdfDocumentConverter.Convert(PdfCompatibility)` | `PdfDocument.ConvertToPdfA(PdfACompatibility)` |
+| `PdfDocumentProcessor.OptimizeDocument(PdfOptimizationOptions)` | `PdfDocument.Optimize(OptimizationOptions)` |
+| `PdfImageCompressionOptions` | `ImageCompressionOptions` |
+| `PdfDocumentProcessor.Document.Bookmarks` (`PdfBookmark`) | `PdfDocument.Bookmarks` (`Bookmark`) |
+| `PdfDocumentProcessor.CreateBitmap` / `CreateDXBitmap` / `CreateSvgImage` | `PdfDocument.ExportToImages(ImageExportOptions, params int[])` |
+| `PdfDocumentProcessor.CheckFormFieldNameCollisions` | `PdfDocument.GetFieldNameCollisions()` |
+
+Legacy page numbers start at 1 (`CreateBitmap(1, ...)` is the first page); `ExportToImages` takes zero-based page indexes.
 
 ## Coexistence
 

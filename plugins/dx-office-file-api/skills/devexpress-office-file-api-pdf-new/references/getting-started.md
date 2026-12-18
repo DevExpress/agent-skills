@@ -1,11 +1,9 @@
-# Getting Started with DevExpress New PDF Document API (CTP)
-
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
+# Getting Started with DevExpress New PDF Document API
 
 ## System Requirements
 
-- .NET 8.0 / 9.0 / 10.0+ or .NET Framework 4.7.2+
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ or .NET Framework 4.7.2+
+- Visual Studio 2026+ or JetBrains Rider
 - A valid DevExpress license
 
 ## Installation
@@ -24,12 +22,12 @@ Install-Package DevExpress.Docs.Pdf
 
 ### .NET Framework DLL References (alternative to NuGet)
 
-- `DevExpress.Docs.Pdf.v26.1.dll`
-- `DevExpress.Data.v26.1.dll`
-- `DevExpress.Drawing.v26.1.dll`
-- `DevExpress.Printing.v26.1.Core.dll`
-- `DevExpress.Office.v26.1.Core.dll`
-- `DevExpress.Docs.Core.v26.1.dll`
+- `DevExpress.Docs.Pdf.v26.2.dll`
+- `DevExpress.Data.v26.2.dll`
+- `DevExpress.Drawing.v26.2.dll`
+- `DevExpress.Printing.v26.2.Core.dll`
+- `DevExpress.Office.v26.2.Core.dll`
+- `DevExpress.Docs.Core.v26.2.dll`
 
 ## Key Namespaces
 
@@ -148,13 +146,14 @@ using DevExpress.Docs.Pdf;
 using System.IO;
 
 // Open for reading and writing
-using (PdfDocument doc = new PdfDocument(
-    new FileStream("input.pdf", FileMode.Open, FileAccess.ReadWrite))) {
+using (FileStream docInput = File.OpenRead("input.pdf"))
+using (PdfDocument doc = new PdfDocument(docInput)) {
     // Access pages
     int pageCount = doc.Pages.Count;
     Page firstPage = doc.Pages[0];
     // ... modify document ...
-    doc.Save(new FileStream("output.pdf", FileMode.Create));
+    using (FileStream output = File.Create("output.pdf"))
+        doc.Save(output);
 }
 ```
 
@@ -163,12 +162,13 @@ using (PdfDocument doc = new PdfDocument(
 ```csharp
 using DevExpress.Docs.Pdf;
 
-using (PdfDocument doc = new PdfDocument(
-    File.OpenRead("protected.pdf"),
+using (FileStream input = File.OpenRead("protected.pdf"))
+using (PdfDocument doc = new PdfDocument(input,
     new LoadOptions { Password = "userPassword" })) {
     // Work with the document
     doc.RemoveEncryption();
-    doc.Save(new FileStream("unprotected.pdf", FileMode.Create));
+    using (FileStream output = File.Create("unprotected.pdf"))
+        doc.Save(output);
 }
 ```
 

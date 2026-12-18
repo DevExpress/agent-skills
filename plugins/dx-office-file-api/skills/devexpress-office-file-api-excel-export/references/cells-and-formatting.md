@@ -222,7 +222,7 @@ using (IXlRow row = sheet.CreateRow())
 ```csharp
 // URL hyperlink on a cell
 XlHyperlink link = new XlHyperlink();
-link.Range = XlCellRange.FromLTRB(0, row.RowIndex, 0, row.RowIndex);
+link.Reference = XlCellRange.FromLTRB(0, row.RowIndex, 0, row.RowIndex);
 link.TargetUri = "https://www.devexpress.com";
 link.Tooltip = "Visit DevExpress";
 sheet.Hyperlinks.Add(link);
@@ -276,7 +276,7 @@ XlConditionalFormatting cf = new XlConditionalFormatting();
 cf.Ranges.Add(XlCellRange.FromLTRB(1, 1, 1, 10)); // column B
 
 XlCondFmtRuleDataBar dataBarRule = new XlCondFmtRuleDataBar();
-dataBarRule.Color = XlColor.FromTheme(XlThemeColor.Accent1, 0.0);
+dataBarRule.FillColor = XlColor.FromTheme(XlThemeColor.Accent1, 0.0);
 cf.Rules.Add(dataBarRule);
 
 sheet.ConditionalFormattings.Add(cf);

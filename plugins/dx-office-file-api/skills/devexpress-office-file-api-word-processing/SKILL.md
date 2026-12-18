@@ -182,7 +182,7 @@ When you need to:
 - Print a document with the default or custom printer settings
 - Configure print options (page background, comment display)
 
-### Safer Document Processing (v26.1+)
+### Safer Document Processing
 Refer to [references/safe-document-processing.md](references/safe-document-processing.md)
 
 When you need to:
@@ -237,7 +237,7 @@ When you need to:
 - Add page breaks within a section
 
 ### Digital Signing
-> ⚠️ This feature requires DevExpress v26.1+. Reference to be added in a future update.
+> ⚠️ Reference to be added in a future update.
 
 ## Quick Start Example
 
@@ -361,11 +361,9 @@ using (var server = new RichEditDocumentServer())
 {
     server.LoadDocument("template.docx", DocumentFormat.Docx);
 
-    // Assign data source (DataTable, DataSet, or object collection)
-    server.Document.MailMergeDataSource = myDataTable;
-
     // Configure and execute
     MailMergeOptions options = server.CreateMailMergeOptions();
+    options.DataSource = myDataTable; // DataTable, DataSet, or object collection
     options.MergeMode = MergeMode.NewSection;
     server.MailMerge(options, "output.docx", DocumentFormat.Docx);
 }

@@ -125,9 +125,13 @@ Charts require activating cross-platform chart support before creating a `RichEd
 ```csharp
 using DevExpress.Office.Services;
 using DevExpress.XtraSpreadsheet.Services;
+using DevExpress.XtraRichEdit;
 using DevExpress.XtraRichEdit.API.Native;
 using DevExpress.Spreadsheet.Charts;
 using DevExpress.Spreadsheet;
+// Both Spreadsheet and RichEdit define Shape and DocumentFormat — use aliases
+using Shape = DevExpress.XtraRichEdit.API.Native.Shape;
+using DocumentFormat = DevExpress.XtraRichEdit.DocumentFormat;
 
 // Call ONCE before creating RichEditDocumentServer
 OfficeCharts.Instance.ActivateCrossPlatformCharts();

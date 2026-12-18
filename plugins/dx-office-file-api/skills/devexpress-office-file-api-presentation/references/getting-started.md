@@ -117,11 +117,11 @@ using System.IO;
 
 // Save to a file
 FileStream outputStream = new FileStream(@"C:\Documents\output.pptx", FileMode.Create);
-presentation.SaveDocument(outputStream);
+presentation.Save(outputStream);
 outputStream.Dispose();
 
 // Save with explicit format
-presentation.SaveDocument(outputStream, DocumentFormat.Pptx);
+presentation.Save(outputStream, DocumentFormat.Pptx);
 ```
 
 The default save format is PPTX. Use the `DocumentFormat` enum to specify a different format.
@@ -178,7 +178,7 @@ presentation.HeaderFooterManager.AddFooterPlaceholder(presentation.Slides, "Conf
 
 // Step 7: Save as .pptx
 using FileStream outStream = new FileStream("quarterly-report.pptx", FileMode.Create);
-presentation.SaveDocument(outStream);
+presentation.Save(outStream);
 
 Console.WriteLine("Presentation saved: quarterly-report.pptx");
 ```

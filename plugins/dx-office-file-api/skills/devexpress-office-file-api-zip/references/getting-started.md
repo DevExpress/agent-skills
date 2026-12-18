@@ -243,7 +243,7 @@ using (MemoryStream ms = new MemoryStream())
 }
 ```
 
-## Secure ZIP Policy (v26.1+)
+## Secure ZIP Policy
 
 `SecureZipPolicy` (`DevExpress.Utils.Zip.SecureZipPolicy`) protects against ZIP-based attack vectors by enforcing resource limits. Build a `SecureZipPolicy.ResourceLimits` with its fluent factory methods and pass it to a `ZipArchive.Read()` overload.
 
@@ -275,7 +275,7 @@ using (ZipArchive archive = ZipArchive.Read("untrusted.zip", limits))
 
 To change limits application-wide, call `SecureZipPolicy.SetSizeLimits`, `SetCountAndDepthLimits`, or `SetCompressionLimits`. A limit violation throws `ResourceLimitViolationException`; to skip an entry instead, set `e.Throw = false` in the `SecureZipPolicy.ResourceLimitViolation` handler. Path traversal, absolute paths, reserved device names, and similar trust-boundary checks throw `TrustBoundaryViolationException`, which cannot be suppressed; handle `SecureZipPolicy.TrustBoundaryViolation` to log them. See [ZIP Security Policy](https://docs.devexpress.com/OfficeFileAPI/405924).
 
-> **Note**: `SecureZipPolicy` is new in v26.1 and enforces security best practices for applications that process ZIP files from untrusted sources (user uploads, email attachments). For confirmed API details, use the DxDocs MCP: `devexpress_docs_search(technology="Compression", query="SecureZipPolicy")`.
+> **Note**: `SecureZipPolicy` enforces security best practices for applications that process ZIP files from untrusted sources (user uploads, email attachments). For confirmed API details, use the DxDocs MCP: `devexpress_docs_search(technology="Compression", query="SecureZipPolicy")`.
 
 ## What to Learn Next
 

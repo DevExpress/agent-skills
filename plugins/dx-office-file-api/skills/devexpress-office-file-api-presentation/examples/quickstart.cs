@@ -158,7 +158,7 @@ public class Program
         string outputPath = "output.pptx";
         using (FileStream outStream = new FileStream(outputPath, FileMode.Create, FileAccess.ReadWrite))
         {
-            presentation.SaveDocument(outStream);
+            presentation.Save(outStream);
         }
 
         Console.WriteLine($"Presentation saved to: {Path.GetFullPath(outputPath)}");

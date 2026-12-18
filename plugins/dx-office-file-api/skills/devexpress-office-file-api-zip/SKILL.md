@@ -114,7 +114,7 @@ When you need to:
 - Create your first ZIP archive from a directory
 - Extract an archive to a folder
 - See complete compilable examples for both operations
-- Apply `SecureZipPolicy.ResourceLimits` to protect against untrusted ZIP files (v26.1+)
+- Apply `SecureZipPolicy.ResourceLimits` to protect against untrusted ZIP files
 
 ## Quick Start Example
 

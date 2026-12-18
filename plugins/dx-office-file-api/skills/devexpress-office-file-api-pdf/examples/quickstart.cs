@@ -36,27 +36,24 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
         // Step 4: Draw a title string inside the banner (white text).
         // DXFont(familyName, emSize) — emSize is in points.
-        using (DXFont titleFont = new DXFont("Arial", 22, DXFontStyle.Bold))
-        {
-            graph.DrawString(
-                "DevExpress PDF Document API",
-                titleFont,
-                new DXSolidBrush(Color.White),
-                45f,   // X — left margin inside banner
-                712f); // Y — baseline from bottom; ~midpoint of the banner
-        }
+        // DXFont is not IDisposable, so do not wrap it in a using block.
+        DXFont titleFont = new DXFont("Arial", 22, DXFontStyle.Bold);
+        graph.DrawString(
+            "DevExpress PDF Document API",
+            titleFont,
+            new DXSolidBrush(Color.White),
+            45f,   // X — left margin inside banner
+            712f); // Y — baseline from bottom; ~midpoint of the banner
 
         // Step 5: Draw a body paragraph below the banner.
-        using (DXFont bodyFont = new DXFont("Arial", 12))
-        {
-            graph.DrawString(
-                "This PDF was created programmatically without Adobe Acrobat " +
-                "using the DevExpress PDF Document API (v25.2).",
-                bodyFont,
-                new DXSolidBrush(Color.Black),
-                30f,   // X
-                660f); // Y — below the banner
-        }
+        DXFont bodyFont = new DXFont("Arial", 12);
+        graph.DrawString(
+            "This PDF was created programmatically without Adobe Acrobat " +
+            "using the DevExpress PDF Document API.",
+            bodyFont,
+            new DXSolidBrush(Color.Black),
+            30f,   // X
+            660f); // Y — below the banner
 
         // Step 6: Draw a rectangle border around the body area.
         graph.DrawRectangle(

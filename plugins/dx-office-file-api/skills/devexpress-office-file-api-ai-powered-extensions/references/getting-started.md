@@ -167,6 +167,9 @@ var app = builder.Build();
 Then inject `IAIDocProcessingService` into your controllers or Razor components:
 
 ```csharp
+using DevExpress.AIIntegration.Docs; // IAIDocProcessingService
+using Microsoft.AspNetCore.Mvc;      // ControllerBase
+
 public class MyDocumentController : ControllerBase
 {
     private readonly IAIDocProcessingService _docService;

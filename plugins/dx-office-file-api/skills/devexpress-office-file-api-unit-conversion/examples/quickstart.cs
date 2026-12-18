@@ -24,17 +24,22 @@ Console.WriteLine();
 // ─────────────────────────────────────────────────────────────────────────────
 Console.WriteLine("--- Distance / Length ---");
 
-// Fluent: combine feet + inches, convert to meters and centimeters
+// No km/cm/mm units: use meters + Units.Metric (SKILL.md, "Kilometers, Centimeters, and Millimeters").
+
+// Fluent: combine feet + inches, convert to meters; prefix-convert meters to centimeters
 QuantityValue<Distance> height = (5.0).Feet() + (11.0).Inches();
-Console.WriteLine($"5'11\" = {height.ToMeters().Value:F3} m  ({height.ToCentimeters().Value:F1} cm)");
+double heightMeters = height.ToMeters().Value;
+double heightCm = Units.Metric.Convert(heightMeters, MetricPrefix.None, MetricPrefix.Centi);
+Console.WriteLine($"5'11\" = {heightMeters:F3} m  ({heightCm:F1} cm)");
 
-// Fluent: marathon distance in km → miles
-QuantityValue<Distance> marathon = (42.195).Kilometers();
-Console.WriteLine($"42.195 km = {marathon.ToMiles().Value:F3} miles");
+// Fluent: marathon distance (42.195 km = 42195 m) → statute miles
+QuantityValue<Distance> marathon = (42195.0).Meters();
+Console.WriteLine($"42.195 km = {marathon.ToMilesStatute().Value:F3} miles");
 
-// Fluent: metric prefix chain — millimeters → meters → kilometers
-QuantityValue<Distance> road = (1500.0).Millimeters();
-Console.WriteLine($"1500 mm = {road.ToMeters().Value} m = {road.ToKilometers().Value} km");
+// Metric prefixes: millimeters → meters → kilometers
+double roadMeters = Units.Metric.Convert(1500.0, MetricPrefix.Milli, MetricPrefix.None);
+double roadKm = Units.Metric.Convert(roadMeters, MetricPrefix.None, MetricPrefix.Kilo);
+Console.WriteLine($"1500 mm = {roadMeters} m = {roadKm} km");
 
 // Direct scalar: foot → meter
 double oneFoot = Units.Distance.Convert(1.0, Distance.Foot, Distance.Meter);
@@ -57,11 +62,11 @@ Console.WriteLine($"180 lbs = {bodyWeight.ToKilograms().Value:F2} kg  ({bodyWeig
 
 // Fluent: kilograms to pounds and ounces
 QuantityValue<Mass> parcel = (2.5).Kilograms();
-Console.WriteLine($"2.5 kg = {parcel.ToPounds().Value:F3} lbs  ({parcel.ToOunces().Value:F2} oz)");
+Console.WriteLine($"2.5 kg = {parcel.ToPounds().Value:F3} lbs  ({parcel.ToOunceMass().Value:F2} oz)");
 
-// Fluent: metric ton to pounds
-QuantityValue<Mass> cargo = (1.0).Tons();
-Console.WriteLine($"1 metric ton = {cargo.ToPounds().Value:F2} lbs");
+// Fluent: Tons() is the US short ton (2000 lb); for a metric ton use (1000.0).Kilograms()
+QuantityValue<Mass> cargo = (1000.0).Kilograms();
+Console.WriteLine($"1 metric ton = {cargo.ToPounds().Value:F2} lbs  ({cargo.ToTons().Value:F4} US short tons)");
 
 // Direct scalar: grams to pounds
 double lbs500g = Units.Mass.Convert(500.0, Mass.Gram, Mass.Pound);
@@ -104,8 +109,9 @@ Console.WriteLine("--- Area ---");
 QuantityValue<Area> livingRoom = (25.0).SquareMeters();
 Console.WriteLine($"25 m² = {livingRoom.ToSquareFeet().Value:F2} ft²");
 
-// Fluent: acres to hectares (using fluent, then reading value)
-QuantityValue<Area> field = (10.0).Acres();
+// Fluent: international acres to hectares (there is no plain Acres(); use
+// AcresInternational() or AcresStatute())
+QuantityValue<Area> field = (10.0).AcresInternational();
 Console.WriteLine($"10 acres = {field.ToHectares().Value:F4} ha");
 
 // Direct scalar: statute acres to hectares
@@ -153,8 +159,10 @@ Console.WriteLine();
 // ─────────────────────────────────────────────────────────────────────────────
 Console.WriteLine("--- Speed ---");
 
-// Direct scalar: km/h to mph (MetersPerHour is km/h in this API)
-double mph = Units.Speed.Convert(100.0, Speed.MetersPerHour, Speed.MilesPerHour);
+// Direct scalar: km/h to mph. There is no km/h unit: MetersPerHour is meters per hour,
+// so convert km/h to m/h first (100 km/h = 100,000 m/h).
+double metersPerHour = Units.Metric.Convert(100.0, MetricPrefix.Kilo, MetricPrefix.None);
+double mph = Units.Speed.Convert(metersPerHour, Speed.MetersPerHour, Speed.MilesPerHour);
 Console.WriteLine($"100 km/h = {mph:F2} mph");
 
 // Direct scalar: knot to m/s
@@ -166,7 +174,7 @@ double windMph = Units.Speed.Convert(10.0, Speed.MetersPerSecond, Speed.MilesPer
 Console.WriteLine($"10 m/s = {windMph:F2} mph");
 
 // Batch array conversion in-place
-double[] speeds = { 30.0, 60.0, 90.0, 120.0 };  // km/h
+double[] speeds = { 30_000.0, 60_000.0, 90_000.0, 120_000.0 };  // 30–120 km/h, in meters per hour
 Units.Speed.Convert(speeds, Speed.MetersPerHour, Speed.MilesPerHour);
 Console.Write("Speed table (mph): ");
 Console.WriteLine(string.Join(", ", Array.ConvertAll(speeds, s => $"{s:F1}")));
@@ -176,7 +184,7 @@ Console.WriteLine();
 // ─────────────────────────────────────────────────────────────────────────────
 // 7. METRIC PREFIXES
 //    Converter: Units.Metric  |  Enum: MetricPrefix
-//    Values: Tera, Giga, Mega, Kilo, Hecto, Deca, None (=1),
+//    Values: Tera, Giga, Mega, Kilo, Hecto, Dekao, None (=1),
 //            Deci, Centi, Milli, Micro, Nano, Pico, Femto, Atto
 // ─────────────────────────────────────────────────────────────────────────────
 Console.WriteLine("--- Metric Prefixes ---");

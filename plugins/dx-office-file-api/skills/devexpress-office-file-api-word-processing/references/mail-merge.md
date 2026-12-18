@@ -17,8 +17,8 @@ Use this when you need to:
 | Class/Interface | Purpose |
 |----------------|---------|
 | `RichEditDocumentServer` | Hosts the template and executes the merge |
-| `Document.MailMergeDataSource` | Property to set the flat data source |
-| `MailMergeOptions` | Configures the merge operation (output format, range, region tags) |
+| `RichEditDocumentServer.Options.MailMerge.DataSource` | Property to set the data source on the server (preview and default for merges) |
+| `MailMergeOptions` | Configures the merge operation (`DataSource`, `MergeMode`, record range, region tags) |
 | `Field` | Represents a document field (MERGEFIELD, DOCVARIABLE, etc.) |
 | `FieldCollection.Create()` | Programmatically inserts fields into a template |
 | `MailMergeRegionInfo` | Describes the master-detail region hierarchy |
@@ -67,15 +67,15 @@ customers.Columns.Add("Email");
 customers.Rows.Add("Alice", "Smith", "alice@example.com");
 customers.Rows.Add("Bob", "Jones", "bob@example.com");
 
-// Assign data source
-server.Document.MailMergeDataSource = customers;
+// Assign data source (used by server.MailMerge() and for previewing merged data)
+server.Options.MailMerge.DataSource = customers;
 ```
 
 ### Object Collection
 
 ```csharp
 List<Customer> customers = GetCustomers(); // IEnumerable<T>
-server.Document.MailMergeDataSource = customers;
+server.Options.MailMerge.DataSource = customers;
 ```
 
 ### DataSet (for Master-Detail)
@@ -83,9 +83,11 @@ server.Document.MailMergeDataSource = customers;
 For master-detail reports, pass the `DataSet` directly as the data source. The template region names must match the `DataTable` names in the `DataSet`.
 
 ```csharp
+using System.Data;
+
 DataSet orderData = LoadOrderData(); // Contains "Orders" and "OrderDetails" tables
 // Add relation: orderData.Relations.Add("Orders_OrderDetails", ...)
-server.Document.MailMergeDataSource = orderData;
+server.Options.MailMerge.DataSource = orderData;
 ```
 
 ## Step 4: Define Master-Detail Regions
@@ -146,8 +148,12 @@ using (FileStream outputStream = new FileStream("output.docx", FileMode.Create))
 ### Merge to PDF
 
 ```csharp
-server.MailMerge(mergeOptions, "output.pdf", DocumentFormat.Pdf);
-// Or export via ExportToPdf after merging to a new server instance
+// DocumentFormat has no PDF value: merge into another document, then export it
+using (var resultServer = new RichEditDocumentServer())
+{
+    server.MailMerge(mergeOptions, resultServer.Document);
+    resultServer.ExportToPdf("output.pdf");
+}
 ```
 
 ### Merge a Single Record

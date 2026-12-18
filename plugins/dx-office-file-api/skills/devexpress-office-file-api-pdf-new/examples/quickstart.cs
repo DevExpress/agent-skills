@@ -1,6 +1,5 @@
-// DevExpress.Docs.Pdf — New PDF Document API (CTP) Quick Start Example
+// DevExpress.Docs.Pdf — New PDF Document API Quick Start Example
 // NuGet: dotnet add package DevExpress.Docs.Pdf
-// NOTE: This is a Community Technology Preview. Do not use in mission-critical production applications.
 
 using DevExpress.Docs.Pdf;
 using DevExpress.Drawing;

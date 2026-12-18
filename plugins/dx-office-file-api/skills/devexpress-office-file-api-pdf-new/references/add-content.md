@@ -1,7 +1,5 @@
 # Add Content to PDF Pages
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## When you need to:
 - Add single-line or formatted text to a PDF page
 - Add multiline/wrapped text (paragraph)
@@ -39,7 +37,8 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
         Font = new TextFont("Courier New"),
     };
     page.AddFragment(text);
-    pdfDocument.Save(new FileStream("Result.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -58,7 +57,9 @@ Using pdfDocument As New PdfDocument()
         .Font = New TextFont("Courier New")
     }
     page.AddFragment(text)
-    pdfDocument.Save(New FileStream("Result.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Result.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 
@@ -102,7 +103,8 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
         },
     };
     page.Fragments.Add(multiLine);
-    pdfDocument.Save(new FileStream("Result.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -128,7 +130,9 @@ Using pdfDocument As New PdfDocument()
         }
     }
     page.Fragments.Add(multiLine)
-    pdfDocument.Save(New FileStream("Result.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Result.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 
@@ -150,7 +154,8 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
         SkewX = 20,
     };
     page.Fragments.Add(image);
-    pdfDocument.Save(new FileStream("Result.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -168,7 +173,9 @@ Using pdfDocument As New PdfDocument()
         .SkewX = 20
     }
     page.Fragments.Add(image)
-    pdfDocument.Save(New FileStream("Result.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Result.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 
@@ -222,7 +229,8 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
         Action = PathShapeAction.FillAndStroke
     });
 
-    pdfDocument.Save(new FileStream("Result.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -285,7 +293,8 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
     formFragment2.Location = new PointF(100, (float)page2.Height - 200);
     page2.AddFragment(formFragment2);
 
-    pdfDocument.Save(new FileStream("Result.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -321,7 +330,9 @@ Using pdfDocument As New PdfDocument()
     formFragment2.Location = New PointF(100, CSng(page2.Height) - 200)
     page2.AddFragment(formFragment2)
 
-    pdfDocument.Save(New FileStream("Result.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Result.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 

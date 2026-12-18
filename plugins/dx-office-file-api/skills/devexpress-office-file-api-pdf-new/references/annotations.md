@@ -1,7 +1,7 @@
 # Annotations — New PDF Document API
 
 ## When to Use This Reference
-Add, edit, search, or remove annotations (sticky notes, highlights, watermarks, link annotations, rubber stamps, drawing annotations, comments, reviews). For redaction annotations, see `search-replace-redact.md`.
+Add, edit, search, remove, or flatten annotations (sticky notes, highlights, watermarks, link annotations, rubber stamps, drawing annotations, comments, reviews). For redaction annotations, see `search-replace-redact.md`.
 
 ## Annotation Types
 
@@ -29,7 +29,8 @@ document.Pages[0].Annotations.Add(new TextAnnotation(new RectangleF(85, 405, 20,
     Content = "This is an excellent overview."
 });
 
-document.Save(new FileStream("Invoice2.pdf", FileMode.Create, FileAccess.Write));
+using (FileStream output = File.Create("Invoice2.pdf"))
+    document.Save(output);
 ```
 
 ## Create a Watermark Annotation
@@ -89,6 +90,20 @@ for (int i = 0; i < document.Pages.Count; i++) {
 }
 ```
 
+## Flatten Annotations
+
+Flattening converts annotations into static page content. It cannot be undone: save the result to a new file.
+
+```csharp
+document.FlattenAnnotations();                                  // all annotations
+// document.FlattenAnnotations(0);                              // annotations on the first page
+// document.FlattenAnnotations(a => a is RubberStampAnnotation); // annotations that match a predicate
+// document.FlattenAnnotations(0, stamp);                       // specific annotations on a page
+
+using (FileStream output = File.Create("Flattened.pdf"))
+    document.Save(output);
+```
+
 ## Customize Appearance
 
 ```csharp
@@ -98,8 +113,7 @@ document.Pages[0].Annotations.Add(new FreeTextAnnotation(new RectangleF(310, 50,
         Style = AnnotationBorderEffectStyle.CloudyEffect, Intensity = 1 },
     Border = new AnnotationBorder {
         Width = 2,
-        Style = new LineStyle { DashPattern = new double[] { 1.5, 2.0 }, DashPhase = 2.5d },
-        HorizontalCornerRadius = 5, VerticalCornerRadius = 5 },
+        Style = new LineStyle { DashPattern = new double[] { 1.5, 2.0 }, DashPhase = 2.5d } },
     OutlineFill = new SolidFill(PdfColor.LightSalmon),
     Title = "Brian Zetc",
     Content = "A free text annotation"
@@ -109,6 +123,8 @@ document.Pages[0].Annotations.Add(new FreeTextAnnotation(new RectangleF(310, 50,
 ---
 
 ## Link Annotations
+
+Set the link target with `LinkAnnotation.ActionTarget`: `new ActionTarget(InteractiveAction action)` for a URI or another document, `new ActionTarget(Page page, Destination destination)` for a page in this document. `LinkAnnotation` has no `Action` property.
 
 ### URL Link
 
@@ -121,7 +137,7 @@ page.Fragments.Add(new TextFragment {
 });
 
 page.Annotations.Add(new LinkAnnotation(new RectangleF(50, 530, 180, 50)) {
-    Action = new UriAction { Uri = "https://www.devexpress.com" },
+    ActionTarget = new ActionTarget(new UriAction { Uri = "https://www.devexpress.com" }),
     HighlightingMode = AnnotationHighlightingMode.Invert
 });
 ```
@@ -130,7 +146,7 @@ page.Annotations.Add(new LinkAnnotation(new RectangleF(50, 530, 180, 50)) {
 
 ```csharp
 page.Annotations.Add(new LinkAnnotation(new RectangleF(50, 530, 180, 50)) {
-    Action = new GoToAction { Destination = new FitDestination(), Page = document.Pages[2] },
+    ActionTarget = new ActionTarget(document.Pages[2], new FitDestination()),
     HighlightingMode = AnnotationHighlightingMode.Push
 });
 ```
@@ -139,12 +155,12 @@ page.Annotations.Add(new LinkAnnotation(new RectangleF(50, 530, 180, 50)) {
 
 ```csharp
 page.Annotations.Add(new LinkAnnotation(new RectangleF(50, 530, 180, 50)) {
-    Action = new RemoteGoToAction {
+    ActionTarget = new ActionTarget(new RemoteGoToAction {
         PageIndex = 1,
         Destination = new FitDestination(),
         FileSpecification = new FileSpecification { FileName = "Invoice.pdf" },
         OpenInNewWindow = true
-    }
+    })
 });
 ```
 
@@ -156,7 +172,7 @@ Page page = document.Pages[searchResults[0].PageIndex];
 
 RectangleF textRect = searchResults[0].Groups[0].Matches[0].MatchFragment.Rectangle.BoundingBox;
 page.Annotations.Add(new LinkAnnotation(textRect) {
-    Action = new UriAction { Uri = "https://www.devexpress.com" }
+    ActionTarget = new ActionTarget(new UriAction { Uri = "https://www.devexpress.com" })
 });
 ```
 
@@ -251,7 +267,7 @@ annotation.ClearReviews(page);
 | `CircleAnnotation`, `SquareAnnotation` | Shape drawing annotations |
 | `RubberStampAnnotation` | Approval/review stamp; `SetCustomIcon(stream, pageIndex)` |
 | `WatermarkAnnotation` | Fixed-position watermark with `AnnotationAppearances` |
-| `LinkAnnotation` | Clickable region; `Action` = `UriAction` / `GoToAction` / `RemoteGoToAction` |
+| `LinkAnnotation` | Clickable region; `ActionTarget` = `new ActionTarget(UriAction / RemoteGoToAction)` or `new ActionTarget(page, destination)` |
 | `AnnotationBorder`, `AnnotationBorderEffect` | Border width, dash, rounded corners, cloudy effect |
 | `MarkupAnnotation.AddReply` | Thread a comment reply |
 | `MarkupAnnotation.AddReview` | Attach a `ReviewStatus` review |

@@ -95,7 +95,7 @@ section.PageNumbering.FirstPageNumber = 1;
 section.PageNumbering.NumberingFormat = NumberingFormat.Decimal;
 
 // Apply updated numbers to PAGE / NUMPAGES fields
-document.Fields.UpdateAllFields();
+document.Fields.Update();
 ```
 
 ## Multi-Column Layout
@@ -103,7 +103,9 @@ document.Fields.UpdateAllFields();
 ```csharp
 // Create three uniform columns in a section
 Section section = document.Sections[0];
-section.Columns.CreateUniformColumns(document, 3, Units.InchesToDocumentsF(0.2f));
+SectionColumnCollection columns = section.Columns.CreateUniformColumns(
+    section.Page, Units.InchesToDocumentsF(0.2f), 3); // page, spacing, column count
+section.Columns.SetColumns(columns);
 ```
 
 ## Key Classes and Types

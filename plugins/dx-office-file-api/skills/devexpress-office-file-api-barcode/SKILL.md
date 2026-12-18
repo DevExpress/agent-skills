@@ -143,7 +143,7 @@ When you need to:
 - Understand the difference between `ExportToImage()` and `Export(stream)`
 - Understand all configurable `BarcodeOptions` properties
 
-### New Barcode API, Fluent Builder & Async Export (v26.1+)
+### New Barcode API, Fluent Builder & Async Export
 Refer to [references/new-barcode-api.md](references/new-barcode-api.md)
 
 When you need to:
@@ -250,6 +250,10 @@ generator.ExportToPdf("data to encode", pdfStream);
 ### Customize Colors and Border
 
 ```csharp
+using DevExpress.Docs.Barcode;
+using DevExpress.Utils; // DXColor (DevExpress.Data assembly)
+using System.Drawing;
+
 var options = new QRCodeOptions();
 options.BackColor = DXColor.LightGray;
 options.ForeColor = Color.DarkGreen;
@@ -278,14 +282,9 @@ using var generator = new BarcodeGenerator(options);
 generator.Export("https://example.com", stream, DXImageFormat.Png);
 ```
 
-### Configure Options — Fluent Builder (v26.1+)
+### Configure Options — Fluent Builder
 
 Many symbologies now also expose an `XxxOptionsBuilder` for a chainable builder pattern. See [references/new-barcode-api.md](references/new-barcode-api.md) for confirmed per-type availability and examples.
-
-## Version-Specific Notes
-
-### Micro QR Code (v26.1+)
-`MicroQRCodeOptions` and `MicroQRCodeOptionsBuilder` are available in v26.1+. See [references/new-barcode-api.md](references/new-barcode-api.md).
 
 ## Troubleshooting
 

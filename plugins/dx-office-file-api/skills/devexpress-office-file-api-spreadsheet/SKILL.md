@@ -156,7 +156,7 @@ When you need to:
 - Create array formulas or shared formulas
 - Register user-defined functions (UDF) via `Workbook.CustomFunctions`
 - Parse and analyze formula expression trees
-- Use dynamic array functions (XLOOKUP, XMATCH, SORT, SORTBY, FILTER, UNIQUE) — v26.1+
+- Use dynamic array functions (XLOOKUP, XMATCH, SORT, SORTBY, FILTER, UNIQUE)
 - Assign formulas that spill results into adjacent cells (`DynamicArrayFormula`)
 
 ### Data Import & Export
@@ -201,7 +201,7 @@ When you need to:
 📄 Refer to [references/export.md](references/export.md)
 
 When you need to:
-- Export a workbook or worksheet to PDF with PDF/UA-2 accessibility (v26.1+)
+- Export a workbook or worksheet to PDF with PDF/UA-2 accessibility
 - Configure PDF page size, margins, orientation, headers/footers
 - Export to HTML or render worksheets as images
 - Configure print settings (print area, page breaks, print titles)
@@ -221,7 +221,7 @@ When you need to:
 - Apply auto-filter criteria to a range (`AutoFilter.Apply`, `ApplyCustomFilter`, `ApplyFilterCriteria`)
 - Group rows or columns into collapsible outlines (`Rows.Group`, `Columns.Group`)
 
-### Safe Spreadsheet Processing (v26.1+)
+### Safe Spreadsheet Processing
 📄 Refer to [references/safe-spreadsheet-processing.md](references/safe-spreadsheet-processing.md)
 
 When you need to:
@@ -229,9 +229,13 @@ When you need to:
 - Strip macros, OLE objects, ActiveX, external connections, and pivot caches on load
 - Remove personal metadata, comments, and hidden rows/columns/sheets before sharing (GDPR, HIPAA, SOX)
 
-### Sign Excel Files (v26.1+)
+### Sign Excel Files
 
-> ⚠️ This feature requires DevExpress v26.1+. Reference to be added in a future update.
+> ⚠️ Reference to be added in a future update.
+
+### New Spreadsheet Document API
+
+A separate, object-oriented Spreadsheet API (`DevExpress.Docs.Spreadsheet`: `Workbook`, `Worksheet`, `CellRange`) is available as a Community Technology Preview (CTP) and can coexist with this legacy API in one project. Use the **devexpress-office-file-api-spreadsheet-new** skill for the new API.
 
 ## Quick Start Example
 

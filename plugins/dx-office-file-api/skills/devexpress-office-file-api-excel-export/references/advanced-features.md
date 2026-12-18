@@ -26,7 +26,7 @@ Excel tables provide built-in banding, sorting, and filtering UI. Create a table
 |----------------|---------|
 | `IXlTable` | A table in a worksheet |
 | `IXlTableColumn` | A column within a table |
-| `XlTableStyleId` | Enum of built-in table style names |
+| `XlBuiltInTableStyleId` | Built-in table style names (`Light1`–`Light21`, `Medium1`–`Medium28`, `Dark1`–`Dark11`) |
 
 ### Create a Table
 
@@ -40,7 +40,7 @@ IXlTable table;
 using (IXlRow headerRow = sheet.CreateRow())
 {
     table = headerRow.BeginTable(new[] { "Product", "Q1", "Q2", "Total" }, hasHeaderRow: true);
-    table.Style.Name = XlTableStyleId.TableStyleMedium2;
+    table.Style.Name = XlBuiltInTableStyleId.Medium2;
     table.Columns[3].TotalRowFunction = XlTotalRowFunction.Sum;
     table.Columns[3].TotalRowLabel = "Total";
 }
@@ -69,7 +69,8 @@ using (IXlRow lastRow = sheet.CreateRow())
 
 ```csharp
 // Column D gets a formula automatically applied to all data rows
-table.Columns[3].Formula = "=[Qty]*[Unit Price]";
+// (the string overload requires an exporter created with a formula parser)
+table.Columns[3].SetFormula("=[Qty]*[Unit Price]");
 // [ColumnName] syntax refers to other table columns by name
 ```
 
@@ -80,8 +81,9 @@ Three methods are available for writing formulas, ordered from simplest to most 
 ### Method 1: String Formula (requires XlFormulaParser)
 
 ```csharp
-// Exporter must be created with XlFormulaParser
-IXlExporter exporter = XlExport.CreateExporter(XlDocumentFormat.Xlsx, new XlFormulaParser());
+// Exporter must be created with a formula parser.
+// XlFormulaParser lives in DevExpress.Spreadsheet (DevExpress.Document.Processor package).
+IXlExporter exporter = XlExport.CreateExporter(XlDocumentFormat.Xlsx, new DevExpress.Spreadsheet.XlFormulaParser());
 
 // Then in a cell:
 cell.SetFormula("=IF(B2>100, B2*0.9, B2)");
@@ -103,9 +105,9 @@ IXlFormulaParameter fee = XlFunc.Param(100);
 cell.SetFormula(XlOper.Add(sumRange, fee));
 
 // =IF(B2>15, C2*B2*0.8, C2*B2)
-// Use cell row/column index from the current cell
-IXlFormulaParameter qty = XlFunc.Param(new XlCellPosition(1, row.RowIndex));  // B (col=1)
-IXlFormulaParameter price = XlFunc.Param(new XlCellPosition(2, row.RowIndex)); // C (col=2)
+// Cell references: XlCellRange is itself a formula parameter
+IXlFormulaParameter qty = new XlCellRange(new XlCellPosition(1, row.RowIndex));   // B (col=1)
+IXlFormulaParameter price = new XlCellRange(new XlCellPosition(2, row.RowIndex)); // C (col=2)
 cell.SetFormula(XlFunc.If(
     XlOper.Greater(qty, XlFunc.Param(15)),
     XlOper.Multiply(XlOper.Multiply(price, qty), XlFunc.Param(0.8)),
@@ -119,7 +121,7 @@ cell.SetFormula(XlFunc.If(
 cell.SetFormula(XlFunc.Subtotal(
     XlCellRange.FromLTRB(2, 1, 2, 9),  // C2:C10 (0-based column 2)
     XlSummary.Sum,
-    ignoreHiddenRows: true));
+    ignoreHidden: true));
 ```
 
 ### Shared Formulas
@@ -151,17 +153,17 @@ XlSparklineGroup sparklineGroup = new XlSparklineGroup(
 sparklineGroup.SparklineType = XlSparklineType.Line;
 
 // Customize appearance
-sparklineGroup.ShowMarkers = true;
+sparklineGroup.DisplayMarkers = true;
 sparklineGroup.HighlightHighest = true;
 sparklineGroup.HighlightLowest = true;
-sparklineGroup.SeriesColor = XlColor.FromTheme(XlThemeColor.Accent1, 0.0);
-sparklineGroup.HighColor = XlColor.FromArgb(0x00, 0xB0, 0x50);  // green for high
-sparklineGroup.LowColor = XlColor.FromArgb(0xFF, 0x00, 0x00);   // red for low
+sparklineGroup.ColorSeries = XlColor.FromTheme(XlThemeColor.Accent1, 0.0);
+sparklineGroup.ColorHigh = XlColor.FromArgb(0x00, 0xB0, 0x50);  // green for high
+sparklineGroup.ColorLow = XlColor.FromArgb(0xFF, 0x00, 0x00);   // red for low
 
 // Axis settings
-sparklineGroup.MinScalingType = XlSparklineAxisScaling.Fixed;
-sparklineGroup.MinAxisValue = 0;
-sparklineGroup.MaxScalingType = XlSparklineAxisScaling.Group;   // same scale for all
+sparklineGroup.MinScaling = XlSparklineAxisScaling.Custom;    // fixed minimum
+sparklineGroup.ManualMin = 0;
+sparklineGroup.MaxScaling = XlSparklineAxisScaling.Group;     // same scale for all
 
 sheet.SparklineGroups.Add(sparklineGroup);
 ```
@@ -171,20 +173,23 @@ sheet.SparklineGroups.Add(sparklineGroup);
 Embed images in a worksheet by specifying a cell anchor.
 
 ```csharp
+using DevExpress.Drawing; // DXImage, DXImageFormat
+
 // Load image data
-byte[] imageData = File.ReadAllBytes("logo.png");
+using (FileStream imageStream = File.OpenRead("logo.png"))
+using (IXlPicture picture = sheet.CreatePicture())
+{
+    picture.SetImage(DXImage.FromStream(imageStream), DXImageFormat.Png);
 
-// Create picture anchored to cells B2:D5
-IXlPicture picture = sheet.CreatePicture();
-picture.SetImage(imageData, XlImageFormat.Png);
-picture.SetTwoCellAnchor(
-    new XlAnchorPoint(1, 1, 0, 0),   // top-left: column B (1), row 2 (1), zero offsets
-    new XlAnchorPoint(3, 4, 0, 0));  // bottom-right: column D (3), row 5 (4)
+    // Anchor to cells B2:D5
+    picture.SetTwoCellAnchor(
+        new XlAnchorPoint(1, 1, 0, 0),   // top-left: column B (1), row 2 (1), zero offsets
+        new XlAnchorPoint(3, 4, 0, 0),   // bottom-right: column D (3), row 5 (4)
+        XlAnchorType.TwoCell);           // move and resize with cells
 
-// Optional: add a hyperlink to the picture
-XlPictureHyperlink picLink = new XlPictureHyperlink();
-picLink.TargetUri = "https://www.devexpress.com";
-picture.HyperlinkClick = picLink;
+    // Optional: add a hyperlink to the picture (HyperlinkClick is read-only; set its properties)
+    picture.HyperlinkClick.TargetUri = "https://www.devexpress.com";
+}
 ```
 
 ## Printing
@@ -194,7 +199,7 @@ Configure page layout and print settings through `IXlSheet` properties.
 ```csharp
 // Page orientation and paper size
 sheet.PageSetup = new XlPageSetup();
-sheet.PageSetup.PaperKind = XlPaperKind.A4;
+sheet.PageSetup.PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4;
 sheet.PageSetup.PageOrientation = XlPageOrientation.Landscape;
 sheet.PageSetup.FitToPage = true;
 sheet.PageSetup.FitToWidth = 1;  // fit all columns to 1 page wide
@@ -211,18 +216,16 @@ sheet.PageMargins.Footer = 0.3;
 
 // Print options
 sheet.PrintOptions = new XlPrintOptions();
-sheet.PrintOptions.PrintGridLines = false;
-sheet.PrintOptions.BlackAndWhite = false;
-sheet.PrintOptions.CenterHorizontally = true;
+sheet.PrintOptions.GridLines = false;
+sheet.PrintOptions.HorizontalCentered = true;
+sheet.PageSetup.BlackAndWhite = false;
 
-// Headers and footers
-sheet.HeaderFooter = new XlHeaderFooter();
+// Headers and footers (HeaderFooter is read-only; set its properties)
 sheet.HeaderFooter.OddHeader = "&CMonthly Sales Report";   // centered header
 sheet.HeaderFooter.OddFooter = "&LConfidential&RPage &P of &N"; // left + right footer
 // &L=left, &C=center, &R=right, &P=page number, &N=total pages, &D=date, &T=time
 
-// Print titles (repeat rows/columns on each page)
-sheet.PrintTitles = new XlPrintTitles();
+// Print titles (repeat rows/columns on each page; PrintTitles is read-only)
 sheet.PrintTitles.SetRows(0, 0);     // repeat row 1 (index 0) on every page
 sheet.PrintTitles.SetColumns(0, 0);  // repeat column A (index 0) on every page
 
@@ -236,17 +239,23 @@ sheet.ColumnPageBreaks.Add(5);  // insert a vertical break before column F (0-ba
 Group rows or columns to create a collapsible outline.
 
 ```csharp
-// Group rows 2-6 (0-based indices 1-5) at outline level 1
-using (IXlRow row = sheet.CreateRow())
+// Rows (or columns) created between BeginGroup and EndGroup form one outline group
+sheet.BeginGroup(false); // false = expanded, true = collapsed
+for (int i = 0; i < 5; i++)
 {
-    row.OutlineLevel = 1; // set this on each row in the group
-    // ... write cells
+    using (IXlRow row = sheet.CreateRow())
+    {
+        // ... write cells
+    }
 }
+sheet.EndGroup();
 
-// Group columns B-D (indices 1-3) at outline level 1
-using (IXlColumn col = sheet.CreateColumn()) { col.OutlineLevel = 1; }
-using (IXlColumn col = sheet.CreateColumn()) { col.OutlineLevel = 1; }
-using (IXlColumn col = sheet.CreateColumn()) { col.OutlineLevel = 1; }
+// Group columns B-D the same way (create columns before any rows)
+sheet.BeginGroup(false);
+using (IXlColumn col = sheet.CreateColumn(1)) { }
+using (IXlColumn col = sheet.CreateColumn(2)) { }
+using (IXlColumn col = sheet.CreateColumn(3)) { }
+sheet.EndGroup();
 ```
 
 ## AutoFilter
@@ -265,11 +274,10 @@ Pre-configure a filter criterion programmatically:
 
 ```csharp
 // Filter column B (index 1) to show only values > 1000
-XlFilterColumn filterCol = new XlFilterColumn();
-filterCol.ColumnIndex = 1; // 0-based, relative to AutoFilterRange start
-XlCustomFilters customFilter = new XlCustomFilters();
-customFilter.Filter1 = new XlCustomFilterCriteria(XlFilterOperator.GreaterThan, "1000");
-filterCol.FilterCriteria = customFilter;
+XlCustomFilters customFilter = new XlCustomFilters(
+    new XlCustomFilterCriteria(XlFilterOperator.GreaterThan, 1000));
+// Column id: 0-based, relative to AutoFilterRange start
+XlFilterColumn filterCol = new XlFilterColumn(1, customFilter);
 sheet.AutoFilterColumns.Add(filterCol);
 ```
 
@@ -282,19 +290,21 @@ Restrict cell input to a defined set of values or a range.
 XlDataValidation validation = new XlDataValidation();
 validation.Ranges.Add(XlCellRange.FromLTRB(2, 1, 2, 99)); // column C, rows 2-100
 
-validation.ValidationType = XlDataValidationType.List;
-validation.Formula1 = "\"Pending,Approved,Rejected\""; // comma-separated list (no spaces)
-// Or reference a range: validation.Formula1 = "Sheet2!$A$1:$A$3";
+validation.Type = XlDataValidationType.List;
+validation.ListValues.Add("Pending");
+validation.ListValues.Add("Approved");
+validation.ListValues.Add("Rejected");
+// Or reference a range: validation.ListRange = XlCellRange.Parse("Sheet2!$A$1:$A$3");
 
 validation.ShowDropDown = false; // false = show dropdown arrow (confusingly named)
-validation.ShowErrorAlert = true;
-validation.ErrorAlertStyle = XlDataValidationAlertStyle.Stop;
+validation.ShowErrorMessage = true;
+validation.ErrorStyle = XlDataValidationErrorStyle.Stop;
 validation.ErrorTitle = "Invalid Input";
 validation.ErrorMessage = "Please select a value from the list.";
 
 validation.ShowInputMessage = true;
 validation.PromptTitle = "Status";
-validation.Prompt = "Choose the approval status.";
+validation.InputPrompt = "Choose the approval status.";
 
 sheet.DataValidations.Add(validation);
 ```
@@ -304,12 +314,12 @@ sheet.DataValidations.Add(validation);
 ```csharp
 XlDataValidation numValidation = new XlDataValidation();
 numValidation.Ranges.Add(XlCellRange.FromLTRB(1, 1, 1, 99)); // column B, rows 2-100
-numValidation.ValidationType = XlDataValidationType.Decimal;
-numValidation.ValidationOperator = XlDataValidationOperator.Between;
-numValidation.Formula1 = "0";
-numValidation.Formula2 = "100";
-numValidation.ShowErrorAlert = true;
-numValidation.ErrorAlertStyle = XlDataValidationAlertStyle.Warning;
+numValidation.Type = XlDataValidationType.Decimal;
+numValidation.Operator = XlDataValidationOperator.Between;
+numValidation.Criteria1 = XlValueObject.FromObject(0);
+numValidation.Criteria2 = XlValueObject.FromObject(100);
+numValidation.ShowErrorMessage = true;
+numValidation.ErrorStyle = XlDataValidationErrorStyle.Warning;
 numValidation.ErrorMessage = "Value must be between 0 and 100.";
 sheet.DataValidations.Add(numValidation);
 ```
@@ -319,18 +329,18 @@ sheet.DataValidations.Add(numValidation);
 | Feature | Key property / method | Notes |
 |---------|----------------------|-------|
 | Table | `headerRow.BeginTable(string[], bool)` / `lastRow.EndTable(IXlTable, bool)` | Row-based streaming API |
-| Table style | `table.Style.Name = XlTableStyleId.*` | 60+ built-in styles available |
-| Totals row | `table.ShowTotalsRow = true` | Then set `table.Columns[n].TotalRowFunction` |
+| Table style | `table.Style.Name = XlBuiltInTableStyleId.*` | 60+ built-in styles available |
+| Totals row | `lastRow.EndTable(table, hasTotalRow: true)` | Then set `table.Columns[n].TotalRowFunction` |
 | String formula | `cell.SetFormula(string)` | Requires `XlFormulaParser` in exporter |
 | Expression formula | `cell.SetFormula(IXlFormulaParameter)` | Use `XlFunc` and `XlOper` |
 | Sparkline type | `sparklineGroup.SparklineType` | `Line`, `Column`, `WinLoss` |
-| Picture format | `picture.SetImage(bytes, XlImageFormat.Png)` | Also supports Jpeg, Bmp |
+| Picture format | `picture.SetImage(DXImage.FromStream(stream), DXImageFormat.Png)` | Also supports Jpeg, Bmp |
 | Page orientation | `sheet.PageSetup.PageOrientation` | `Portrait` or `Landscape` |
 | Page break (row) | `sheet.RowPageBreaks.Add(rowIndex)` | 0-based row index before which the break is inserted |
 | Page break (column) | `sheet.ColumnPageBreaks.Add(colIndex)` | 0-based column index before which the break is inserted |
-| Row group level | `row.OutlineLevel` | 1–7; set on each row in the group |
+| Row/column group | `sheet.BeginGroup(collapsed)` / `sheet.EndGroup()` | Wrap the rows or columns of the group; nest for levels 1–7 |
 | AutoFilter | `sheet.AutoFilterRange` | Assign `sheet.DataRange` or a fixed range |
-| Data validation type | `validation.ValidationType` | `List`, `Decimal`, `Integer`, `Date`, `TextLength`, `Custom` |
+| Data validation type | `validation.Type` | `List`, `Decimal`, `Whole`, `Date`, `Time`, `TextLength`, `Custom` |
 
 ## Troubleshooting
 

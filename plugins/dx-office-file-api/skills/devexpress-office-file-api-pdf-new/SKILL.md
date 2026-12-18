@@ -1,52 +1,53 @@
 ---
 name: devexpress-office-file-api-pdf-new
 description: >-
-  Create, load, modify, secure, and print PDF documents using the new DevExpress.Docs.Pdf API — a modern object-oriented DOM approach for .NET.
-  Use for any PDF task in a project that references the DevExpress.Docs.Pdf package, or when the developer asks for the new DevExpress PDF API (CTP):
-  merge or combine PDF files, split, reorder, rotate, or remove pages, generate a PDF with text, images, and shapes, fill a PDF form and lock its fields,
-  find and redact text, password-protect or encrypt a PDF, add a watermark or stamp, add annotations or links, attach a ZUGFeRD/Factur-X invoice.
-  Also use when someone mentions "DevExpress.Docs.Pdf", "new PDF API", "PdfDocument class", "pdf fragment",
-  "pdf form fields", "pdf redaction", "tagged pdf", "pdf/ua", "pdf encryption",
+  Create, load, modify, sign, secure, and print PDF documents with the new DevExpress.Docs.Pdf API for .NET.
+  Use for any PDF task in a project that references the DevExpress.Docs.Pdf package, or when the developer asks for the new DevExpress PDF API:
+  merge, split, reorder, rotate, or remove pages, generate a PDF with text, images, and shapes, fill, lock, or flatten form fields,
+  find and redact text, encrypt a PDF, digitally sign a PDF or verify signatures, convert to PDF/A or PDF/UA, compress a PDF,
+  add a watermark, annotations, links, or bookmarks, convert PDF pages to images, OCR a scanned PDF, attach a ZUGFeRD invoice.
+  Also use when someone mentions "DevExpress.Docs.Pdf", "DevExpress.Docs.Ocr", "new PDF API", "PdfDocument class",
+  "pdf form fields", "tagged pdf",
   or asks to migrate from PdfDocumentProcessor to the new API. For projects that use PdfDocumentProcessor (DevExpress.Pdf) and are not migrating,
   use the devexpress-office-file-api-pdf skill instead. Covers both .NET and .NET Framework.
 metadata:
   author: DevExpress
-  version: "26.1"
+  version: "26.2"
   source-commit: 932ab07491b248b8da882bf07edf08cdf51b3b00
-  status: CTP
 ---
 
-# DevExpress New PDF Document API (CTP)
+# DevExpress New PDF Document API
 
-> [!IMPORTANT] **Community Technology Preview (CTP)**
-> The `DevExpress.Docs.Pdf` library is currently available as a CTP. **Do not use it in mission-critical production applications.** Try the library, share feedback, and await the official release. The legacy `DevExpress.Pdf` (PdfDocumentProcessor) API remains fully supported.
-
-The new DevExpress PDF Document API (`DevExpress.Docs.Pdf`) is a cross-platform .NET library with a strongly-typed, object-oriented document model. It lets you create, load, modify, save, print, encrypt, and structurally tag PDF documents. The entry point is `PdfDocument`, which exposes pages, fragments, annotations, form fields, metadata, structure tree, and attachments as first-class typed collections. Works on Windows, Linux, and macOS.
+The new DevExpress PDF Document API (`DevExpress.Docs.Pdf`) is a cross-platform .NET library with a strongly-typed, object-oriented document model. It lets you create, load, modify, save, print, encrypt, sign, optimize, and structurally tag PDF documents, validate and convert them to PDF/A and PDF/UA, and export pages to images. The entry point is `PdfDocument`, which exposes pages, fragments, annotations, form fields, bookmarks, metadata, structure tree, and attachments as first-class typed collections. Works on Windows, Linux, and macOS.
 
 ## When to Use This Skill
 
 - Create new PDF documents with text, images, shapes, and reusable templates
 - Load and modify existing PDF files (edit content, add/remove pages, manage annotations)
-- Manage interactive forms: create, fill, make read-only, import/export AcroForm data
+- Manage interactive forms: create, fill, make read-only, flatten, import/export AcroForm data
 - Find, format, redact, or permanently remove text from PDF documents
 - Encrypt PDF documents and set granular permissions (print, modify, extract)
-- Build tagged/accessible PDFs (PDF/UA) using the structure tree API
-- Merge PDF documents or reorganize pages (clone, reorder, rotate, resize)
+- Sign PDFs with X.509 certificates (PAdES, timestamps, certification) and verify signatures
+- Build tagged/accessible PDFs (PDF/UA) using the structure tree API; validate or convert to PDF/A and PDF/UA
+- Merge PDF documents or reorganize pages (clone, reorder, rotate, resize); resolve form field name conflicts
+- Add bookmarks, reduce file size (image compression, clean-up), export pages to PNG/JPEG/SVG
+- Recognize text in scanned PDFs and images (OCR) with the `DevExpress.Docs.Ocr` package
 - Embed file attachments or ZUGFeRD/Factur-X electronic invoice XML
 - Print PDFs cross-platform (Windows, Linux/macOS via CUPS)
 - Migrate existing code from `PdfDocumentProcessor` to the new `PdfDocument` API
 
 ## Prerequisites & Installation
 
-> **CTP Warning**: This package is a pre-release. Pin to the exact v26.1 version to avoid unexpected changes.
+> **Version**: This skill targets v26.2+, where the API is production-ready. In v26.1 the API was a CTP with different members (for example, no flatten methods and settable signature properties on `SignatureField`). If the project references v26.1, verify every member with the DevExpress Docs MCP before using it.
 
 ### NuGet Packages
 
 | Package | Purpose |
 |---------|---------|
-| `DevExpress.Docs.Pdf` | New PDF Document API (CTP) |
+| `DevExpress.Docs.Pdf` | New PDF Document API |
+| `DevExpress.Docs.Ocr` | Optional: OCR for scanned PDFs and images; also add `Microsoft.ML.OnnxRuntime` (see [references/ocr.md](references/ocr.md)) |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Docs.Pdf
@@ -58,13 +59,13 @@ dotnet add package DevExpress.Docs.Pdf
 Install-Package DevExpress.Docs.Pdf
 ```
 
-Or add DLL references: `DevExpress.Docs.Pdf.v26.1.dll`, `DevExpress.Data.v26.1.dll`, `DevExpress.Drawing.v26.1.dll`, `DevExpress.Printing.v26.1.Core.dll`, `DevExpress.Office.v26.1.Core.dll`, `DevExpress.Docs.Core.v26.1.dll`.
+Or add DLL references: `DevExpress.Docs.Pdf.v26.2.dll`, `DevExpress.Data.v26.2.dll`, `DevExpress.Drawing.v26.2.dll`, `DevExpress.Printing.v26.2.Core.dll`, `DevExpress.Office.v26.2.Core.dll`, `DevExpress.Docs.Core.v26.2.dll`.
 
 **Important**: All DevExpress packages in a project must share the same version. A valid DevExpress license is required.
 
 ### Non-Windows Platform Support (Linux, macOS, Docker, Cloud)
 
-Despite the new object model, `DevExpress.Docs.Pdf` is built on the same `DevExpress.Drawing` library as the legacy `PdfDocumentProcessor` API (note `DevExpress.Drawing.v26.1.dll` in the .NET Framework assembly list above) — it still uses a platform-specific drawing engine: GDI+ on Windows, SkiaSharp elsewhere. **The SkiaSharp-based engine is enabled automatically on non-Windows platforms.** Enable `Settings.DrawingEngine` at app startup only to force Skia *on Windows* (e.g., to work around the 10K GDI-handle limit). Add the Skia-based drawing engine package for Linux/macOS/Docker/Cloud:
+Despite the new object model, `DevExpress.Docs.Pdf` is built on the same `DevExpress.Drawing` library as the legacy `PdfDocumentProcessor` API (note `DevExpress.Drawing.v26.2.dll` in the .NET Framework assembly list above) — it still uses a platform-specific drawing engine: GDI+ on Windows, SkiaSharp elsewhere. **The SkiaSharp-based engine is enabled automatically on non-Windows platforms.** Enable `Settings.DrawingEngine` at app startup only to force Skia *on Windows* (e.g., to work around the 10K GDI-handle limit). Add the Skia-based drawing engine package for Linux/macOS/Docker/Cloud:
 
 ```bash
 dotnet add package DevExpress.Drawing.Skia
@@ -87,16 +88,15 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, confirm the following:
 
 ### General
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Creating fresh or adding to an existing codebase?
 3. **Hosting model**: Console, ASP.NET Core, Blazor, WinForms, WPF, background service?
-4. **CTP acknowledgement**: Has the developer confirmed they understand this is a pre-release library?
 
 ### PDF-Specific
-5. **Operation**: Create new document, load and modify existing, merge, extract text, fill forms, or secure?
-6. **Content types needed**: Text, images, shapes, form fields, annotations, redaction, structure tree?
-7. **Security requirements**: Encryption, permissions, password protection?
-8. **Output**: Save to file, stream, or print?
+4. **Operation**: Create new document, load and modify existing, merge, extract text, fill forms, sign, convert to PDF/A, OCR, or secure?
+5. **Content types needed**: Text, images, shapes, form fields, annotations, redaction, structure tree?
+6. **Security requirements**: Encryption, permissions, password protection?
+7. **Output**: Save to file, stream, or print?
 
 > **Rule**: If the developer's answer is ambiguous, ask before generating code. Do not guess.
 
@@ -111,6 +111,8 @@ The new PDF API provides:
 - **Search & Redaction** (`PdfDocument.FindText`, `ApplyRedaction`): Find text, format matches, permanently redact regions
 - **Structure Tree** (`PdfDocument.StructureTree`): Build tagged PDFs for PDF/UA accessibility compliance
 - **Security** (`PdfDocument.Encrypt`): AES-128/AES-256 encryption with granular permission flags
+- **Digital Signatures** (`AddSignature`, `PdfSignatureValidator`): Sign, certify, timestamp, and verify
+- **Compliance** (`ValidatePdfA`/`ConvertToPdfA`, `ValidatePdfUA`/`ConvertToPdfUA`): PDF/A and PDF/UA checks and conversion
 
 ### Core Entry Point
 
@@ -126,12 +128,15 @@ page.AddTextFragment("Hello", 50, 770);                       // text + position
 page.Fragments.Add(new TextFragment {                         // configured fragment
     Text = "World", Location = new PointF(50, 740), FontSize = 14
 });
-doc.Save(new FileStream("output.pdf", FileMode.Create));
+using (FileStream output = File.Create("output.pdf"))
+    doc.Save(output);
 
 // Load existing document
-using var existing = new PdfDocument(File.OpenRead("input.pdf"));
+using var existingInput = File.OpenRead("input.pdf");
+using var existing = new PdfDocument(existingInput);
 // ... modify pages, annotations, fields ...
-existing.Save(new FileStream("modified.pdf", FileMode.Create));
+using (FileStream output = File.Create("modified.pdf"))
+    existing.Save(output);
 ```
 
 ## Documentation & Navigation Guide
@@ -162,13 +167,14 @@ When you need to:
 - Copy pages from one document to another
 - Rotate, resize, scale, or offset page content
 - Merge PDF documents by appending pages
+- Resolve duplicate form field names after a merge
 
 ### Interactive Form Fields
 📄 [references/form-fields.md](references/form-fields.md)
 
 When you need to:
 - Create text boxes, checkboxes, radio buttons, list boxes, combo boxes, or signature fields
-- Fill or read form fields, and make them read-only
+- Fill or read form fields, make them read-only, or flatten them into page content
 - Import/export AcroForm data (FDF, XFDF, XML, TXT)
 - Group form fields or apply value formatting
 
@@ -189,6 +195,21 @@ When you need to:
 - Set granular permissions (print, modify, extract, interact)
 - Open and inspect encrypted documents
 - Remove encryption from a document
+
+### Digital Signatures
+📄 [references/digital-signatures.md](references/digital-signatures.md)
+
+When you need to:
+- Sign or certify a PDF with an X.509 certificate (PKCS#7, PAdES), lock fields, add a timestamp
+- Customize the signature appearance or save a signed PDF without breaking signatures
+- Verify signatures, timestamps, and certificate revocation (CRL/OCSP, LTV)
+
+### PDF/A and PDF/UA Compliance
+📄 [references/pdfa-pdfua.md](references/pdfa-pdfua.md)
+
+When you need to:
+- Validate a PDF against PDF/A or PDF/UA and list the issues
+- Convert a PDF to PDF/A for archiving or to PDF/UA for accessibility
 
 ### Structure Tree (Tagged PDF / PDF/UA)
 📄 [references/structure-tree.md](references/structure-tree.md)
@@ -217,8 +238,35 @@ When you need to:
 - Create drawing annotations (circle, square, line, ink)
 - Search and edit existing annotations by type or author
 - Remove annotations (and their threaded replies)
+- Flatten annotations into static page content
 - Add comments (`AddReply`) or reviews (`AddReview`, `ReviewStatus`) to annotations
 - Customize annotation appearance (border, color, cloudy effect)
+
+### Bookmarks
+📄 [references/bookmarks.md](references/bookmarks.md)
+
+When you need to:
+- Build a bookmark hierarchy that points to pages, page locations, or URLs
+- Style, find, or remove bookmarks
+
+### Reduce File Size
+📄 [references/optimization.md](references/optimization.md)
+
+When you need to:
+- Compress or downsample images
+- Remove metadata, attachments, JavaScript, thumbnails, bookmarks, or tags
+
+### Export Pages to Images
+📄 [references/export-images.md](references/export-images.md)
+
+When you need to:
+- Render pages to PNG/JPEG bitmaps or SVG, with a set resolution or maximum size
+
+### OCR (Text Recognition)
+📄 [references/ocr.md](references/ocr.md)
+
+When you need to:
+- Make a scanned PDF searchable or extract text from scans and images (`DevExpress.Docs.Ocr`)
 
 ### Migration from Legacy API
 📄 [references/migration.md](references/migration.md)
@@ -283,7 +331,8 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
 | Member | Type | Description |
 |--------|------|-------------|
 | `Pages` | `PageCollection` | Mutable page collection — add, insert, remove, clone |
-| `Fields` | `FormFieldCollection` | All AcroForm fields |
+| `Fields` | `DocumentFormFieldCollection` | All AcroForm fields |
+| `Bookmarks` | `BookmarkCollection` | Document outline |
 | `StructureTree` | `StructureTree` | Logical structure for tagged PDFs |
 | `Metadata` | `DocumentMetadata` | `DocumentInfo` + `XmpMetadata` |
 | `Attachments` | collection | Embedded file attachments |
@@ -292,11 +341,20 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
 | `RemoveText(IEnumerable<TextSearchInfo>)` | `void` | Remove found text permanently |
 | `ApplyRedaction(int, RedactionAnnotation[])` | `void` | Permanently apply redaction annotations |
 | `ClearContent(int, List<OrientedRectangle>, ...)` | `void` | Clear content in rectangular regions |
+| `FlattenFormFields()` / `(int pageIndex)` / `(params string[] fieldNames)` / `(Func<FormField, bool>)` | `void` | Convert form fields to static page content |
+| `FlattenAnnotations()` / `(int pageIndex)` / `(params BaseAnnotation[])` / `(Func<BaseAnnotation, bool>)` | `void` | Convert annotations to static page content |
 | `Encrypt(EncryptionOptions)` | `void` | Encrypt with AES-128/256 and permissions |
 | `RemoveEncryption()` | `void` | Remove document encryption |
-| `AppendDocument(PdfDocument)` | `void` | Append another PDF's pages |
+| `AppendDocument(PdfDocument)` / `(Stream)` | `AppendDocumentResult` | Append another PDF's pages; reports renamed fields |
+| `GetFieldNameCollisions()` / `MergeFormFields(FormField, params FormField[])` | | Find or merge fields with the same name |
+| `AddSignature(SignatureField, SignatureOptions)` / `(SignatureField, DocumentSigner)` | `void` | Sign a field; applied on `Save` |
+| `GetSignatures()` | `IReadOnlyList<SignatureInfo>` | Signature details (signer, reason, time, permissions) |
+| `ValidatePdfA(PdfACompatibility)` / `ValidatePdfUA(PdfUACompatibility)` | `ValidationResult` | Check compliance |
+| `ConvertToPdfA(PdfACompatibility)` / `ConvertToPdfUA(PdfUACompatibility)` | `ConversionResult` | Convert in memory |
+| `Optimize(OptimizationOptions)` / `CompressImages(ImageCompressionOptions)` | `bool` | Reduce file size |
+| `ExportToImages(params int[])` / `(ImageExportOptions, params int[])` | `DXImage[]` | Render pages to bitmaps or SVG |
 | `Print(PrintOptions)` | `void` | Print cross-platform |
-| `Save(Stream)` | `void` | Save to stream |
+| `Save(Stream)` / `(Stream, SaveOptions)` | `SaveResult` | Save to stream; `SaveOptions.SaveMode` keeps existing signatures (incremental update) |
 
 ### Page
 
@@ -323,7 +381,8 @@ using (PdfDocument pdfDocument = new PdfDocument()) {
 using DevExpress.Docs.Pdf;
 using System.Drawing;
 
-using (PdfDocument doc = new PdfDocument(File.OpenRead("input.pdf"))) {
+using (FileStream docInput = File.OpenRead("input.pdf"))
+using (PdfDocument doc = new PdfDocument(docInput)) {
     // Add a watermark to every page
     for (int i = 0; i < doc.Pages.Count; i++) {
         doc.Pages[i].Fragments.Add(new TextFragment {
@@ -334,7 +393,8 @@ using (PdfDocument doc = new PdfDocument(File.OpenRead("input.pdf"))) {
             ForegroundFill = new SolidFill(PdfColor.Red, 0.2f)
         });
     }
-    doc.Save(new FileStream("output.pdf", FileMode.Create));
+    using (FileStream output = File.Create("output.pdf"))
+        doc.Save(output);
 }
 ```
 
@@ -343,14 +403,16 @@ using (PdfDocument doc = new PdfDocument(File.OpenRead("input.pdf"))) {
 ```csharp
 using DevExpress.Docs.Pdf;
 
-using (PdfDocument doc = new PdfDocument(File.OpenRead("report.pdf"))) {
+using (FileStream input = File.OpenRead("report.pdf"))
+using (PdfDocument doc = new PdfDocument(input)) {
     var opts = new EncryptionOptions("ownerPass", "userPass") {
         Algorithm = EncryptionAlgorithm.AES256,
         PrintPermissions = DocumentPrintPermissions.LowQuality,
         ModificationPermissions = DocumentModificationPermissions.NotAllowed
     };
     doc.Encrypt(opts);
-    doc.Save(new FileStream("report_secured.pdf", FileMode.Create));
+    using (FileStream output = File.Create("report_secured.pdf"))
+        doc.Save(output);
 }
 ```
 
@@ -361,8 +423,8 @@ using DevExpress.Docs.Pdf;
 using System.Drawing;
 using System.Linq;
 
-using (PdfDocument doc = new PdfDocument(
-    new FileStream("document.pdf", FileMode.Open, FileAccess.ReadWrite))) {
+using (FileStream input = File.OpenRead("document.pdf"))
+using (PdfDocument doc = new PdfDocument(input)) {
     var results = doc.FindText("CONFIDENTIAL",
         new TextSearchOptions(true, false), 0, doc.Pages.Count - 1);
     foreach (var result in results) {
@@ -375,7 +437,8 @@ using (PdfDocument doc = new PdfDocument(
             }).ToArray();
         doc.ApplyRedaction(result.PageIndex, annotations);
     }
-    doc.Save(new FileStream("document_redacted.pdf", FileMode.Create));
+    using (FileStream output = File.Create("document_redacted.pdf"))
+        doc.Save(output);
 }
 ```
 
@@ -390,19 +453,22 @@ using (PdfDocument doc = new PdfDocument(
 | Missing type `TextFont` | Namespace not imported | `TextFont` is in `DevExpress.Docs.Pdf`. Add `using DevExpress.Docs.Pdf;` |
 | `CS0104` ambiguous reference on `TextFont`, `SolidFill`, `Fill`, or `EncryptionOptions` | Both `DevExpress.Docs.Pdf` and `DevExpress.Docs.Office` are imported | Remove `using DevExpress.Docs.Office;` or qualify the type as `DevExpress.Docs.Pdf.TextFont` |
 | `CS7036` on `AddTextFragment` / `AddImageFragment` | A configured fragment object was passed | Use `page.Fragments.Add(fragment)` or `page.AddFragment(fragment)`; `AddTextFragment` takes `(string, float, float)` |
-| `The 'DevExpress.Pdf.v26.1.SkiaRenderer.dll' assembly reference is missing` on macOS/Linux | Redaction needs the Skia PDF renderer | `dotnet add package DevExpress.Pdf.SkiaRenderer` |
+| `The 'DevExpress.Pdf.v26.2.SkiaRenderer.dll' assembly reference is missing` on macOS/Linux | Redaction needs the Skia PDF renderer | `dotnet add package DevExpress.Pdf.SkiaRenderer` |
 | Build error: missing assembly | Wrong NuGet package | Install `DevExpress.Docs.Pdf`, not `DevExpress.Document.Processor` |
 | Form fields not visible in reader | Widget annotation not bound to page | Add the widget to `page.Annotations` after creating it |
 | License error at runtime | Missing DevExpress license | Register license key per DevExpress installation guide |
+| Signatures disappear after editing a signed PDF | Saved with `SaveMode.Rewrite` | Keep the default `SaveOptions.SaveMode = SaveMode.Auto` (incremental update) |
+| `ConvertToPdfA` returns `Success`, but `ValidatePdfA` fails | Conversion cannot fix every issue (for example, empty widgets without appearance) | Validate after converting and fix the listed `ComplianceRule` issues |
+| OCR throws `TypeInitializationException` for `Microsoft.ML.OnnxRuntime.NativeMethods` | Native ONNX Runtime missing or an older `onnxruntime.dll` loaded | Add the `Microsoft.ML.OnnxRuntime` package (same version as `Microsoft.ML.OnnxRuntime.Managed`) |
 
 ## Constraints & Rules
 
 Follow these rules in every interaction:
 
-1. **CTP status**: Always inform the developer this library is a CTP. Do not recommend it for production mission-critical use.
+1. **API version**: Check the `DevExpress.Docs.Pdf` package version in the project. This skill targets v26.2+; for v26.1 (CTP), verify members with the DevExpress Docs MCP.
 2. **Build verification**: After changes, verify with `dotnet build` before reporting success.
 3. **Coordinate system**: PDF origin is bottom-left. Y increases upward. A4 is 595.28 × 841.89 pts (72 pts = 1 inch).
-4. **Stream ownership**: Open streams with appropriate `FileAccess`. Save to a separate output stream, not the input stream.
+4. **Stream ownership**: `PdfDocument` does not close the stream you pass to it. Open the input stream in its own `using`, and save to a separate output stream inside `using`, not to the input stream.
 5. **Redaction is permanent**: `ApplyRedaction` cannot be undone. Warn developers before applying.
 6. **Version consistency**: All DevExpress packages must share the same version.
 7. **Namespace clarity**: New API is `DevExpress.Docs.Pdf`. Legacy is `DevExpress.Pdf`. Do not mix in the same file without aliases. Do not import `DevExpress.Docs.Office` in PDF code; it duplicates `TextFont`, `SolidFill`, `Fill`, and `EncryptionOptions`.

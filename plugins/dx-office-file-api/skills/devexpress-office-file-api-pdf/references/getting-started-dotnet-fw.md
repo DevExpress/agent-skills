@@ -59,13 +59,13 @@ static void Main(string[] args)
 
         using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
         {
-            using (DXFont titleFont = new DXFont("Times New Roman", 28, DXFontStyle.Bold))
-                graph.DrawString("Hello from .NET Framework!", titleFont,
-                    (DXSolidBrush)DXBrushes.Black, 80, 100);
+            DXFont titleFont = new DXFont("Times New Roman", 28, DXFontStyle.Bold);
+            graph.DrawString("Hello from .NET Framework!", titleFont,
+                (DXSolidBrush)DXBrushes.Black, 80, 100);
 
-            using (DXFont bodyFont = new DXFont("Arial", 12))
-                graph.DrawString("Generated with DevExpress PDF Document API on .NET Framework.",
-                    bodyFont, (DXSolidBrush)DXBrushes.Black, 80, 160);
+            DXFont bodyFont = new DXFont("Arial", 12);
+            graph.DrawString("Generated with DevExpress PDF Document API on .NET Framework.",
+                bodyFont, (DXSolidBrush)DXBrushes.Black, 80, 160);
 
             processor.RenderNewPage(PdfPaperSize.Letter, graph);
         }

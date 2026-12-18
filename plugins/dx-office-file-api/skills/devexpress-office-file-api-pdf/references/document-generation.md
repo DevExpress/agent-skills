@@ -40,14 +40,14 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
         // Draw a title
-        using (DXFont font = new DXFont("Times New Roman", 32, DXFontStyle.Bold))
-            graph.DrawString("PDF Document Processor", font,
-                new DXSolidBrush(Color.Black), 180, 150);
+        DXFont font = new DXFont("Times New Roman", 32, DXFontStyle.Bold);
+        graph.DrawString("PDF Document Processor", font,
+            new DXSolidBrush(Color.Black), 180, 150);
 
         // Draw a subtitle
-        using (DXFont font2 = new DXFont("Arial", 20))
-            graph.DrawString("Display, Print and Export PDF Documents",
-                font2, new DXSolidBrush(Color.Black), 168, 230);
+        DXFont font2 = new DXFont("Arial", 20);
+        graph.DrawString("Display, Print and Export PDF Documents",
+            font2, new DXSolidBrush(Color.Black), 168, 230);
 
         // Render the graphics as a Letter-size page
         processor.RenderNewPage(PdfPaperSize.Letter, graph);
@@ -70,9 +70,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     {
         using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
         {
-            using (DXFont font = new DXFont("Arial", 16))
-                graph.DrawString($"Page {i} of 3", font,
-                    new DXSolidBrush(Color.Black), 50, 50);
+            DXFont font = new DXFont("Arial", 16);
+            graph.DrawString($"Page {i} of 3", font,
+                new DXSolidBrush(Color.Black), 50, 50);
 
             processor.RenderNewPage(PdfPaperSize.A4, graph);
         }
@@ -93,9 +93,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     processor.CreateEmptyDocument("CustomSize.pdf");
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
-        using (DXFont font = new DXFont("Arial", 14))
-            graph.DrawString("4x6 inch page", font,
-                new DXSolidBrush(Color.Black), 20, 20);
+        DXFont font = new DXFont("Arial", 14);
+        graph.DrawString("4x6 inch page", font,
+            new DXSolidBrush(Color.Black), 20, 20);
         processor.RenderNewPage(customSize, graph);
     }
 }
@@ -113,9 +113,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
-        using (DXFont font = new DXFont("Arial", 12))
-            graph.DrawString("Generated PDF", font,
-                new DXSolidBrush(Color.Black), 50, 50);
+        DXFont font = new DXFont("Arial", 12);
+        graph.DrawString("Generated PDF", font,
+            new DXSolidBrush(Color.Black), 50, 50);
         processor.RenderNewPage(PdfPaperSize.A4, graph);
     }
 
@@ -136,9 +136,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
-        using (DXFont font = new DXFont("Arial", 12))
-            graph.DrawString("Archival-quality document", font,
-                new DXSolidBrush(Color.Black), 50, 50);
+        DXFont font = new DXFont("Arial", 12);
+        graph.DrawString("Archival-quality document", font,
+            new DXSolidBrush(Color.Black), 50, 50);
         processor.RenderNewPage(PdfPaperSize.A4, graph);
     }
 }
@@ -172,9 +172,9 @@ Use `CreateGraphicsWorldSystem()` when you prefer the top-left origin with Y inc
 using (PdfGraphics graph = processor.CreateGraphicsWorldSystem())
 {
     // (0,0) is top-left. Y increases downward. 96 px = 1 inch.
-    using (DXFont font = new DXFont("Arial", 12))
-        graph.DrawString("World coordinate text", font,
-            new DXSolidBrush(Color.Black), 50, 50);
+    DXFont font = new DXFont("Arial", 12);
+    graph.DrawString("World coordinate text", font,
+        new DXSolidBrush(Color.Black), 50, 50);
     processor.RenderNewPage(PdfPaperSize.Letter, graph);
 }
 ```

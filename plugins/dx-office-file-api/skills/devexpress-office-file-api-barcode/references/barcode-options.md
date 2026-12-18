@@ -24,7 +24,7 @@ Use this when you need to:
 | `Code128Options` | Symbology-specific options for Code 128 |
 | `DXImageFormat` | Enum specifying output image format (Png, Bmp, Jpeg, Tiff, Gif) |
 | `DXImage` | DevExpress cross-platform image type returned by `ExportToImage` |
-| `DXColor` | DevExpress color utilities (`DXColor.White`, `DXColor.LightGray`, etc.) |
+| `DXColor` | DevExpress color utilities in `DevExpress.Utils` (`DXColor.White`, `DXColor.LightGray`, etc.) |
 | `DXFont` | DevExpress font type used for `TextFont` property |
 
 ## BarcodeOptions — All Common Properties
@@ -102,6 +102,7 @@ generator.Export("https://example.com", stream, DXImageFormat.Png);
 ```csharp
 using DevExpress.Docs.Barcode;
 using DevExpress.Drawing;
+using DevExpress.Utils; // DXColor
 using System.IO;
 using System.Drawing;
 
@@ -283,7 +284,7 @@ memStream.Position = 0;
 
 using var workbook = new Workbook();
 Worksheet sheet = workbook.Worksheets[0];
-sheet.Pictures.AddPicture(memStream, sheet.Cells["B2"]);
+sheet.Pictures.AddPicture(SpreadsheetImageSource.FromStream(memStream), sheet.Cells["B2"]);
 
 workbook.SaveDocument("output.xlsx");
 ```

@@ -160,10 +160,10 @@ using (Workbook workbook = new Workbook())
     CellRange range = sheet.GetUsedRange();
 
     // Create a DataTable with column types inferred from cell content
-    DataTable dataTable = sheet.CreateDataTable(range, hasHeaders: true);
+    DataTable dataTable = sheet.CreateDataTable(range, rangeHasHeaders: true);
 
     // Create and run the exporter
-    DataTableExporter exporter = sheet.CreateDataTableExporter(range, dataTable, hasHeaders: true);
+    DataTableExporter exporter = sheet.CreateDataTableExporter(range, dataTable, rangeHasHeaders: true);
     exporter.Export();
 
     // Use the DataTable
@@ -183,15 +183,18 @@ using System.Data;
 
 public class DateToStringConverter : ICellValueToColumnTypeConverter
 {
-    public bool Convert(Cell cell, CellValue value, Type targetType, out object result)
+    // Value used for empty cells (required by the interface)
+    public CellValue EmptyCellValue { get; set; } = CellValue.Empty;
+
+    public ConversionResult Convert(Cell readOnlyCell, CellValue cellValue, Type dataColumnType, out object result)
     {
-        if (value.IsDateTime)
+        if (cellValue.IsDateTime)
         {
-            result = value.DateTimeValue.ToString("MMMM yyyy");
-            return true;
+            result = cellValue.DateTimeValue.ToString("MMMM yyyy");
+            return ConversionResult.Success;
         }
-        result = null;
-        return false;
+        result = cellValue.IsEmpty ? DBNull.Value : cellValue.ToString();
+        return ConversionResult.Success;
     }
 }
 
@@ -221,6 +224,9 @@ exporter.Export();
 Handle `Workbook.BeforeImport` to set options per format:
 
 ```csharp
+using DevExpress.XtraSpreadsheet.Import; // CsvDocumentImporterOptions, TxtDocumentImporterOptions
+using System.Text;
+
 workbook.BeforeImport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Csv)
@@ -244,13 +250,15 @@ workbook.LoadDocument("data.csv", DocumentFormat.Csv);
 Handle `Workbook.BeforeExport` for export settings:
 
 ```csharp
+using DevExpress.XtraSpreadsheet.Export; // CsvDocumentExporterOptions
+
 workbook.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Csv)
     {
         var options = (CsvDocumentExporterOptions)e.Options;
-        options.Delimiter = ',';
-        options.WorksheetName = "Sheet1"; // Export only this sheet
+        options.ValueSeparator = ',';
+        options.Worksheet = "Sheet1"; // Export only this sheet
         options.SkipHiddenColumns = true;
         options.FormulaExportMode = DevExpress.XtraSpreadsheet.Export.FormulaExportMode.CalculatedValue;
     }

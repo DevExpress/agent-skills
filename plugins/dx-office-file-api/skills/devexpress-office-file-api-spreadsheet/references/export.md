@@ -18,7 +18,7 @@ Use this when you need to:
 |----------------|---------|
 | `Workbook.ExportToPdf(path)` | Export all worksheets to a PDF file |
 | `Worksheet.ActiveView` | Sheet-level view settings (orientation, paper size, print options) |
-| `WorksheetPrintOptions` | Print options: FitToPage, FitToWidth, GridLines, PrintArea, Margins |
+| `WorksheetPrintOptions` | Print options (`Worksheet.PrintOptions`): FitToPage, FitToWidth, PrintGridlines, CenterHorizontally, PrintTitles |
 | `WorksheetHeaderFooterOptions` | Header and footer text accessed via `Worksheet.HeaderFooterOptions` |
 | `PageOrientation` | Enum: `Portrait` or `Landscape` |
 | `DXPaperKind` | Enum for paper sizes (A4, Letter, etc.) — in `DevExpress.Drawing.Printing` |
@@ -43,22 +43,17 @@ using (Workbook workbook = new Workbook())
 
 ```csharp
 using DevExpress.Spreadsheet;
+using DevExpress.XtraPrinting; // PdfExportOptions
 
 using (Workbook workbook = new Workbook())
 {
     workbook.LoadDocument("report.xlsx");
 
-    // Access export options via the event
-    workbook.BeforeExport += (sender, e) =>
-    {
-        if (e.DocumentFormat == DocumentFormat.Pdf)
-        {
-            var pdfOptions = (DevExpress.XtraSpreadsheet.Export.PdfDocumentExporterOptions)e.Options;
-            pdfOptions.PageRange = "1"; // Export only page 1
-        }
-    };
+    // Pass PdfExportOptions to ExportToPdf (PDF is not a DocumentFormat value)
+    PdfExportOptions pdfOptions = new PdfExportOptions();
+    pdfOptions.PageRange = "1"; // Export only page 1
 
-    workbook.ExportToPdf("report.pdf");
+    workbook.ExportToPdf("report.pdf", pdfOptions);
 }
 ```
 
@@ -72,10 +67,8 @@ using (Workbook workbook = new Workbook())
     workbook.LoadDocument("data.xlsx");
     Worksheet sheet = workbook.Worksheets["Sales"];
 
-    // Make the target worksheet active before exporting a single sheet
-    workbook.Worksheets.ActiveWorksheet = sheet;
-
-    workbook.ExportToPdf("sales.pdf");
+    // Pass the names of the worksheets to export
+    workbook.ExportToPdf("sales.pdf", new DevExpress.XtraPrinting.PdfExportOptions(), sheet.Name);
 }
 ```
 
@@ -108,8 +101,8 @@ using (Workbook workbook = new Workbook())
     workbook.LoadDocument("report.xlsx");
     Worksheet sheet = workbook.Worksheets[0];
 
-    // Export the worksheet to HTML
-    workbook.SaveDocument("output.html", DocumentFormat.Html);
+    // Export the worksheet to HTML (one worksheet per HTML file)
+    workbook.ExportToHtml("output.html", sheet);
 }
 ```
 
@@ -126,7 +119,8 @@ using (Workbook workbook = new Workbook())
     Worksheet sheet = workbook.Worksheets[0];
 
     // Export the entire used area to a PNG image
-    sheet.ExportToImage("worksheet.png");
+    // (ExportToImage is defined for CellRange, not Worksheet)
+    sheet.GetUsedRange().ExportToImage("worksheet.png", ImageFileFormat.Png);
 }
 ```
 
@@ -142,7 +136,11 @@ using (Workbook workbook = new Workbook())
 
     // Export a specific range
     CellRange range = sheet.Range["A1:F20"];
-    range.ExportToImage("range.png");
+    range.ExportToImage("range.png", ImageFileFormat.Png);
+
+    // Optional: resolution, scale, gridlines
+    RangeImageOptions imageOptions = new RangeImageOptions { Resolution = 192, ExportGridlines = true };
+    range.ExportToImage("range-hi-dpi.png", ImageFileFormat.Png, imageOptions);
 }
 ```
 
@@ -160,16 +158,16 @@ Worksheet sheet = workbook.Worksheets[0];
 sheet.ActiveView.Orientation = PageOrientation.Landscape;
 sheet.ActiveView.PaperKind = DXPaperKind.A4;
 
-// Print options — accessed via ActiveView.PrintOptions
-WorksheetPrintOptions printOptions = sheet.ActiveView.PrintOptions;
+// Print options — accessed via Worksheet.PrintOptions
+WorksheetPrintOptions printOptions = sheet.PrintOptions;
 
 // Fit to page(s)
 printOptions.FitToPage = true;
 printOptions.FitToWidth = 1;  // All columns fit on 1 page wide
 printOptions.FitToHeight = 0; // Any number of pages tall
 
-// Or set a scale percentage (overrides FitToPage)
-// sheet.ActiveView.Scale = 75; // 75%
+// Or set a scale percentage (used when FitToPage is false)
+// printOptions.Scale = 75; // 75%
 
 // Gridlines and headings
 printOptions.PrintGridlines = false;
@@ -182,15 +180,15 @@ sheet.ActiveView.Margins.Top = 0.75f;
 sheet.ActiveView.Margins.Bottom = 0.75f;
 
 // Center on page
-sheet.ActiveView.CenterHorizontally = true;
-sheet.ActiveView.CenterVertically = false;
+printOptions.CenterHorizontally = true;
+printOptions.CenterVertically = false;
 
 // Print area
-sheet.PrintArea = sheet.Range["A1:F50"];
+sheet.SetPrintRange(sheet.Range["A1:F50"]);
 
-// Print titles (repeat rows/columns on each printed page)
-sheet.PrintTitles.SetRows(sheet.Range["1:1"]);     // Repeat row 1
-sheet.PrintTitles.SetColumns(sheet.Range["A:A"]); // Repeat column A
+// Print titles (repeat rows/columns on each printed page) — zero-based indexes
+printOptions.PrintTitles.SetRows(0, 0);    // Repeat row 1
+printOptions.PrintTitles.SetColumns(0, 0); // Repeat column A
 ```
 
 ## Headers and Footers
@@ -203,34 +201,40 @@ Worksheet sheet = workbook.Worksheets[0];
 // Headers and footers are accessed via Worksheet.HeaderFooterOptions
 WorksheetHeaderFooterOptions hf = sheet.HeaderFooterOptions;
 
-// Header: &L = left section, &C = center, &R = right
-hf.OddHeader = "&LConfidential&C&[File]&RPage &[Page] of &[Pages]";
+// OddHeader/OddFooter/FirstHeader/... are read-only objects:
+// set their Left/Center/Right sections, or call FromLCR / FromString.
+// HeaderFooterCode provides the field codes (page number, date, file name, ...).
+hf.OddHeader.FromLCR(
+    "Confidential",
+    HeaderFooterCode.WorkbookFileName,
+    "Page " + HeaderFooterCode.PageNumber + " of " + HeaderFooterCode.PageTotal);
 
 // Footer with date
-hf.OddFooter = "&LPrinted: &[Date]&RPrepared by Finance Team";
+hf.OddFooter.Left = "Printed: " + HeaderFooterCode.Date;
+hf.OddFooter.Right = "Prepared by Finance Team";
 
 // Different first page header
 hf.DifferentFirst = true;
-hf.FirstHeader = "&CTitle Page";
-hf.FirstFooter = "";
+hf.FirstHeader.Center = "Title Page";
+hf.FirstFooter.FromString("");
 
 // Align with margins
 hf.AlignWithMargins = true;
 ```
 
-Common header/footer codes:
+Common `HeaderFooterCode` members:
 
-| Code | Inserts |
-|------|---------|
-| `&[Page]` | Current page number |
-| `&[Pages]` | Total page count |
-| `&[Date]` | Current date |
-| `&[Time]` | Current time |
-| `&[File]` | File name |
-| `&[Tab]` | Sheet (tab) name |
-| `&L` / `&C` / `&R` | Left / Center / Right section |
-| `&B` / `&I` / `&U` | Bold / Italic / Underline |
-| `&nn` | Font size (e.g., `&14`) |
+| Member | Inserts |
+|--------|---------|
+| `HeaderFooterCode.PageNumber` | Current page number |
+| `HeaderFooterCode.PageTotal` | Total page count |
+| `HeaderFooterCode.Date` | Current date |
+| `HeaderFooterCode.Time` | Current time |
+| `HeaderFooterCode.WorkbookFileName` | File name |
+| `HeaderFooterCode.WorksheetName` | Sheet (tab) name |
+| `HeaderFooterCode.LeftSection` / `CenterSection` / `RightSection` | Left / Center / Right section (for `FromString`) |
+| `HeaderFooterCode.Bold` / `Italic` / `Underline` | Bold / Italic / Underline |
+| `HeaderFooterCode.FontSize(14)` | Font size |
 
 ## Page Breaks
 
@@ -251,18 +255,14 @@ sheet.VerticalPageBreaks.Clear();
 
 ## PDF/UA (Accessibility)
 
-Export workbooks as accessible PDFs using the `BeforeExport` event:
+Export workbooks as accessible PDFs by passing `PdfExportOptions` to `ExportToPdf`:
 
 ```csharp
-workbook.BeforeExport += (sender, e) =>
-{
-    if (e.DocumentFormat == DocumentFormat.Pdf)
-    {
-        var pdfOptions = (DevExpress.XtraSpreadsheet.Export.PdfDocumentExporterOptions)e.Options;
-        pdfOptions.PdfUACompatibility = PdfUACompatibility.PdfUA2; // ISO 14289-2 (v26.1+)
-    }
-};
-workbook.ExportToPdf("accessible.pdf");
+using DevExpress.XtraPrinting; // PdfExportOptions, PdfUACompatibility
+
+PdfExportOptions pdfOptions = new PdfExportOptions();
+pdfOptions.PdfUACompatibility = PdfUACompatibility.PdfUA2; // ISO 14289-2
+workbook.ExportToPdf("accessible.pdf", pdfOptions);
 ```
 
 ## Platform Notes
@@ -275,7 +275,7 @@ workbook.ExportToPdf("accessible.pdf");
 
 ## Troubleshooting
 
-- **PDF is blank or empty**: Ensure `sheet.PrintArea` is set or the worksheet has data in `GetUsedRange()`. Call `workbook.Calculate()` before exporting to ensure formula results are rendered.
-- **Image export produces a tiny image**: The image size depends on the range or used range dimensions. Set DPI using export options if available, or ensure the source range covers the intended area.
-- **Headers/footers not appearing in exported PDF**: Verify `hf.OddHeader` / `hf.OddFooter` are set on the worksheet's `PrintOptions.HeaderFooter`, not on a chart sheet.
-- **Landscape orientation not applied**: Set `ps.Orientation = PageOrientation.Landscape` before calling `ExportToPdf`. Changes take effect at export time.
+- **PDF is blank or empty**: Ensure the print range (`sheet.SetPrintRange(...)`) covers the data, or that the worksheet has data in `GetUsedRange()`. Call `workbook.Calculate()` before exporting to ensure formula results are rendered.
+- **Image export produces a tiny image**: The image size depends on the range dimensions. Set `RangeImageOptions.Resolution` or `Scale`, and make sure the source range covers the intended area.
+- **Headers/footers not appearing in exported PDF**: Set the sections of `sheet.HeaderFooterOptions.OddHeader` / `OddFooter` (for example, `OddHeader.Center = "..."`) on the worksheet, not on a chart sheet.
+- **Landscape orientation not applied**: Set `sheet.ActiveView.Orientation = PageOrientation.Landscape` before calling `ExportToPdf`. Changes take effect at export time.

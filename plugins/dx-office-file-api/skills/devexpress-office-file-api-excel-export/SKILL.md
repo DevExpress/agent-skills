@@ -290,7 +290,7 @@ Creates `SalesReport.xlsx` with a styled header row (bold, theme-colored), three
 | `HeightInPixels` | `int` | Row height in pixels |
 | `IsHidden` | `bool` | Hide the row |
 | `RowIndex` | `int` | Zero-based row index |
-| `OutlineLevel` | `int` | Grouping level (for row grouping) |
+| `IsCollapsed` | `bool` | Collapse the row's outline group (group rows with `sheet.BeginGroup()` / `sheet.EndGroup()`) |
 
 ### IXlColumn
 
@@ -299,9 +299,9 @@ Creates `SalesReport.xlsx` with a styled header row (bold, theme-colored), three
 | `ApplyFormatting(XlCellFormatting)` | `void` | Apply formatting to the entire column |
 | `Formatting` | `XlCellFormatting` | Column-level default formatting |
 | `WidthInPixels` | `int` | Column width in pixels |
-| `WidthInCharacters` | `double` | Column width in character units |
+| `WidthInCharacters` | `float` | Column width in character units |
 | `IsHidden` | `bool` | Hide the column |
-| `OutlineLevel` | `int` | Grouping level (for column grouping) |
+| `IsCollapsed` | `bool` | Collapse the column's outline group (group columns with `sheet.BeginGroup()` / `sheet.EndGroup()`) |
 
 ### IXlCell
 
@@ -355,9 +355,12 @@ using (IXlRow row = sheet.CreateRow())
 ### Pattern 3: Password-Protect the Workbook
 
 ```csharp
-using (IXlDocument document = exporter.CreateDocument(stream))
+using DevExpress.Office.Crypto; // EncryptionOptions
+
+// Pass encryption options when creating the document
+EncryptionOptions encryption = new EncryptionOptions { Password = "MyPassword" };
+using (IXlDocument document = exporter.CreateDocument(stream, encryption))
 {
-    document.Options.EncryptionOptions = new EncryptionOptions { Password = "MyPassword" };
     // ... create sheets and rows
 }
 ```
@@ -371,7 +374,7 @@ using (IXlCell cell = row.CreateCell())
     cell.SetFormula(XlFunc.Subtotal(
         XlCellRange.FromLTRB(2, 1, 2, 9),
         XlSummary.Sum,
-        ignoreHiddenRows: true));
+        ignoreHidden: true));
 }
 ```
 

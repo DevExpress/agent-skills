@@ -1,7 +1,5 @@
 # Find, Edit, and Redact Text
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## When you need to:
 - Find text in a PDF document (all pages or a page range)
 - Format (bold, recolor) matched text fragments
@@ -14,7 +12,7 @@
 `PdfDocument.FindText` returns `IEnumerable<TextSearchInfo>`, one object per page.
 
 Each `TextSearchInfo` has:
-- **`Matches`** — list of `TextMatch` objects with `MatchFragments` (rectangles) — use for redaction/drawing
+- **`Matches`** — list of `TextMatchInfo` objects with `MatchFragments` (rectangles) — use for redaction/drawing
 - **`Groups`** — list of `TextMatchGroup` with a `Fragment` (`TextFragment`) — use for formatting
 - **`PageIndex`** — page index where matches were found
 
@@ -25,7 +23,8 @@ using DevExpress.Docs.Pdf;
 using System.Collections.Generic;
 using System.IO;
 
-using (PdfDocument pdfDocument = new PdfDocument(File.OpenRead("Document.pdf"))) {
+using (FileStream input = File.OpenRead("Document.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
     // Search pages 0–2, case-sensitive, whole-word
     IEnumerable<TextSearchInfo> results =
         pdfDocument.FindText("DevExpress",
@@ -35,7 +34,8 @@ using (PdfDocument pdfDocument = new PdfDocument(File.OpenRead("Document.pdf")))
         // searchResult.PageIndex, searchResult.Matches, searchResult.Groups
     }
 
-    pdfDocument.Save(new FileStream("Document_upd.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Document_upd.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -44,7 +44,7 @@ Imports DevExpress.Docs.Pdf
 Imports System.Collections.Generic
 Imports System.IO
 
-Using pdfDocument As New PdfDocument(File.OpenRead("Document.pdf"))
+Using input As FileStream = File.OpenRead("Document.pdf"), pdfDocument As New PdfDocument(input)
     Dim results As IEnumerable(Of TextSearchInfo) =
         pdfDocument.FindText("DevExpress",
             New TextSearchOptions(True, True), 0, 2)
@@ -53,7 +53,9 @@ Using pdfDocument As New PdfDocument(File.OpenRead("Document.pdf"))
         ' Process results
     Next
 
-    pdfDocument.Save(New FileStream("Document_upd.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Document_upd.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 
@@ -67,7 +69,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 
-using (PdfDocument pdfDocument = new PdfDocument(File.OpenRead("Document.pdf"))) {
+using (FileStream input = File.OpenRead("Document.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
     IEnumerable<TextSearchInfo> results =
         pdfDocument.FindText("DevExpress",
             new TextSearchOptions(matchCase: true, wholeWordOnly: true), 0, 2);
@@ -90,7 +93,8 @@ using (PdfDocument pdfDocument = new PdfDocument(File.OpenRead("Document.pdf")))
         }
     }
 
-    pdfDocument.Save(new FileStream("Result.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -100,7 +104,7 @@ Imports System.Collections.Generic
 Imports System.Drawing
 Imports System.IO
 
-Using pdfDocument As New PdfDocument(File.OpenRead("Document.pdf"))
+Using input As FileStream = File.OpenRead("Document.pdf"), pdfDocument As New PdfDocument(input)
     Dim results As IEnumerable(Of TextSearchInfo) =
         pdfDocument.FindText("DevExpress", New TextSearchOptions(matchCase:=True, wholeWordOnly:=True), 0, 2)
 
@@ -121,7 +125,9 @@ Using pdfDocument As New PdfDocument(File.OpenRead("Document.pdf"))
         Next
     Next
 
-    pdfDocument.Save(New FileStream("Result.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Result.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 
@@ -140,8 +146,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 
-using (PdfDocument pdfDocument = new PdfDocument(
-    new FileStream("Document.pdf", FileMode.Open, FileAccess.ReadWrite))) {
+using (FileStream input = File.OpenRead("Document.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
     IEnumerable<TextSearchInfo> results =
         pdfDocument.FindText("CONFIDENTIAL",
             new TextSearchOptions(true, false), 0, pdfDocument.Pages.Count - 1);
@@ -166,7 +172,8 @@ using (PdfDocument pdfDocument = new PdfDocument(
         pdfDocument.ApplyRedaction(result.PageIndex, annotations.ToArray());
     }
 
-    pdfDocument.Save(new FileStream("Document_redacted.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Document_redacted.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
@@ -177,8 +184,7 @@ Imports System.Drawing
 Imports System.IO
 Imports System.Linq
 
-Using pdfDocument As New PdfDocument(
-    New FileStream("Document.pdf", FileMode.Open, FileAccess.ReadWrite))
+Using input As FileStream = File.OpenRead("Document.pdf"), pdfDocument As New PdfDocument(input)
 
     Dim results = pdfDocument.FindText("CONFIDENTIAL",
         New TextSearchOptions(True, False), 0, pdfDocument.Pages.Count - 1)
@@ -204,7 +210,9 @@ Using pdfDocument As New PdfDocument(
         pdfDocument.ApplyRedaction(result.PageIndex, annotations.ToArray())
     Next
 
-    pdfDocument.Save(New FileStream("Document_redacted.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Document_redacted.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 
@@ -224,27 +232,29 @@ doc.Pages[result.PageIndex].Annotations.Add(redactionAnnotation);
 `RemoveText` removes text permanently from the document.
 
 ```csharp
-using (PdfDocument pdfDocument = new PdfDocument(
-    new FileStream("Document.pdf", FileMode.Open, FileAccess.ReadWrite))) {
+using (FileStream input = File.OpenRead("Document.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
     IEnumerable<TextSearchInfo> results =
         pdfDocument.FindText("DevExpress",
             new TextSearchOptions(true, true), 0, 2);
 
     pdfDocument.RemoveText(results);
 
-    pdfDocument.Save(new FileStream("Result.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 
 ```vb
-Using pdfDocument As New PdfDocument(
-    New FileStream("Document.pdf", FileMode.Open, FileAccess.ReadWrite))
+Using input As FileStream = File.OpenRead("Document.pdf"), pdfDocument As New PdfDocument(input)
     Dim results = pdfDocument.FindText("DevExpress",
         New TextSearchOptions(True, True), 0, 2)
 
     pdfDocument.RemoveText(results)
 
-    pdfDocument.Save(New FileStream("Result.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("Result.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 
@@ -255,7 +265,7 @@ End Using
 | `PdfDocument.FindText(string, TextSearchOptions, int, int)` | Returns `IEnumerable<TextSearchInfo>` across page range |
 | `TextSearchOptions(bool matchCase, bool wholeWordOnly)` | Search configuration |
 | `TextSearchInfo.PageIndex` | Page where matches were found |
-| `TextSearchInfo.Matches` | List of `TextMatch` — has `MatchFragments` with rectangles |
+| `TextSearchInfo.Matches` | List of `TextMatchInfo` — has `MatchFragments` with rectangles |
 | `TextSearchInfo.Groups` | List of `TextMatchGroup` — has `Fragment` for formatting |
 | `TextFragment.Split(group, out matched, out notMatched)` | Split fragment at match boundary |
 | `FragmentCollection.Replace(old, newFragments[])` | Replace a fragment with an array |

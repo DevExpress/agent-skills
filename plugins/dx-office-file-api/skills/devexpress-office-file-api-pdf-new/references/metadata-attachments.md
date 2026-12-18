@@ -1,7 +1,5 @@
 # Metadata and Attachments — New PDF Document API
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## When You Need to:
 - Read or write standard PDF document properties (Title, Author, Subject, Keywords)
 - Read or write XMP metadata schemas (Dublin Core, PDF, XMP rights)
@@ -16,7 +14,8 @@ Access standard PDF metadata via `PdfDocument.Metadata`:
 using DevExpress.Docs.Pdf;
 using System.IO;
 
-using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
+using (FileStream documentInput = File.OpenRead("input.pdf"))
+using (PdfDocument document = new PdfDocument(documentInput)) {
 
     // Read/write standard document info via DocumentInfo
     DocumentInfo info = document.Metadata.DocumentInfo;
@@ -25,7 +24,8 @@ using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
     info.Subject = "Q4 Financial Summary";
     info.Keywords = "finance, annual report, 2026";
 
-    document.Save(File.Create("output.pdf"));
+    using (FileStream output = File.Create("output.pdf"))
+        document.Save(output);
 }
 ```
 
@@ -38,11 +38,13 @@ using DevExpress.Docs.Pdf;
 using System.IO;
 
 // Load XMP from a file and embed it
-using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
+using (FileStream documentInput = File.OpenRead("input.pdf"))
+using (PdfDocument document = new PdfDocument(documentInput)) {
     using (FileStream xmlStream = new FileStream("metadata.xml", FileMode.Open, FileAccess.Read)) {
         document.Metadata.Xmp = XmpMetadata.FromStream(xmlStream);
     }
-    document.Save(File.Create("output.pdf"));
+    using (FileStream output = File.Create("output.pdf"))
+        document.Save(output);
 }
 ```
 
@@ -63,7 +65,8 @@ Load methods: `XmpMetadata.FromByteArray(byte[])`, `XmpMetadata.FromStream(Strea
 using DevExpress.Docs.Pdf;
 using System.IO;
 
-using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
+using (FileStream documentInput = File.OpenRead("input.pdf"))
+using (PdfDocument document = new PdfDocument(documentInput)) {
     XmpMetadata metadata = new XmpMetadata();
     XmpRightsManagementSchema rights = metadata.XmpRightsManagementSchema;
     rights.Marked = true;
@@ -71,7 +74,8 @@ using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
     rights.WebStatement = new XmpString("https://www.devexpress.com/support/eulas/");
     rights.UsageTerms.Add("EN-US", "Copyright (C) 2026 DevExpress. All Rights Reserved.");
     document.Metadata.Xmp = metadata;
-    document.Save(File.Create("output.pdf"));
+    using (FileStream output = File.Create("output.pdf"))
+        document.Save(output);
 }
 ```
 
@@ -109,8 +113,8 @@ Three sync modes: `InfoToXmp`, `XmpToInfo`, `Auto`.
 **On load** — pass `LoadOptions` to the `PdfDocument` constructor:
 
 ```csharp
-using (PdfDocument document = new PdfDocument(
-    File.OpenRead("input.pdf"),
+using (FileStream documentInput = File.OpenRead("input.pdf"))
+using (PdfDocument document = new PdfDocument(documentInput,
     new LoadOptions { MetadataSyncMode = MetadataSyncMode.XmpToInfo })) {
     // metadata is synchronized on open
 }
@@ -120,7 +124,8 @@ using (PdfDocument document = new PdfDocument(
 
 ```csharp
 SaveOptions saveOptions = new SaveOptions { MetadataSyncMode = MetadataSyncMode.InfoToXmp };
-document.Save(File.Create("output.pdf"), saveOptions);
+using (FileStream output = File.Create("output.pdf"))
+    document.Save(output, saveOptions);
 ```
 
 **On demand** — call `DocumentMetadata.Synchronize`:
@@ -148,7 +153,8 @@ Embed files inside a PDF using the `Attachment` class:
 using DevExpress.Docs.Pdf;
 using System.IO;
 
-using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
+using (FileStream documentInput = File.OpenRead("input.pdf"))
+using (PdfDocument document = new PdfDocument(documentInput)) {
 
     // Create an attachment from a file
     byte[] excelData = File.ReadAllBytes("data.xlsx");
@@ -159,7 +165,8 @@ using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
 
     document.Attachments.Add(attachment);
 
-    document.Save(File.Create("output.pdf"));
+    using (FileStream output = File.Create("output.pdf"))
+        document.Save(output);
 }
 ```
 
@@ -167,7 +174,7 @@ using (PdfDocument document = new PdfDocument(File.OpenRead("input.pdf"))) {
 Imports DevExpress.Docs.Pdf
 Imports System.IO
 
-Using document As New PdfDocument(File.OpenRead("input.pdf"))
+Using documentInput As FileStream = File.OpenRead("input.pdf"), document As New PdfDocument(documentInput)
     Dim excelData As Byte() = File.ReadAllBytes("data.xlsx")
     Dim attachment As New Attachment("data.xlsx", excelData)
     attachment.Description = "Source spreadsheet"
@@ -175,7 +182,9 @@ Using document As New PdfDocument(File.OpenRead("input.pdf"))
     attachment.Relationship = AssociatedFileRelationship.Supplement
 
     document.Attachments.Add(attachment)
-    document.Save(File.Create("output.pdf"))
+    Using output As FileStream = File.Create("output.pdf")
+        document.Save(output)
+    End Using
 End Using
 ```
 
@@ -199,12 +208,14 @@ Attach a structured invoice XML to create a hybrid PDF/A-3 invoice (ZUGFeRD/Fact
 using DevExpress.Docs.Pdf;
 using System.IO;
 
-using (PdfDocument document = new PdfDocument(File.OpenRead("invoice.pdf"))) {
+using (FileStream input = File.OpenRead("invoice.pdf"))
+using (PdfDocument document = new PdfDocument(input)) {
     // Attach ZUGFeRD XML — simplest overload (auto-detects version/conformance)
     byte[] invoiceXml = File.ReadAllBytes("invoice.xml");
     document.AttachZugferdInvoice(invoiceXml);
 
-    document.Save(File.Create("zugferd_invoice.pdf"));
+    using (FileStream output = File.Create("zugferd_invoice.pdf"))
+        document.Save(output);
 }
 ```
 

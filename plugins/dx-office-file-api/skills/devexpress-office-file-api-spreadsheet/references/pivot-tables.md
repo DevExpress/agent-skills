@@ -67,7 +67,7 @@ pt.ColumnFields.Add(pt.Fields[2]); // Quarter
 // Add "Sales" as a data field (default aggregation: Sum)
 PivotDataField dataField = pt.DataFields.Add(pt.Fields[3]); // Sales
 dataField.Name = "Total Sales";
-dataField.SummarizeValuesBy = ConsolidationFunction.Sum;
+dataField.SummarizeValuesBy = PivotDataConsolidationFunction.Sum;
 dataField.NumberFormat = "$#,##0";
 
 // Add "Region" as a report filter (page) field
@@ -76,34 +76,34 @@ pt.PageFields.Add(pt.Fields[1]); // Region
 
 ## Supported Summary Functions
 
-| `ConsolidationFunction` Value | Description |
-|-------------------------------|-------------|
+| `PivotDataConsolidationFunction` Value | Description |
+|----------------------------------------|-------------|
 | `Sum` | Sum of values (default for numeric data) |
 | `Count` | Count of non-empty cells (default for text) |
 | `Average` | Arithmetic mean |
 | `Min` | Minimum value |
 | `Max` | Maximum value |
 | `Product` | Product of all values |
-| `CountNums` | Count of numeric values |
+| `CountNumbers` | Count of numeric values |
 | `StdDev` | Standard deviation (sample) |
-| `StdDevP` | Standard deviation (population) |
+| `StdDevp` | Standard deviation (population) |
 | `Var` | Variance (sample) |
-| `VarP` | Variance (population) |
+| `Varp` | Variance (population) |
 
 ## Apply a Pivot Table Style
 
 ```csharp
-// Apply a built-in style by name
-pt.StyleName = "PivotStyleMedium9";
+// Apply a built-in pivot style
+pt.Style = workbook.TableStyles[BuiltInPivotStyleId.PivotStyleMedium9];
 
 // Show/hide banded rows and columns
-pt.ShowRowStripes = true;
-pt.ShowColumnStripes = false;
+pt.BandedRows = true;
+pt.BandedColumns = false;
 pt.ShowRowHeaders = true;
 pt.ShowColumnHeaders = true;
 ```
 
-Common built-in style names: `"PivotStyleLight1"` through `"PivotStyleLight28"`, `"PivotStyleMedium1"` through `"PivotStyleMedium28"`, `"PivotStyleDark1"` through `"PivotStyleDark28"`.
+Common `BuiltInPivotStyleId` values: `PivotStyleLight1` through `PivotStyleLight28`, `PivotStyleMedium1` through `PivotStyleMedium28`, `PivotStyleDark1` through `PivotStyleDark28`.
 
 ## Sort and Filter Pivot Fields
 
@@ -116,7 +116,7 @@ productField.SortType = PivotFieldSortType.Ascending;
 foreach (PivotItem item in productField.Items)
 {
     if (item.Value == "Widget C")
-        item.Hidden = true; // Exclude "Widget C" from the report
+        item.Visible = false; // Exclude "Widget C" from the report
 }
 
 // Set the selected item for a page (filter) field
@@ -125,7 +125,7 @@ PivotPageField pageField = pt.PageFields[0];
 // Select "North" region
 foreach (PivotItem item in regionField.Items)
 {
-    item.Hidden = (item.Value != "North");
+    item.Visible = (item.Value == "North");
 }
 ```
 
@@ -134,23 +134,23 @@ foreach (PivotItem item in regionField.Items)
 ```csharp
 // Group a date field by month and year
 PivotField dateField = pt.Fields[2]; // e.g., "Date" column
-dateField.GroupBy(PivotFieldGroupByType.Months);
+dateField.GroupItems(PivotFieldGroupByType.Months);
 
 // Group numeric field into ranges
 PivotField salesField = pt.Fields[3];
-salesField.GroupRange(0, 50000, 10000); // From 0 to 50000, step 10000
+salesField.GroupItems(0, 50000, 10000); // From 0 to 50000, step 10000
 ```
 
 ## Refresh a Pivot Table
 
-After the source data changes, call `Refresh()` to update the pivot table:
+After the source data changes, refresh the pivot cache to update the pivot table:
 
 ```csharp
 // Update source data
 dataSheet["E2"].Value = 99999;
 
-// Refresh to reflect new data
-pt.Refresh();
+// Refresh to reflect new data (refreshes every pivot table that uses this cache)
+pt.Cache.Refresh();
 ```
 
 ## Complete Example
@@ -190,12 +190,12 @@ using (Workbook workbook = new Workbook())
 
     PivotDataField df = pt.DataFields.Add(pt.Fields[3]); // Sales → values
     df.Name = "Total Sales";
-    df.SummarizeValuesBy = ConsolidationFunction.Sum;
+    df.SummarizeValuesBy = PivotDataConsolidationFunction.Sum;
     df.NumberFormat = "$#,##0";
 
     // Style
-    pt.StyleName = "PivotStyleMedium9";
-    pt.ShowRowStripes = true;
+    pt.Style = workbook.TableStyles[BuiltInPivotStyleId.PivotStyleMedium9];
+    pt.BandedRows = true;
 
     workbook.SaveDocument("pivot.xlsx");
 }
@@ -204,6 +204,6 @@ using (Workbook workbook = new Workbook())
 ## Troubleshooting
 
 - **Pivot table is empty after creation**: Fields must be added to at least the Row and Data areas. Verify that `pt.RowFields.Add(...)` and `pt.DataFields.Add(...)` are called.
-- **`Refresh()` does not update data**: Ensure the source range still covers the new data rows. The source range is fixed at creation time; to expand it, re-create the pivot table with the new range.
+- **`pt.Cache.Refresh()` does not update data**: Ensure the source range still covers the new data rows. The source range is fixed at creation time; to expand it, call `pt.ChangeDataSource(newRange)`.
 - **Field index is wrong**: Field index corresponds to the 0-based column index in the source range. Column A = 0, Column B = 1, etc.
-- **Style name not found**: Use exact style name strings (case-sensitive). Check the DevExpress documentation for the full list of built-in pivot style names.
+- **Style not found**: Use the `BuiltInPivotStyleId` enum (or an exact, case-sensitive style name) with `workbook.TableStyles[...]`.

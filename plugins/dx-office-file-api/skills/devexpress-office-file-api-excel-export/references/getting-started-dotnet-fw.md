@@ -67,6 +67,8 @@ In .NET 8+, use `ProcessStartInfo` with `UseShellExecute = true`:
 
 ```csharp
 // .NET 8+ — required overload
+using System.Diagnostics;
+
 Process.Start(new ProcessStartInfo("Document.xlsx") { UseShellExecute = true });
 ```
 

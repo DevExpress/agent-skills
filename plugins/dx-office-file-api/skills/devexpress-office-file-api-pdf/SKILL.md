@@ -210,11 +210,9 @@ When you need to:
 - Edit, flatten, or remove annotations
 - Add comments or reviews to annotations
 
-### New PDF Document API (CTP — v26.1+)
+### New PDF Document API
 
-> **CTP Warning**: The new `DevExpress.Docs.Pdf` namespace is a Community Technology Preview. Do not use in mission-critical production applications.
-
-A separate, object-oriented PDF API (`PdfDocument`, `Page`, fragment-based content model) is available as a CTP alongside this legacy API. Both can coexist in one project. Use the **devexpress-pdf-new** skill for the new API.
+A separate, object-oriented PDF API (`DevExpress.Docs.Pdf`: `PdfDocument`, `Page`, fragment-based content model) is production-ready and can coexist with this legacy API in one project. Use the **devexpress-office-file-api-pdf-new** skill for the new API.
 
 ## Quick Start Example
 
@@ -238,19 +236,15 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
             new RectangleF(30, 30, 540, 60));
 
         // Draw title text in white
-        using (DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold))
-        {
-            graph.DrawString("DevExpress PDF Report", titleFont,
-                new DXSolidBrush(Color.White), 40, 45);
-        }
+        DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold);
+        graph.DrawString("DevExpress PDF Report", titleFont,
+            new DXSolidBrush(Color.White), 40, 45);
 
         // Draw body text in black
-        using (DXFont bodyFont = new DXFont("Arial", 11))
-        {
-            graph.DrawString(
-                "This document was generated programmatically with the DevExpress PDF Document API.",
-                bodyFont, new DXSolidBrush(Color.Black), 30, 120);
-        }
+        DXFont bodyFont = new DXFont("Arial", 11);
+        graph.DrawString(
+            "This document was generated programmatically with the DevExpress PDF Document API.",
+            bodyFont, new DXSolidBrush(Color.Black), 30, 120);
 
         // Render the page (Letter size = 612 x 792 points)
         processor.RenderNewPage(PdfPaperSize.Letter, graph);
@@ -282,9 +276,9 @@ Creates a single-page Letter-size PDF with a blue banner, white title text, and 
 | `CreateGraphicsWorldSystem()` | `PdfGraphics` | Create graphics in world coordinate system |
 | `Document` | `PdfDocument` | Access raw document model (pages, metadata) |
 | `DocumentFacade` | `PdfDocumentFacade` | High-level facade for annotations, forms, layers |
-| `FindText(textToFind)` | `PdfTextSearchResults` | Search text across all pages |
-| `GetText(pageNumber)` | `IList<PdfWord>` | Get words from a page with coordinates |
-| `GetDXImages(pageNumber)` | `IList<DXImage>` | Extract images from a page |
+| `FindText(text, parameters)` | `PdfTextSearchResults` | Find the next match; repeat while `Status == Found` |
+| `GetPageText(pageNumber)` / `NextWord()` | `string` / `PdfPageWord` | Get page text / walk words with coordinates |
+| `GetDXImages(PdfDocumentArea)` | `IList<DXBitmap>` | Extract images from a page area |
 | `Print(printerSettings)` | `void` | Print the document |
 
 ### PdfGraphics
@@ -348,9 +342,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     PdfPage firstPage = processor.Document.Pages[0];
     using (PdfGraphics graphics = processor.CreateGraphicsPageSystem())
     {
-        using (DXFont font = new DXFont("Arial", 14))
-            graphics.DrawString("CONFIDENTIAL", font,
-                new DXSolidBrush(Color.Red), 200, 400);
+        DXFont font = new DXFont("Arial", 14);
+        graphics.DrawString("CONFIDENTIAL", font,
+            new DXSolidBrush(Color.Red), 200, 400);
         graphics.AddToPageForeground(firstPage);
     }
     processor.SaveDocument("output.pdf");
@@ -383,7 +377,7 @@ Follow these rules in every interaction:
 6. **No destructive changes**: Preserve existing code. Only add or modify what is necessary.
 7. **Framework detection**: Check .csproj for target framework. .NET Framework uses GDI+ (no SkiaRenderer). .NET 8+ requires SkiaRenderer for rendering/export.
 8. **Coordinate systems**: `CreateGraphicsPageSystem` uses page coordinates (origin bottom-left, Y increases upward). `CreateGraphicsWorldSystem` uses world coordinates (origin top-left, Y increases downward, 96 DPI default). Pick the right system and document the choice.
-9. **Dispose pattern**: Always use `using` blocks for `PdfDocumentProcessor`, `PdfGraphics`, `DXFont`, and `DXSolidBrush`. These objects hold unmanaged resources.
+9. **Dispose pattern**: Always use `using` blocks for `PdfDocumentProcessor`, `PdfGraphics`, `DXSolidBrush`, and `DXPen`. These objects hold unmanaged resources. `DXFont` is not `IDisposable`: create it without `using`.
 10. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
 
 ## Using DevExpress Documentation MCP

@@ -83,14 +83,14 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
         // Draw a title string
-        using (DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold))
-            graph.DrawString("Hello, DevExpress PDF!", titleFont,
-                new DXSolidBrush(Color.Black), 50, 50);
+        DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold);
+        graph.DrawString("Hello, DevExpress PDF!", titleFont,
+            new DXSolidBrush(Color.Black), 50, 50);
 
         // Draw a subtitle
-        using (DXFont bodyFont = new DXFont("Arial", 12))
-            graph.DrawString("Created with the DevExpress PDF Document API.",
-                bodyFont, new DXSolidBrush(Color.DarkGray), 50, 110);
+        DXFont bodyFont = new DXFont("Arial", 12);
+        graph.DrawString("Created with the DevExpress PDF Document API.",
+            bodyFont, new DXSolidBrush(Color.DarkGray), 50, 110);
 
         // Draw a rectangle
         graph.DrawRectangle(new DXPen(Color.Navy, 2), new RectangleF(40, 40, 520, 200));
@@ -130,7 +130,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 ```csharp
 using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
-    processor.LoadDocument("protected.pdf", "userPassword");
+    // LoadDocument has no password parameter: supply it in PasswordRequested
+    processor.PasswordRequested += (sender, e) => e.PasswordString = "userPassword";
+    processor.LoadDocument("protected.pdf");
     processor.SaveDocument("unprotected_copy.pdf");
 }
 ```
@@ -148,9 +150,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
-        using (DXFont font = new DXFont("Arial", 12))
-            graph.DrawString("PDF/A-2b compliant content", font,
-                new DXSolidBrush(System.Drawing.Color.Black), 50, 50);
+        DXFont font = new DXFont("Arial", 12);
+        graph.DrawString("PDF/A-2b compliant content", font,
+            new DXSolidBrush(System.Drawing.Color.Black), 50, 50);
         processor.RenderNewPage(PdfPaperSize.A4, graph);
     }
 }

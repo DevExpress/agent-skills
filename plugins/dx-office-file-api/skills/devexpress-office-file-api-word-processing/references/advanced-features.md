@@ -47,7 +47,7 @@ using (var server = new RichEditDocumentServer())
     doc.Fields.Create(tocPara.Range.Start, "TOC \\o \"1-3\" \\h \\z \\u");
 
     // Update all fields
-    doc.Fields.UpdateAllFields();
+    doc.Fields.Update();
 
     server.SaveDocument("fields.docx", DocumentFormat.Docx);
 }
@@ -80,15 +80,18 @@ Field tocField = doc.Fields[0];
 tocField.Update();
 
 // Update all fields in the document
-doc.Fields.UpdateAllFields();
+doc.Fields.Update();
 ```
 
 ### Convert a Field to Static Text
 
 ```csharp
 Field field = doc.Fields[0];
-field.ResultRange; // DocumentRange containing the field result
-doc.Fields.Remove(field); // Removes the field, leaving the result text
+DocumentRange resultRange = field.ResultRange; // DocumentRange containing the field result
+field.Unlink(); // Replaces the field with its current result (static text)
+
+// Or convert all fields at once
+doc.Fields.Unlink();
 ```
 
 ## Content Controls
@@ -97,18 +100,23 @@ Content controls are interactive or structured containers in a document.
 
 ```csharp
 // Access content controls (requires a document with content controls)
-foreach (ContentControl cc in doc.ContentControls)
+foreach (ContentControlBase cc in doc.ContentControls)
 {
-    Console.WriteLine($"Tag: {cc.Tag}, Type: {cc.Type}");
-    if (cc.Type == ContentControlType.PlainText)
+    Console.WriteLine($"Tag: {cc.Tag}, Type: {cc.ControlType}");
+    if (cc.ControlType == ContentControlType.PlainText)
     {
-        string value = doc.GetText(cc.ContentRange);
+        string value = doc.GetText(cc.Range);
         Console.WriteLine($"Value: {value}");
     }
 }
+
+// Insert new content controls at a position
+ContentControlPlainText nameField = doc.ContentControls.InsertPlainTextControl(doc.Range.End);
+nameField.Tag = "CustomerName";
+nameField.Title = "Customer name";
 ```
 
-> For creating new content controls programmatically, use `Document.ContentControls.Create()`. Consult the DxDocs MCP for the exact overload and `ContentControlType` values.
+> Other insert methods: `InsertRichTextControl`, `InsertCheckboxControl`, `InsertComboBoxControl`, `InsertDropDownListControl`, `InsertDatePickerControl`. Remove a control with `doc.ContentControls.Remove(control, isRemoveContent)`.
 
 ## Custom XML Parts
 
@@ -116,9 +124,9 @@ DOCX files can contain custom XML data. The Word Processing Document API allows 
 
 ```csharp
 // Access custom XML parts in a loaded document
-foreach (CustomXmlPart part in doc.CustomXmlParts)
+foreach (ICustomXmlPart part in doc.CustomXmlParts)
 {
-    Console.WriteLine(part.XmlData);
+    Console.WriteLine(part.CustomXmlPartDocument.OuterXml); // System.Xml.XmlDocument
 }
 
 // Add a new custom XML part
@@ -126,7 +134,7 @@ string xml = "<root><item>Value</item></root>";
 doc.CustomXmlParts.Add(xml);
 
 // Remove a custom XML part
-CustomXmlPart partToRemove = doc.CustomXmlParts[0];
+ICustomXmlPart partToRemove = doc.CustomXmlParts[0];
 doc.CustomXmlParts.Remove(partToRemove);
 ```
 
@@ -226,8 +234,8 @@ using (var server2 = new RichEditDocumentServer())
     Document original = server1.Document;
     Document revised = server2.Document;
 
-    // Compare — returns a new SubDocument with revision marks
-    SubDocument result = RichEditDocumentServerExtensions.Compare(original, revised);
+    // Compare — returns a new Document with revision marks
+    Document result = RichEditDocumentServerExtensions.Compare(original, revised);
 
     // Save result to a new server
     using (var resultServer = new RichEditDocumentServer())
@@ -242,12 +250,15 @@ using (var server2 = new RichEditDocumentServer())
 
 ```csharp
 CompareDocumentOptions compareOpts = new CompareDocumentOptions();
-compareOpts.AuthorName = "Reviewer";
-compareOpts.IgnoreFormatting = true;
-compareOpts.IgnoreSpaces = false;
-// compareOpts.ComparisonLevel = ComparisonLevel.Character; // if available
+compareOpts.Author = "Reviewer";             // Author of the revision marks
+compareOpts.CompareFormatting = false;       // Ignore formatting changes
+compareOpts.ComparisonLevel = ComparisonLevel.Word;
 
-SubDocument result = RichEditDocumentServerExtensions.Compare(original, revised, ComparisonTargetType.NewDocument, compareOpts);
+// Return the comparison as a new document
+Document result = RichEditDocumentServerExtensions.Compare(original, revised, compareOpts);
+
+// Or write the revision marks into one of the source documents
+// RichEditDocumentServerExtensions.Compare(original, revised, compareOpts, ComparisonTargetType.Original);
 ```
 
 > **Limitation**: Comments, tables, math equations, fields, and content controls are ignored when comparing.
@@ -259,15 +270,17 @@ using (var server = new RichEditDocumentServer())
 {
     server.LoadDocument("document1.docx", DocumentFormat.Docx);
 
-    // Append another document at the end
+    // Append another document at the end (the format is detected from the file)
     server.Document.AppendDocumentContent("document2.docx");
 
     // Or insert at a specific position
     // server.Document.InsertDocumentContent(position, "document2.docx");
 
-    // Control formatting behavior
-    server.Document.AppendDocumentContent("document3.docx", InsertOptions.KeepSourceFormatting);
-    // Options: KeepSourceFormatting, UseDestinationStyles, KeepTextOnly
+    // Control formatting behavior: overloads that take InsertOptions
+    // also require an explicit DocumentFormat
+    server.Document.InsertDocumentContent(server.Document.Range.End,
+        "document3.docx", DocumentFormat.Docx, InsertOptions.KeepSourceFormatting);
+    // Options: KeepSourceFormatting, MatchDestinationFormatting, UseDestinationStyles, KeepTextOnly, MergeFormatting
 
     server.SaveDocument("merged.docx", DocumentFormat.Docx);
 }
@@ -281,7 +294,8 @@ To preserve different page layouts (margins, paper size, headers/footers), inser
 // Append a section break before inserting the next document
 Section newSection = server.Document.AppendSection();
 newSection.StartType = SectionStartType.NextPage;
-server.Document.AppendDocumentContent("next_doc.docx", InsertOptions.KeepSourceFormatting);
+server.Document.InsertDocumentContent(server.Document.Range.End,
+    "next_doc.docx", DocumentFormat.Docx, InsertOptions.KeepSourceFormatting);
 ```
 
 ## Split Documents
@@ -295,12 +309,12 @@ using (var sourceServer = new RichEditDocumentServer())
     Document source = sourceServer.Document;
 
     // Split at a specific section boundary
-    foreach (Section section in source.Sections)
+    for (int i = 0; i < source.Sections.Count; i++)
     {
         using (var partServer = new RichEditDocumentServer())
         {
-            partServer.Document.AppendDocumentContent(section.Range);
-            partServer.SaveDocument($"part_{section.Index}.docx", DocumentFormat.Docx);
+            partServer.Document.AppendDocumentContent(source.Sections[i].Range);
+            partServer.SaveDocument($"part_{i}.docx", DocumentFormat.Docx);
         }
     }
 }
@@ -361,13 +375,12 @@ SubDocument header = section.BeginUpdateHeader(HeaderFooterType.Odd);
 
 Shape watermark = header.Shapes.InsertTextBox(
     header.Range.Start,
-    Units.InchesToDocumentsF(2f),
-    Units.InchesToDocumentsF(1f)
+    new SizeF(Units.InchesToDocumentsF(2f), Units.InchesToDocumentsF(1f))
 );
 watermark.TextWrapping = TextWrappingType.InFrontOfText;
 watermark.HorizontalAlignment = ShapeHorizontalAlignment.Center;
 watermark.VerticalAlignment = ShapeVerticalAlignment.Center;
-watermark.Line.LineStyle = ShapeLineStyle.None;
+watermark.Line.Fill.SetNoFill(); // No outline
 
 // Set watermark text
 SubDocument textBoxDoc = watermark.TextBox.Document;
@@ -432,13 +445,13 @@ doc.DocumentProperties.Company = "Acme Corp";
 doc.DocumentProperties.Keywords = "report, quarterly";
 
 // Custom document properties
-doc.CustomDocumentProperties.Add("ProjectCode", "PROJ-2025-001");
+doc.CustomProperties.Add("ProjectCode", "PROJ-2025-001");
 ```
 
 ## Troubleshooting
 
 - **`Compare` throws exception**: Both input documents must have zero existing tracked revisions. Call `doc.Revisions.AcceptAll(doc)` first.
-- **Field result is `{FIELD}` placeholder**: Call `doc.Fields.UpdateAllFields()` after inserting fields.
+- **Field result is `{FIELD}` placeholder**: Call `doc.Fields.Update()` after inserting fields.
 - **Regex search returns no results**: Verify the pattern with `System.Text.RegularExpressions.Regex` independently before passing to `FindAll`.
 - **Watermark appears only on page 1**: The watermark must be in the section's header; if the document has multiple sections, repeat for each section.
 - **VBA modules cannot be added**: This is a known limitation — you can only delete modules; use a pre-built DOCM template if you need macros.

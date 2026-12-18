@@ -145,9 +145,10 @@ using (IXlDocument document = exporter.CreateDocument(stream))
                 using (IXlCell cell = row.CreateCell())
                 {
                     // Amount = Qty * Unit Price using SUBTOTAL-compatible expression
+                    // XlCellRange is itself a formula parameter (cell reference)
                     cell.SetFormula(XlOper.Multiply(
-                        XlFunc.Param(new XlCellPosition(1, row.RowIndex)),
-                        XlFunc.Param(new XlCellPosition(2, row.RowIndex))));
+                        new XlCellRange(new XlCellPosition(1, row.RowIndex)),
+                        new XlCellRange(new XlCellPosition(2, row.RowIndex))));
                 }
             }
         }

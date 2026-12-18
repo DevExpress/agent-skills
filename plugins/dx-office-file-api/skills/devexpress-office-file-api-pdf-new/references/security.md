@@ -1,7 +1,5 @@
 # Protect and Encrypt PDF Documents
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## When you need to:
 - Open a password-protected PDF
 - Check document permissions and access mode
@@ -41,8 +39,8 @@ End Using
 After opening an encrypted document, inspect permission properties:
 
 ```csharp
-using (PdfDocument pdfDocument = new PdfDocument(
-    File.OpenRead("Document.pdf"),
+using (FileStream input = File.OpenRead("Document.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input,
     new LoadOptions { Password = "userPassword" })) {
     Console.WriteLine($"Access mode: {pdfDocument.AccessMode}");
     Console.WriteLine($"Data extraction: {pdfDocument.DataExtractionPermissions}");
@@ -84,8 +82,8 @@ using (FileStream fileStream = File.OpenRead("Document.pdf")) {
             DocumentModificationPermissions.NotAllowed;
 
         pdfDocument.Encrypt(encryptionOptions);
-        pdfDocument.Save(
-            new FileStream("Document_secured.pdf", FileMode.Create, FileAccess.Write));
+        using (FileStream output = File.Create("Document_secured.pdf"))
+            pdfDocument.Save(output);
     }
 }
 ```
@@ -107,7 +105,9 @@ Using fileStream As FileStream = File.OpenRead("Document.pdf")
         encryptionOptions.ModificationPermissions = DocumentModificationPermissions.NotAllowed
 
         pdfDocument.Encrypt(encryptionOptions)
-        pdfDocument.Save(New FileStream("Document_secured.pdf", FileMode.Create, FileAccess.Write))
+        Using output As FileStream = File.Create("Document_secured.pdf")
+            pdfDocument.Save(output)
+        End Using
     End Using
 End Using
 ```
@@ -128,11 +128,12 @@ End Using
 ## Remove Encryption
 
 ```csharp
-using (PdfDocument pdfDocument = new PdfDocument(
-    File.OpenRead("protected.pdf"),
+using (FileStream input = File.OpenRead("protected.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input,
     new LoadOptions { Password = "ownerPassword" })) {
     pdfDocument.RemoveEncryption();
-    pdfDocument.Save(new FileStream("unprotected.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("unprotected.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 

@@ -68,6 +68,8 @@ using (var server = new RichEditDocumentServer())
 ### PDF/A Compliance
 
 ```csharp
+using DevExpress.XtraPrinting; // PdfExportOptions, PdfACompatibility
+
 PdfExportOptions options = new PdfExportOptions();
 options.PdfACompatibility = PdfACompatibility.PdfA2b; // ISO 19005-2:2011
 
@@ -85,17 +87,23 @@ Available values: `PdfACompatibility.None` (default), `PdfA1a`, `PdfA1b`, `PdfA2
 ### PDF/UA (Accessibility)
 
 ```csharp
+using DevExpress.XtraPrinting; // PdfExportOptions, PdfUACompatibility
+
+PdfExportOptions options = new PdfExportOptions();
 options.PdfUACompatibility = PdfUACompatibility.PdfUA1;  // ISO 14289-1
-options.PdfUACompatibility = PdfUACompatibility.PdfUA2;  // ISO 14289-2 (v26.1+)
+// or: PdfUACompatibility.PdfUA2;                          // ISO 14289-2
+server.ExportToPdf("output_pdfua.pdf", options);
 ```
 
 ### Password Security
 
 ```csharp
+using DevExpress.XtraPrinting; // PdfExportOptions, PdfEncryptionLevel, PrintingPermissions
+
 PdfExportOptions options = new PdfExportOptions();
 options.PasswordSecurityOptions.OpenPassword = "open123";
-options.PasswordSecurityOptions.EncryptionLevel = PdfEncryptionAlgorithm.AES256;
-options.PasswordSecurityOptions.PermissionsOptions.PrintingPermissions = PdfPrintingPermissions.LowResolution;
+options.PasswordSecurityOptions.EncryptionLevel = PdfEncryptionLevel.AES256;
+options.PasswordSecurityOptions.PermissionsOptions.PrintingPermissions = PrintingPermissions.LowResolution;
 options.PasswordSecurityOptions.PermissionsOptions.EnableCopying = false;
 ```
 
@@ -122,7 +130,8 @@ File.WriteAllText("output.html", htmlContent);
 ### Export to HTML with Options via BeforeExport
 
 ```csharp
-using DevExpress.XtraRichEdit.Export;
+using DevExpress.XtraRichEdit.Export;      // HtmlDocumentExporterOptions
+using DevExpress.XtraRichEdit.Export.Html; // CssPropertiesExportType
 
 server.BeforeExport += (sender, e) =>
 {
@@ -141,13 +150,15 @@ server.SaveDocument("output.html", DocumentFormat.Html);
 ### Export Images to Separate Files
 
 ```csharp
+using DevExpress.XtraRichEdit.Export; // HtmlDocumentExporterOptions
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Html)
     {
         HtmlDocumentExporterOptions opts = e.Options as HtmlDocumentExporterOptions;
-        opts.EmbedImages = false;
-        opts.ExportImageFolder = "output_images"; // Relative folder for image files
+        opts.EmbedImages = false; // Images are written to separate files next to the HTML file
+        opts.UriExportType = DevExpress.XtraRichEdit.Export.Html.UriExportType.Relative; // Relative image links
     }
 };
 server.SaveDocument("output.html", DocumentFormat.Html);
@@ -165,6 +176,8 @@ string rtfContent = server.Document.RtfText;
 
 Configure RTF-specific options in `BeforeExport`:
 ```csharp
+using DevExpress.XtraRichEdit.Export; // RtfDocumentExporterOptions
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Rtf)
@@ -195,6 +208,8 @@ string plainText = server.Document.Text;
 
 Configure in `BeforeExport`:
 ```csharp
+using DevExpress.XtraRichEdit.Export; // PlainTextDocumentExporterOptions
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.PlainText)
@@ -208,6 +223,8 @@ server.BeforeExport += (sender, e) =>
 ## DOCX-Specific Export Options
 
 ```csharp
+using DevExpress.XtraRichEdit.Export; // OpenXmlDocumentExporterOptions, DocumentPropertyNames
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Docx)
@@ -322,6 +339,6 @@ server.LoadDocument("input.html", DocumentFormat.Html);
 | `No usable version of ICU libraries` on Linux | Missing ICU for PDF | Set `DXEXPORT_ICU_VERSION_OVERRIDE=65.1` env var or install `libicu` |
 | PDF/A export fails validation | Incompatible options (e.g., password + PDF/A) | Call `options.Validate()` before export; disable conflicting options |
 | Exported PDF has no hyperlinks in Adobe Reader | Adobe Reader setting | Enable "Create links from URLs" in Adobe Reader Preferences > General |
-| HTML images missing | `EmbedImages = false` with no output folder | Set `opts.ExportImageFolder` or set `EmbedImages = true` |
+| HTML images missing | `EmbedImages = false`: images are separate files that the HTML links to, and only the `.html` file was copied or served | Set `EmbedImages = true` to embed images as base64, or deploy the image files with the HTML (`UriExportType = Relative`). To control image locations, export with `Document.GetHtmlText(range, IUriProvider)` |
 | Print produces wrong page size | `PrinterSettings.DefaultPageSettings.Landscape` ignored | Set page size via `Section.Page.PaperKind` and `Section.Page.Landscape` instead |
 | WMF images not exported to PDF | WMF not supported in PDF export | Convert WMF to EMF or EMF+ before saving the document |
