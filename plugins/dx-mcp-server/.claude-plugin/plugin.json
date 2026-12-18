@@ -1,7 +1,7 @@
 {
   "name": "dx-mcp-server",
   "description": "DevExpress MCP Server skills: run a retrieval-driven DevExpress version upgrade that takes breaking changes from the MCP server instead of guessing what changed. Breaking-change search uses the Advanced Endpoint, which requires an active license to a qualifying DevExpress subscription with active access to DevExpress Support Services.",
-  "version": "1.8.0",
+  "version": "2.1.0",
   "license": "MIT",
   "author": {
     "name": "DevExpress",
