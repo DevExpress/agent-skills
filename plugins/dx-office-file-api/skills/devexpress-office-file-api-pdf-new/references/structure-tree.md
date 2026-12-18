@@ -1,7 +1,5 @@
 # Structure Tree (Tagged PDF / PDF/UA)
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## When you need to:
 - Create an accessible tagged PDF with a logical structure tree
 - Map custom structure tags to standard PDF roles
@@ -73,7 +71,8 @@ using (PdfDocument document = new PdfDocument()) {
         Font = new TextFont("Arial", TextFontStyle.Bold)
     });
 
-    document.Save(File.Create("TaggedInvoice.pdf"));
+    using (FileStream output = File.Create("TaggedInvoice.pdf"))
+        document.Save(output);
 }
 ```
 
@@ -98,7 +97,9 @@ Using document As New PdfDocument()
         .FontSize = 24
     })
 
-    document.Save(File.Create("TaggedInvoice.pdf"))
+    Using output As FileStream = File.Create("TaggedInvoice.pdf")
+        document.Save(output)
+    End Using
 End Using
 ```
 
@@ -144,7 +145,8 @@ heading.AddFragment(page, new TextFragment {
 ## Edit an Existing Document's Structure Tree
 
 ```csharp
-using (PdfDocument pdfDocument = new PdfDocument(File.OpenRead("Document.pdf"))) {
+using (FileStream input = File.OpenRead("Document.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
     StructureTree structureTree = pdfDocument.StructureTree;
 
     // Find a section element
@@ -161,7 +163,8 @@ using (PdfDocument pdfDocument = new PdfDocument(File.OpenRead("Document.pdf")))
         });
     }
 
-    pdfDocument.Save(File.Create("UpdatedDocument.pdf"));
+    using (FileStream output = File.Create("UpdatedDocument.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 

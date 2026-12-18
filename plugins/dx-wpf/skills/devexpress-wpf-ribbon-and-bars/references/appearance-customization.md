@@ -41,7 +41,7 @@ These apply at the **link** rendering: when the same item is shown in two locati
 
 ```xaml
 <dxb:BarButtonItem Content="Delete"
-                   Glyph="{dx:DXImage Image=Delete_16x16.png}">
+                   Glyph="{dx:DXImage SvgImages/Outlook Inspired/Delete.svg}">
     <dxb:BarItem.Triggers>
         <Trigger Property="IsEnabled" Value="False">
             <Setter Property="Foreground" Value="Gray"/>

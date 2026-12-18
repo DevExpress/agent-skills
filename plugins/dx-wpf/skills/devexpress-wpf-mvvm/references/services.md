@@ -86,7 +86,7 @@ The view model never references the concrete service type — only the interface
 | `NotificationService` | `INotificationService` | Toast / Windows 8 style notifications |
 | `DispatcherService` | `IDispatcherService` | Marshal work onto the UI dispatcher |
 | `TaskbarButtonService` | `ITaskbarButtonService` | Customize taskbar buttons |
-| `ApplicationJumpListService` | `IApplicationJumpListService` | Jump list customization |
+| `ApplicationJumpListService` | `IApplicationJumpListService` | Jump list customization (.NET Framework only — not available on .NET) |
 | `SplashScreenManagerService` | `ISplashScreenManagerService` | Show a splash from a view model |
 | `LayoutSerializationService` | `ILayoutSerializationService` | Save/restore layout of serializable DX controls |
 | `WizardService` | `IWizardService` | MVVM-compliant `Wizard` control usage |
@@ -337,6 +337,18 @@ INavigationService Nav => GetService<INavigationService>();
 void GoToDetails() => Nav.Navigate("DetailsView", parameter: SelectedItem, parentViewModel: this);
 ```
 
+**Back button in the window header (v26.2+).** When the frame sits in a `dx:ThemedWindow`, set `SyncWithWindowBackButton="True"` on the `NavigationFrame`. The window header then shows its **Back** button while the frame can go back, and a click navigates the frame back. The button stays in sync when a view model navigates through `FrameNavigationService` — no view-model code is needed:
+
+```xaml
+<dxwui:NavigationFrame x:Name="frame" SyncWithWindowBackButton="True">
+    <dxmvvm:Interaction.Behaviors>
+        <dxwuin:FrameNavigationService/>
+    </dxmvvm:Interaction.Behaviors>
+</dxwui:NavigationFrame>
+```
+
+The default is `false`. Enable it on one frame per window. If the app sets `ThemedWindow.ShowBackButton` or `ThemedWindow.NavigateBackCommand` itself, the app owns the button and the frame does not change it.
+
 ## Custom Services
 
 For app-specific functionality, create your own service interface and implementation. The skeleton:
@@ -378,6 +390,7 @@ See https://docs.devexpress.com/content/WPF/16920?md=true for the full pattern.
 - **Multi-instance services collide** — must use `x:Name` on each + `GetService<T>("name")`.
 - **`DispatcherService.BeginInvoke` deadlocks** — used `Invoke` (sync) when on the UI thread already. Prefer `BeginInvoke`.
 - **`INavigationService.Navigate` doesn't switch view** — view name doesn't match what's registered with the `NavigationFrame`. Check the view name registration.
+- **Window Back button never appears with `SyncWithWindowBackButton` (v26.2+)** — the host window is not a `ThemedWindow`, the app sets `ThemedWindow.ShowBackButton` / `NavigateBackCommand` itself (the app then owns the button), or another frame in the same window took the button first.
 
 ## Source Material
 

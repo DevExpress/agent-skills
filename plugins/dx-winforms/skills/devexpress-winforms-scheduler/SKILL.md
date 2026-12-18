@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-scheduler
+name: "devexpress-winforms-scheduler"
 description: "DevExpress WinForms Scheduler (SchedulerControl with SchedulerDataStorage; Day/WorkWeek/FullWeek/Month/Year/Timeline/Agenda/Gantt views; appointments, resources, recurrence, reminders, labels, statuses). Covers getting started (NuGet, RibbonForm, DateNavigator, Start), data binding (bound mode with appointment/resource field mappings, custom mappings, unbound code mode, resource grouping, RefreshData), data items (Appointment types Normal/Pattern/Occurrence/ChangedOccurrence, recurrence Daily/Weekly/Monthly/Yearly, RecurrenceInfo, reminders, labels, statuses, custom fields), views (SchedulerViewType, DayView TimeScale/WorkTime, MonthView CompressWeekend, TimelineView scales, ActiveViewType, grouping by resource/date), and appearance customization (AppointmentViewInfoCustomizing, CustomDrawAppointment, InitAppointmentDisplayText). Use for any SchedulerControl scenario — calendar scheduling, resource booking, project timelines, appointment management."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. Primary NuGet package — `DevExpress.Win.Scheduler`. Host form should be `XtraForm` or `RibbonForm`. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. Primary NuGet package — `DevExpress.Win.Scheduler`. Host form should be `XtraForm` or `RibbonForm`. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Scheduler Control
@@ -34,7 +34,7 @@ The control is backed by a `SchedulerDataStorage` instance which manages the `Ap
 DevExpress.Win.Scheduler
 ```
 
-Install it with `dotnet add package DevExpress.Win.Scheduler`. The package pulls in `DevExpress.XtraScheduler.v26.1.dll` and related assemblies.
+Install it with `dotnet add package DevExpress.Win.Scheduler`. The package pulls in `DevExpress.XtraScheduler.v26.2.dll` and related assemblies.
 
 ### Host Form Requirements
 

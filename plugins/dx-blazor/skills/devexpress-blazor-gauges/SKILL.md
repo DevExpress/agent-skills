@@ -1,12 +1,12 @@
 ---
-name: devexpress-blazor-gauges
-description: Generate and configure DevExpress Blazor visualization components such as DxBarGauge, DxRangeSelector, DxSankey, DxSparkline, and DxMap. Use when building dashboards with gauges and range selection, Sankey flow diagrams, sparklines/mini charts, and interactive maps (data binding, labels, palettes, selection/hover/click events). Also use for bar gauge, range selector, Sankey, sparkline, map, and visualization feature comparisons or migration scenarios.
+name: "devexpress-blazor-gauges"
+description: "Generate and configure DevExpress Blazor visualization components such as DxBarGauge, DxRangeSelector, DxSankey, DxSparkline, and DxMap. Use when building dashboards with gauges and range selection, Sankey flow diagrams, sparklines/mini charts, and interactive maps (data binding, labels, palettes, selection/hover/click events). Also use for bar gauge, range selector, Sankey, sparkline, map, and visualization feature comparisons or migration scenarios."
 
-compatibility: Requires .NET 8+. NuGet package DevExpress.Blazor is available on NuGet.org. Interactive render mode required for Range Selector selection, Sankey/Map hover and click events. DxMap requires an API key from Azure, Google, or GoogleStatic GIS services.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet package DevExpress.Blazor is available on NuGet.org. Interactive render mode required for Range Selector selection, Sankey/Map hover and click events. DxMap requires an API key from Azure, Google, or GoogleStatic GIS services."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 8493730c9e9a47a009fc307a37c307e157663819
+  source-commit: "8493730c9e9a47a009fc307a37c307e157663819"
 ---
 
 # DevExpress Blazor Visualization Components
@@ -75,7 +75,7 @@ Before generating code, ask:
 5. **For Range Selector**: Numeric or DateTime scale? Does the user need a background chart?  
    **Does the selected range need to filter or drive other components?**  
    (If yes → use `ValueChanged` event with `RangeSelectorValueChangedEventArgs`; never use `@bind-SelectedRangeStartValue`.)
-6. **For Map**: Which GIS provider? Do you have an API key?
+6. **For Map**: Which GIS provider, and where is its API key stored (user secrets, environment variable, or vault)? Do not ask for the key value in chat.
 
 ## Component Overview
 
@@ -147,12 +147,13 @@ Before generating code, ask:
 
 ```razor
 @rendermode InteractiveServer
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 <DxMap Provider="MapProvider.Azure"
        Zoom="12"
        Width="950px"
        Height="500px">
-    <DxMapApiKeys Azure="YOUR-AZURE-MAPS-KEY" />
+    <DxMapApiKeys Azure="@Configuration["AzureMaps:Key"]" />
     <DxMapMarkers>
         <DxMapMarker>
             <DxMapMarkerLocation Latitude="51.5074" Longitude="-0.1278" />
@@ -162,7 +163,7 @@ Before generating code, ask:
 </DxMap>
 ```
 
-> **Note**: `DxMap` requires a GIS provider API key. Use `MapProvider.GoogleStatic` for a quick static-image test without interactive tile setup.
+> **Note**: `DxMap` requires a GIS provider API key; keep it in configuration, not in markup (see [references/map.md](references/map.md)). Use `MapProvider.GoogleStatic` for a quick static-image test without interactive tile setup.
 
 ## Documentation & Navigation Guide
 
@@ -468,9 +469,10 @@ Follow these rules in every interaction:
 3. **Namespace imports**: Always include `@using DevExpress.Blazor`.
 4. **Version consistency**: All DevExpress packages must use the same version.
 5. **License**: DevExpress requires a valid license. Remind the developer if they hit license-related build errors.
-6. **Map API key**: `DxMap` will not display without a valid GIS provider API key. Remind the developer to configure this.
+6. **Map API key**: `DxMap` will not display without a valid GIS provider API key. Read it from configuration, never from a literal in a `.razor` file. Where the value is stored depends on the render mode: see [references/map.md](references/map.md). The key reaches the browser in every render mode, so restrict it to the app's domain at the provider.
 7. **DxSankey field names**: `SourceFieldName`, `TargetFieldName`, `WeightFieldName` are plain string property names, not lambda expressions.
 8. **DxSparkline field names**: `ArgumentFieldName` and `ValueFieldName` are plain string property names.
+9. **Map marker icons**: `DxMap.MarkerIconUrl` and `DxMapMarker.IconUrl` take an image file URL. They do not support the DevExpress Icon Library (`Icons.*`).
 
 ## Using DevExpress Documentation MCP
 

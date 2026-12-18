@@ -8,17 +8,20 @@
 
 ## Prerequisites
 
-- .NET 8.0, 9.0, or 10.0
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
 - Interactive render mode for click handling (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto)
 - Access to NuGet.org and a valid DevExpress license
 
-## Step 1: Install NuGet Package
+## Step 1: Install NuGet Packages
 
-Install the package from NuGet.org:
+Install the packages from NuGet.org:
 
 ```bash
 dotnet add package DevExpress.Blazor
+dotnet add package DevExpress.Images.Blazor   # DevExpress Icon Library (item icons)
 ```
+
+Both packages must have the same version. `DevExpress.Images.Blazor` is needed only if toolbar items show icons. For version-specific icon API, see [Icons](../SKILL.md#icons).
 
 ## Step 2: Register DevExpress Resources
 
@@ -38,7 +41,20 @@ Add theme and script registration inside the `<head>` section of `Components/App
 @DxResourceManager.RegisterScripts()
 ```
 
-> Without these calls, DevExpress components will appear unstyled and client-side interactivity will not work.
+> In a Blazor Web App, without these calls DevExpress components will appear unstyled and client-side interactivity will not work.
+
+### Blazor Hybrid (MAUI) theme setup
+
+`wwwroot/index.html` hosts the `<head>`, so Razor calls cannot run there. Do not add `@DxResourceManager.RegisterTheme(...)` or `@DxResourceManager.RegisterScripts()`; the components obtain their scripts automatically. Add the theme's stylesheet links to the `<head>` of `wwwroot/index.html` instead (Fluent Light Blue shown; other themes: [Hybrid theme setup](https://docs.devexpress.com/Blazor/401523/styling-and-themes/themes)):
+```html
+<head>
+    <!-- ... -->
+    <link href="_content/DevExpress.Blazor.Themes.Fluent/core.min.css" rel="stylesheet" />
+    <link href="_content/DevExpress.Blazor.Themes.Fluent/global.min.css" rel="stylesheet" />
+    <link href="_content/DevExpress.Blazor.Themes.Fluent/modes/light.min.css" rel="stylesheet" />
+    <link href="_content/DevExpress.Blazor.Themes.Fluent/accents/blue.min.css" rel="stylesheet" />
+</head>
+```
 
 ## Step 3: Add Global Using (optional)
 
@@ -46,6 +62,7 @@ Add to `_Imports.razor` to avoid repeating `@using` in every file:
 
 ```razor
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 ```
 
 ## Step 4: Add DxToolbar to a Page
@@ -58,13 +75,14 @@ Declare items directly as child components:
 @page "/toolbar-demo"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <DxToolbar>
-    <DxToolbarItem Text="New" IconCssClass="oi oi-file" Click="OnNew" />
-    <DxToolbarItem Text="Open" IconCssClass="oi oi-folder" Click="OnOpen" />
-    <DxToolbarItem Text="Save" IconCssClass="oi oi-cloud-upload"
+    <DxToolbarItem Text="New" IconUrl="@Icons.DocumentBlank" Click="OnNew" />
+    <DxToolbarItem Text="Open" IconUrl="@Icons.Folder" Click="OnOpen" />
+    <DxToolbarItem Text="Save" IconUrl="@Icons.Save"
                    BeginGroup="true" Click="OnSave" />
-    <DxToolbarItem IconCssClass="oi oi-cog"
+    <DxToolbarItem IconUrl="@Icons.SettingsGear" Tooltip="Settings" AdaptiveText="Settings"
                    Alignment="ToolbarItemAlignment.Right" />
 </DxToolbar>
 
@@ -83,21 +101,22 @@ Bind to a hierarchical data collection using `Data` and `DxToolbarDataMapping`:
 @page "/toolbar-bound"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <DxToolbar Data="@toolbarItems">
     <DataMappings>
-        <DxToolbarDataMapping Text="Name" Key="Id" ParentKey="ParentId" />
+        <DxToolbarDataMapping Text="Name" Key="Id" ParentKey="ParentId" IconUrl="IconUrl" />
     </DataMappings>
 </DxToolbar>
 
 @code {
-    record ToolbarMenuItem(int Id, int? ParentId, string Name);
+    record ToolbarMenuItem(int Id, int? ParentId, string Name, string? IconUrl = null);
 
     List<ToolbarMenuItem> toolbarItems = new() {
         new(1, null, "File"),
-        new(2, 1,    "New"),
-        new(3, 1,    "Open"),
-        new(4, 1,    "Save"),
+        new(2, 1,    "New",  Icons.DocumentBlank),
+        new(3, 1,    "Open", Icons.FolderOpen),
+        new(4, 1,    "Save", Icons.Save),
         new(5, null, "Edit"),
         new(6, 5,    "Cut"),
         new(7, 5,    "Copy"),
@@ -127,6 +146,7 @@ To add a Toolbar to the application shell, edit `MainLayout.razor`:
 ```razor
 @inherits LayoutComponentBase
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <DxToolbar>
     <DxToolbarItem Text="Home" NavigateUrl="/" />

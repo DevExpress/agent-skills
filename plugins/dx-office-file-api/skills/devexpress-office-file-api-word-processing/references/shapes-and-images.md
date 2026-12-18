@@ -120,14 +120,20 @@ group.GroupItems.Ungroup();
 
 ## Insert a Chart
 
-Charts require activating cross-platform chart support before creating a `RichEditDocumentServer`. Add NuGet packages for `DevExpress.Spreadsheet.Core` and charts assemblies.
+Charts require activating cross-platform chart support before creating a `RichEditDocumentServer`. Without `OfficeCharts.Instance.ActivateCrossPlatformCharts()`, `InsertChart` returns null and the next line throws `NullReferenceException`. `ActivateCrossPlatformCharts` is an extension method: it needs `using DevExpress.XtraSpreadsheet.Services;`. No extra package is needed: `DevExpress.Document.Processor` includes the Spreadsheet and chart assemblies.
 
 ```csharp
 using DevExpress.Office.Services;
 using DevExpress.XtraSpreadsheet.Services;
+using DevExpress.XtraRichEdit;
 using DevExpress.XtraRichEdit.API.Native;
 using DevExpress.Spreadsheet.Charts;
 using DevExpress.Spreadsheet;
+// Spreadsheet and RichEdit both define Shape, DocumentFormat, Table and ChartType: use aliases
+using Shape = DevExpress.XtraRichEdit.API.Native.Shape;
+using DocumentFormat = DevExpress.XtraRichEdit.DocumentFormat;
+using Table = DevExpress.XtraRichEdit.API.Native.Table;
+using ChartType = DevExpress.XtraRichEdit.API.Native.ChartType;
 
 // Call ONCE before creating RichEditDocumentServer
 OfficeCharts.Instance.ActivateCrossPlatformCharts();
@@ -159,6 +165,34 @@ using (var server = new RichEditDocumentServer())
 }
 ```
 
+`InsertChart` adds a floating chart (in front of the text). To keep it in the paragraph at the insert position, set `chartShape.TextWrapping = TextWrappingType.InLineWithText`. Without the aliases above, `using DevExpress.Spreadsheet;` makes `Shape`, `DocumentFormat`, `Table` and `ChartType` ambiguous (CS0104).
+
+### Insert a Chart After a Heading
+
+To put a chart (or a picture) in its own paragraph after a heading, insert an empty paragraph and get it by index. Do not use the `Paragraph` that `Paragraphs.Insert` returns: it can be the new paragraph or the next one, and taking `Index - 1` of it puts the chart inside the heading.
+
+```csharp
+// Put the chart in a new paragraph right after the "Revenue" heading
+Paragraph heading = document.Paragraphs.First(p => document.GetText(p.Range).Trim() == "Revenue");
+int chartIndex = heading.Index + 1;
+document.Paragraphs.Insert(heading.Range.End); // do not use the Paragraph that Insert returns
+Paragraph chartParagraph = document.Paragraphs[chartIndex];
+// The new paragraph copies the style and properties of the paragraph that followed the heading
+chartParagraph.Style = document.ParagraphStyles["Normal"];
+chartParagraph.PageBreakBefore = false;
+
+Shape chartShape = document.Shapes.InsertChart(chartParagraph.Range.Start, ChartType.ColumnClustered);
+chartShape.TextWrapping = TextWrappingType.InLineWithText; // in the paragraph, not floating
+
+// Size is in Document.Unit (1/300 inch by default): set it in inches, then restore the unit
+DevExpress.Office.DocumentUnit previousUnit = document.Unit;
+document.Unit = DevExpress.Office.DocumentUnit.Inch;
+chartShape.Size = new System.Drawing.SizeF(6, 4); // 6 × 4 inches
+document.Unit = previousUnit;
+```
+
+This works when the heading is the last paragraph too. See [text-and-paragraphs.md](text-and-paragraphs.md) for how `Paragraphs.Insert` splits paragraphs.
+
 ## Position and Size Shapes
 
 | Property | Description |
@@ -170,7 +204,7 @@ using (var server = new RichEditDocumentServer())
 | `Shape.ScaleX` / `Shape.ScaleY` | Scale relative to original size |
 | `Shape.RotationAngle` | Rotation in degrees |
 | `Shape.LockAspectRatio` | Preserve proportions on resize |
-| `Shape.TextWrapping` | `TextWrappingType.Square`, `Inline`, `InFrontOfText`, etc. |
+| `Shape.TextWrapping` | `TextWrappingType.InLineWithText`, `Square`, `BehindText`, `InFrontOfText`, etc. |
 | `Shape.AltText` | Accessibility alternative text |
 | `Shape.Decorative` | Mark shape as decorative (excluded from accessible PDF export) |
 

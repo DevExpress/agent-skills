@@ -49,7 +49,7 @@
 | `Caption` | `string` | Column header label |
 | `Width` | `string` | CSS width value, e.g. `"50px"`, `"20%"` |
 | `SearchEnabled` | `bool` | Whether this column participates in search (default `true`) |
-| `CellDisplayTemplate` | `RenderFragment<ListBoxColumnCellDisplayTemplateContext<TData>>` | Custom cell rendering for this column |
+| `CellDisplayTemplate` | `RenderFragment<ListBoxColumnCellDisplayTemplateContext>` | Custom cell rendering for this column |
 
 ---
 

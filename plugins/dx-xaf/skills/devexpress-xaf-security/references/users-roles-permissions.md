@@ -4,49 +4,7 @@ In `Updater.cs` (`ModuleUpdater.UpdateDatabaseAfterUpdateSchema`):
 
 ## Administrative Role and User
 
-```csharp
-using DevExpress.ExpressApp.Security;
-using DevExpress.Persistent.Base;
-using DevExpress.Persistent.BaseImpl.EF.PermissionPolicy;
-
-public override void UpdateDatabaseAfterUpdateSchema() {
-    base.UpdateDatabaseAfterUpdateSchema();
-
-    // Create admin role first
-    var adminRole = ObjectSpace.FirstOrDefault<PermissionPolicyRole>(
-        r => r.Name == "Administrators");
-    if (adminRole == null) {
-        adminRole = ObjectSpace.CreateObject<PermissionPolicyRole>();
-        adminRole.Name = "Administrators";
-        adminRole.PermissionPolicy = SecurityPermissionPolicy.DenyAllByDefault;
-        adminRole.AddTypePermission<PermissionPolicyRole>(
-            SecurityOperations.FullAccess,
-            SecurityPermissionState.Allow);
-        adminRole.IsAdministrative = true;
-    }
-
-    // Create admin user
-    var userAdmin = ObjectSpace.FirstOrDefault<ApplicationUser>(
-        u => u.UserName == "Admin");
-    if (userAdmin == null) {
-        userAdmin = ObjectSpace.CreateObject<ApplicationUser>();
-        userAdmin.UserName = "Admin";
-        // Set an empty password for the initial seed.
-        // In production, source initial passwords from secure configuration.
-        userAdmin.SetPassword("");
-        userAdmin.ChangePasswordOnFirstLogon = true;
-        ObjectSpace.CommitChanges();
-        ((ISecurityUserWithLoginInfo)userAdmin).CreateUserLoginInfo(
-            SecurityDefaults.PasswordAuthentication,
-            ObjectSpace.GetKeyValueAsString(userAdmin));
-    }
-
-    userAdmin.Roles.Add(adminRole);
-    ObjectSpace.CommitChanges();
-}
-```
-
-Use `FirstOrDefault` (or `FindObject`) guards for both users and roles because the updater runs on every startup.
+The administrative role and the development-only `Admin` user are shown in SKILL.md ("Creating Predefined Users, Roles & Permissions"). Use `FirstOrDefault` (or `FindObject`) guards for both users and roles because the updater runs on every startup. Do not put password literals in seed code; seed empty-password demo users only inside `#if !RELEASE`.
 
 ## Non-Administrative Role with Permissions
 

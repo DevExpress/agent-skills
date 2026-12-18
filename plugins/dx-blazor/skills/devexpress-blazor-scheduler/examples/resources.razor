@@ -1,5 +1,5 @@
 @* DevExpress Blazor Scheduler — Resources Example
-   Multi-resource timeline view with ResourcesSource, ResourceMappings, and GroupType.Resource. *@
+   Multi-resource timeline view with ResourcesSource, ResourceMappings, and GroupType="SchedulerGroupType.Resource". *@
 @page "/scheduler-resources"
 @rendermode InteractiveServer
 
@@ -9,14 +9,18 @@
              AppointmentInserting="OnInsert"
              AppointmentUpdating="OnUpdate"
              AppointmentRemoving="OnRemove">
-    <DxSchedulerTimelineView DayCount="7"
-                             CellDuration="@TimeSpan.FromHours(1)" />
+    <DxSchedulerTimelineView Duration="@TimeSpan.FromDays(7)">
+        <Scales>
+            <DxSchedulerTimeScale Unit="SchedulerTimeScaleUnit.Day" UnitCount="1" />
+            <DxSchedulerTimeScale Unit="SchedulerTimeScaleUnit.Hour" UnitCount="6" />
+        </Scales>
+    </DxSchedulerTimelineView>
     <DxSchedulerWorkWeekView ShowWorkTimeOnly="true" />
 </DxScheduler>
 
 @code {
-    DxSchedulerDataStorage DataStorage;
-    List<AppointmentData> Appointments;
+    DxSchedulerDataStorage DataStorage = null!;
+    List<AppointmentData> Appointments = null!;
 
     protected override void OnInitialized() {
         Appointments = new List<AppointmentData> {
@@ -70,15 +74,16 @@
             ResourceMappings = new DxSchedulerResourceMappings {
                 Id = nameof(Resource.Id),
                 Caption = nameof(Resource.Name),
-                BackgroundColor = nameof(Resource.Color)
+                Color = nameof(Resource.Color)
             }
         };
     }
 
     async Task OnInsert(SchedulerAppointmentOperationEventArgs e) {
         var appt = (AppointmentData)e.Appointment.SourceObject;
+        // In-memory sample only. With a database or service, use the key it returns: Max + 1 duplicates keys on concurrent inserts.
         appt.Id = Appointments.Count > 0 ? Appointments.Max(a => a.Id) + 1 : 1;
-        Appointments.Add(appt);
+        // The Scheduler adds the object to AppointmentsSource after this handler (unless e.Cancel is set).
     }
 
     async Task OnUpdate(SchedulerAppointmentOperationEventArgs e) {
@@ -86,7 +91,8 @@
     }
 
     async Task OnRemove(SchedulerAppointmentOperationEventArgs e) {
-        Appointments.Remove((AppointmentData)e.Appointment.SourceObject);
+        // The Scheduler removes the object from AppointmentsSource after this handler (unless e.Cancel is set).
+        // Delete the record in your database here, if you use one.
     }
 
     public class AppointmentData {
@@ -94,17 +100,17 @@
         public int AppointmentType { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public string Caption { get; set; }
+        public string? Caption { get; set; }
         public bool AllDay { get; set; }
         public int Label { get; set; }
         public int Status { get; set; }
-        public string Recurrence { get; set; }
+        public string? Recurrence { get; set; }
         public int? ResourceId { get; set; }
     }
 
     public class Resource {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string? Name { get; set; }
         public System.Drawing.Color Color { get; set; }
     }
 }

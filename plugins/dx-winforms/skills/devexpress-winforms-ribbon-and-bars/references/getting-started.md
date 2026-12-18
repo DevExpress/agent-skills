@@ -9,13 +9,15 @@ This reference covers what is required to host a `RibbonControl` or `BarManager`
 - The ribbon renders unskinned or with the OS-default chrome.
 - You need a one-page paste-ready first example.
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 `DevExpress.Win.Navigation` ships everything in `DevExpress.XtraBars` and `DevExpress.XtraBars.Ribbon`:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DevExpress.Win.Navigation" Version="26.1.*" />
+  <PackageReference Include="DevExpress.Win.Navigation" Version="26.2.*" />
 </ItemGroup>
 ```
 
@@ -241,4 +243,4 @@ After a successful build and run:
 - **`SaveLayoutToXml` writes nothing useful**: bar items created in code without `Id`. Call `manager.GetNewItemId()` for every item.
 - **Skin not applied**: `SetSkinStyle` called after the form is shown. Move it to the top of `Main`.
 - **Bar items invisible**: created but never added to a `Bar.ItemLinks` / `RibbonPageGroup.ItemLinks` / `RibbonControl.Toolbar.ItemLinks` — items are non-visual until linked.
-- **Title bar overlay broken in .NET 8+**: confirm the project targets `net*-windows` and `<UseWindowsForms>true</UseWindowsForms>` is set; non-Windows targets do not support `RibbonForm`'s title-bar painting.
+- **Title bar overlay broken on .NET**: confirm the project targets `net*-windows` and `<UseWindowsForms>true</UseWindowsForms>` is set; non-Windows targets do not support `RibbonForm`'s title-bar painting.

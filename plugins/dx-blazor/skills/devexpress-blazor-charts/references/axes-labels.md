@@ -172,6 +172,16 @@ Key `DxChartLegend` properties:
 - `Orientation` — `Orientation.Horizontal` or `Orientation.Vertical`
 - `HorizontalAlignment` — `HorizontalAlignment.Left`, `Center`, `Right`
 
+To change one series' legend icon, add `DxChartSeriesLegendItem` to the series and assign a DevExpress Icon Library icon (`DevExpress.Images.Blazor` package, `@using DevExpress.Images.Blazor`):
+
+```razor
+<DxChartLineSeries Name="2024" ArgumentField="@((SaleInfo s) => s.City)" ValueField="@((SaleInfo s) => s.Amount)">
+    <DxChartSeriesLegendItem IconUrl="@Icons.Flag" Text="Current year" />
+</DxChartLineSeries>
+```
+
+`IconCssClass` styles the icon (for a color, use `Icons.Flag.PaletteNeutral` with a class that sets `color`). Chart export shows an empty placeholder instead of a library icon.
+
 ## Troubleshooting
 
 | Issue | Solution |

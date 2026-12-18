@@ -18,7 +18,7 @@ Use this when you need to:
 
 Every editor below inherits from `BaseEdit` and supports:
 
-- **`EditValue`** — the bindable value (two-way by default). Type-aware: `decimal` for `SpinEdit`, `DateTime` for `DateEdit`, `string` for `TextEdit`, etc.
+- **`EditValue`** — the bindable value (two-way by default). Type-aware: `decimal` for `SpinEdit`, `DateTime` for `DateEdit` (`DateTimeOffset` when `MaskType="DateTimeOffset"`, v26.2+), `string` for `TextEdit`, etc.
 - **`StyleSettings`** — assign an operation-mode object (e.g., `CheckedComboBoxStyleSettings`)
 - **`IsReadOnly`**, **`AllowNullInput`**, **`InvalidValueBehavior`** — value handling
 - **`Validate` event**, **`HasValidationError`** — validation
@@ -53,6 +53,8 @@ Every editor below inherits from `BaseEdit` and supports:
 
 (Note: `DateNavigator`, `DateRangeControl`, `TimePicker` exist but **don't inherit from `BaseEdit`** — see [simple-controls.md](simple-controls.md).)
 
+**v26.2+**: `DateEdit` also edits `DateTimeOffset` values: set `MaskType="DateTimeOffset"`, bind `DateEdit.DateTimeOffset`, and optionally set `TimeZone` to show values in a user's time zone. See [masks.md](masks.md#datetimeoffset-values-and-time-zones).
+
 ### Combobox / Listbox / Lookup
 
 | Class | Purpose | In-Place Class |
@@ -62,7 +64,7 @@ Every editor below inherits from `BaseEdit` and supports:
 | `FontEdit` | Font-family picker | `FontEditSettings` |
 | `LookUpEdit` | Grid-backed lookup (single, multi-select, search, token, search-token) | `LookUpEditSettings` |
 
-> `LookUpEdit` lives in `DevExpress.Xpf.Grid.LookUp` — use `xmlns:dxg=".../winfx/2008/xaml/grid"`, not `dxe:`.
+> `LookUpEdit` lives in `DevExpress.Xpf.Grid.LookUp` — use `xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"`, not `dxe:`.
 
 ### Input Toggles
 
@@ -160,7 +162,7 @@ Common style-settings properties:
 - `DateEditPickerStyleSettings` — independent date columns (day/month/year)
 - `DateEditTimePickerStyleSettings` — time-only picker
 
-(All derive from `DateEditStyleSettingsBase`.) See https://docs.devexpress.com/content/WPF/116793?md=true for the full set.
+(All derive from `DateEditStyleSettingsBase`.) See https://docs.devexpress.com/content/WPF/116793?md=true for the full set. In v26.2+, every mode above also accepts `MaskType="DateTimeOffset"` / `"DateTimeOffsetAdvancingCaret"`.
 
 ### TrackBarEdit Modes
 
@@ -212,6 +214,21 @@ Inside the settings class you also set `StyleSettings` to switch the in-place ed
         </dxe:ComboBoxEditSettings>
     </dxg:GridColumn.EditSettings>
 </dxg:GridColumn>
+```
+
+**`DateTimeOffset` columns (v26.2+)**: use `DateEditSettings` with `MaskType="DateTimeOffset"` and set the time zone on the data control (`DataControlBase.TimeZone`), not on the settings object:
+
+```xaml
+<dxg:GridControl ItemsSource="{Binding Meetings}"
+                 TimeZone="Central European Standard Time">
+    <dxg:GridColumn FieldName="Start">
+        <dxg:GridColumn.EditSettings>
+            <dxe:DateEditSettings MaskType="DateTimeOffset"
+                                  Mask="M/d/yyyy h:mm tt zzz"
+                                  MaskUseAsDisplayFormat="True"/>
+        </dxg:GridColumn.EditSettings>
+    </dxg:GridColumn>
+</dxg:GridControl>
 ```
 
 ## Choosing the Right Editor

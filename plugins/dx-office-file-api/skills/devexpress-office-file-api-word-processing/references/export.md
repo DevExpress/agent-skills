@@ -31,7 +31,8 @@ using (var server = new RichEditDocumentServer())
 
 ```csharp
 using DevExpress.XtraRichEdit;
-using DevExpress.XtraPrinting;
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;
+using PdfJpegImageQuality = DevExpress.XtraPrinting.PdfJpegImageQuality;
 using System.IO;
 
 using (var server = new RichEditDocumentServer())
@@ -48,7 +49,8 @@ using (var server = new RichEditDocumentServer())
     options.ConvertImagesToJpeg = true;
     options.ImageQuality = PdfJpegImageQuality.High;
 
-    // Page range: export pages 1, 3, and 5-12
+    // Page range: export pages 1, 3, and 5-12. Pages past the end are skipped;
+    // ExportToPdf throws ArgumentException when no page of the range exists.
     options.PageRange = "1,3,5-12";
 
     // Compression
@@ -65,17 +67,55 @@ using (var server = new RichEditDocumentServer())
 }
 ```
 
+### What the PDF Shows: Comments, Fields, Outline
+
+The PDF shows the document as laid out on screen, with three defaults that often surprise:
+
+```csharp
+using DevExpress.XtraRichEdit;
+using DevExpress.XtraRichEdit.API.Native;
+
+using (var server = new RichEditDocumentServer())
+{
+    server.LoadDocument("input.docx", DocumentFormat.Docx);
+
+    // Comments are printed in a side pane by default. PdfExportOptions has no option for it.
+    server.Options.Comments.Visibility = RichEditCommentVisibility.Hidden;
+
+    // Fields keep the result stored in the file (DOCPROPERTY, DATE, REF, TOC, ...). Update them first.
+    server.Document.UpdateAllFields();
+
+    // The PDF has no outline (bookmarks pane) unless you turn it on.
+    // Outline entries are named after the bookmarks. Only bookmarks that a hyperlink in the document
+    // points to (Hyperlink.Anchor) get an entry: a bookmark without a link is left out.
+    server.Options.Bookmarks.DisplayBookmarksInPdfNavigationPane = PdfBookmarkDisplayMode.All;
+
+    server.ExportToPdf("output.pdf");
+}
+```
+
+`using DevExpress.XtraPrinting;` together with `using DevExpress.XtraRichEdit.API.Native;` makes `Document` ambiguous (CS0104): both namespaces have a `Document` type. Import only the printing types you need with aliases:
+
+```csharp
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;
+using PdfACompatibility = DevExpress.XtraPrinting.PdfACompatibility;
+```
+
 ### PDF/A Compliance
 
 ```csharp
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;
+using PdfACompatibility = DevExpress.XtraPrinting.PdfACompatibility;
+
 PdfExportOptions options = new PdfExportOptions();
 options.PdfACompatibility = PdfACompatibility.PdfA2b; // ISO 19005-2:2011
 
-// Validate options before export
-if (options.Validate() == null) // null = no validation errors
-{
-    server.ExportToPdf("output_pdfa.pdf", options);
-}
+// Validate() returns a list of error messages. It is never null: an empty list means the options are valid.
+IList<string> errors = options.Validate();
+if (errors.Count > 0)
+    throw new InvalidOperationException(string.Join(Environment.NewLine, errors));
+
+server.ExportToPdf("output_pdfa.pdf", options);
 ```
 
 Available values: `PdfACompatibility.None` (default), `PdfA1a`, `PdfA1b`, `PdfA2a`, `PdfA2b`, `PdfA3a`, `PdfA3b`.
@@ -85,17 +125,26 @@ Available values: `PdfACompatibility.None` (default), `PdfA1a`, `PdfA1b`, `PdfA2
 ### PDF/UA (Accessibility)
 
 ```csharp
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;
+using PdfUACompatibility = DevExpress.XtraPrinting.PdfUACompatibility;
+
+PdfExportOptions options = new PdfExportOptions();
 options.PdfUACompatibility = PdfUACompatibility.PdfUA1;  // ISO 14289-1
-options.PdfUACompatibility = PdfUACompatibility.PdfUA2;  // ISO 14289-2 (v26.1+)
+// or: PdfUACompatibility.PdfUA2;                          // ISO 14289-2
+server.ExportToPdf("output_pdfua.pdf", options);
 ```
 
 ### Password Security
 
 ```csharp
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;
+using PdfEncryptionLevel = DevExpress.XtraPrinting.PdfEncryptionLevel;
+using PrintingPermissions = DevExpress.XtraPrinting.PrintingPermissions;
+
 PdfExportOptions options = new PdfExportOptions();
 options.PasswordSecurityOptions.OpenPassword = "open123";
-options.PasswordSecurityOptions.EncryptionLevel = PdfEncryptionAlgorithm.AES256;
-options.PasswordSecurityOptions.PermissionsOptions.PrintingPermissions = PdfPrintingPermissions.LowResolution;
+options.PasswordSecurityOptions.EncryptionLevel = PdfEncryptionLevel.AES256;
+options.PasswordSecurityOptions.PermissionsOptions.PrintingPermissions = PrintingPermissions.LowResolution;
 options.PasswordSecurityOptions.PermissionsOptions.EnableCopying = false;
 ```
 
@@ -122,7 +171,8 @@ File.WriteAllText("output.html", htmlContent);
 ### Export to HTML with Options via BeforeExport
 
 ```csharp
-using DevExpress.XtraRichEdit.Export;
+using DevExpress.XtraRichEdit.Export;      // HtmlDocumentExporterOptions
+using DevExpress.XtraRichEdit.Export.Html; // CssPropertiesExportType
 
 server.BeforeExport += (sender, e) =>
 {
@@ -141,13 +191,15 @@ server.SaveDocument("output.html", DocumentFormat.Html);
 ### Export Images to Separate Files
 
 ```csharp
+using DevExpress.XtraRichEdit.Export; // HtmlDocumentExporterOptions
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Html)
     {
         HtmlDocumentExporterOptions opts = e.Options as HtmlDocumentExporterOptions;
-        opts.EmbedImages = false;
-        opts.ExportImageFolder = "output_images"; // Relative folder for image files
+        opts.EmbedImages = false; // Images are written to separate files next to the HTML file
+        opts.UriExportType = DevExpress.XtraRichEdit.Export.Html.UriExportType.Relative; // Relative image links
     }
 };
 server.SaveDocument("output.html", DocumentFormat.Html);
@@ -165,6 +217,8 @@ string rtfContent = server.Document.RtfText;
 
 Configure RTF-specific options in `BeforeExport`:
 ```csharp
+using DevExpress.XtraRichEdit.Export; // RtfDocumentExporterOptions
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Rtf)
@@ -195,6 +249,8 @@ string plainText = server.Document.Text;
 
 Configure in `BeforeExport`:
 ```csharp
+using DevExpress.XtraRichEdit.Export; // PlainTextDocumentExporterOptions
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.PlainText)
@@ -208,6 +264,8 @@ server.BeforeExport += (sender, e) =>
 ## DOCX-Specific Export Options
 
 ```csharp
+using DevExpress.XtraRichEdit.Export; // OpenXmlDocumentExporterOptions, DocumentPropertyNames
+
 server.BeforeExport += (sender, e) =>
 {
     if (e.DocumentFormat == DocumentFormat.Docx)
@@ -320,8 +378,8 @@ server.LoadDocument("input.html", DocumentFormat.Html);
 | Symptom | Cause | Solution |
 |---------|-------|----------|
 | `No usable version of ICU libraries` on Linux | Missing ICU for PDF | Set `DXEXPORT_ICU_VERSION_OVERRIDE=65.1` env var or install `libicu` |
-| PDF/A export fails validation | Incompatible options (e.g., password + PDF/A) | Call `options.Validate()` before export; disable conflicting options |
+| PDF/A export fails validation | Incompatible options (e.g., password + PDF/A) | Call `options.Validate()` before export: it returns a list of error messages, empty (never `null`) when the options are valid. Disable the conflicting options |
 | Exported PDF has no hyperlinks in Adobe Reader | Adobe Reader setting | Enable "Create links from URLs" in Adobe Reader Preferences > General |
-| HTML images missing | `EmbedImages = false` with no output folder | Set `opts.ExportImageFolder` or set `EmbedImages = true` |
+| HTML images missing | `EmbedImages = false`: images are separate files that the HTML links to, and only the `.html` file was copied or served | Set `EmbedImages = true` to embed images as base64, or deploy the image files with the HTML (`UriExportType = Relative`). To control image locations, export with `Document.GetHtmlText(range, IUriProvider)` |
 | Print produces wrong page size | `PrinterSettings.DefaultPageSettings.Landscape` ignored | Set page size via `Section.Page.PaperKind` and `Section.Page.Landscape` instead |
 | WMF images not exported to PDF | WMF not supported in PDF export | Convert WMF to EMF or EMF+ before saving the document |

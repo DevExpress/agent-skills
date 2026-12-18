@@ -1,10 +1,11 @@
 ---
-name: devexpress-office-file-api-barcode
-description: Build .NET applications with the DevExpress Barcode Generation API for generating barcode images programmatically. Use when generating QR codes, Data Matrix, Code 128, EAN, UPC, PDF417, Aztec, GS1 barcodes, or any 1D/2D barcode type. Also use when someone mentions "DevExpress Barcode", "BarCode", "DevExpress.BarCodes", "generate QR code C#", "barcode image .NET", "create barcode programmatically", or asks about any barcode generation with DevExpress. Covers both .NET and .NET Framework.
+name: "devexpress-office-file-api-barcode"
+description: "Build .NET applications with the DevExpress Barcode Generation API for generating barcode images programmatically. Use when generating QR codes, Data Matrix, Code 128, GS1-128, EAN, UPC, PDF417, Aztec, GS1 barcodes, EPC (SEPA payment) QR codes, or any 1D/2D barcode type, and when migrating code from the legacy DevExpress.BarCodes API. Also use when someone mentions \"DevExpress Barcode\", \"BarCode\", \"DevExpress.BarCodes\", \"generate QR code C#\", \"barcode image .NET\", \"create barcode programmatically\", or asks about any barcode generation with DevExpress. Covers both .NET and .NET Framework."
+compatibility: "Requires .NET 10+ or .NET Framework 4.6.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: ed145afcf2b6422fb9b2dd475324ed80ed62ee4d
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "ed145afcf2b6422fb9b2dd475324ed80ed62ee4d"
 ---
 
 # DevExpress Barcode Generation API
@@ -33,25 +34,24 @@ Use this skill when you need to:
 
 | Package | Purpose |
 |---------|---------|
-| `DevExpress.Document.Processor` | Full Office File API suite (includes `DevExpress.Docs.Barcode`) |
-| `DevExpress.Docs.Barcode` | Barcode-only package — use when you don't need Word/Excel/PDF APIs |
+| `DevExpress.Docs.Barcode` | The Barcode Generation API (`BarcodeGenerator` and the options classes). Always required to generate barcodes |
+| `DevExpress.Document.Processor` | Word, Excel, PDF and other Office File APIs. It does **not** contain `BarcodeGenerator`, only the legacy `DevExpress.BarCodes` API. Add it next to `DevExpress.Docs.Barcode` when you put barcodes into documents |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
-# Full Office File API (recommended if you also use Word, Excel, or PDF)
-dotnet add package DevExpress.Document.Processor
-
-# Barcode-only (smaller footprint)
 dotnet add package DevExpress.Docs.Barcode
+
+# Also, if you put barcodes into Word, Excel, or PDF documents:
+dotnet add package DevExpress.Document.Processor
 ```
 
 ### .NET Framework (4.6.2+)
 
 ```
-Install-Package DevExpress.Document.Processor
-# or for barcode-only:
 Install-Package DevExpress.Docs.Barcode
+# Also, if you put barcodes into Word, Excel, or PDF documents:
+Install-Package DevExpress.Document.Processor
 ```
 
 **Important**: All DevExpress packages in a project must share the same version number. A valid DevExpress license is required.
@@ -69,7 +69,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Are you creating a new project or adding to an existing one?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, WinForms, WPF, or something else?
 
@@ -143,7 +143,7 @@ When you need to:
 - Understand the difference between `ExportToImage()` and `Export(stream)`
 - Understand all configurable `BarcodeOptions` properties
 
-### New Barcode API, Fluent Builder & Async Export (v26.1+)
+### New Barcode API, Fluent Builder & Async Export
 Refer to [references/new-barcode-api.md](references/new-barcode-api.md)
 
 When you need to:
@@ -250,6 +250,10 @@ generator.ExportToPdf("data to encode", pdfStream);
 ### Customize Colors and Border
 
 ```csharp
+using DevExpress.Docs.Barcode;
+using DevExpress.Utils; // DXColor (DevExpress.Data assembly)
+using System.Drawing;
+
 var options = new QRCodeOptions();
 options.BackColor = DXColor.LightGray;
 options.ForeColor = Color.DarkGreen;
@@ -278,14 +282,24 @@ using var generator = new BarcodeGenerator(options);
 generator.Export("https://example.com", stream, DXImageFormat.Png);
 ```
 
-### Configure Options — Fluent Builder (v26.1+)
+### Configure Options — Fluent Builder
 
 Many symbologies now also expose an `XxxOptionsBuilder` for a chainable builder pattern. See [references/new-barcode-api.md](references/new-barcode-api.md) for confirmed per-type availability and examples.
 
-## Version-Specific Notes
+### GS1 Barcodes — Pass the Element String Without Parentheses
 
-### Micro QR Code (v26.1+)
-`MicroQRCodeOptions` and `MicroQRCodeOptionsBuilder` are available in v26.1+. See [references/new-barcode-api.md](references/new-barcode-api.md).
+`EAN128Options` (GS1-128), `DataMatrixGS1Options`, and `QRCodeGS1Options` encode the text exactly as given. Parentheses such as `(01)` belong only to the human-readable text: if you pass them, they are encoded as data and GS1 scanners reject the barcode. Write each Application Identifier followed by its value, and put the FNC1 separator (`FNC1Substitute`, `#` by default) after every variable-length value that is not last. The leading FNC1 is added automatically.
+
+```csharp
+// (01) GTIN, (10) batch (variable length, so '#' ends it), (17) expiry YYMMDD
+string gs1Data = "01" + "00123456789012" + "10" + "LOT42" + "#" + "17" + "270131";
+
+using var stream = new FileStream("gs1-label.png", FileMode.Create, FileAccess.Write);
+using var generator = new BarcodeGenerator(new DataMatrixGS1Options { ModuleSize = 4f });
+generator.Export(gs1Data, stream, DXImageFormat.Png);
+```
+
+See [references/barcode-types.md](references/barcode-types.md#gs1-element-strings) for fixed- and variable-length identifiers.
 
 ## Troubleshooting
 
@@ -295,7 +309,11 @@ Many symbologies now also expose an `XxxOptionsBuilder` for a chainable builder 
 | Barcode is too dense / not readable by scanner | Module size too small for printer/screen DPI | Increase `ModuleSize`; ensure `ModuleSize * Dpi` yields an integer pixel count |
 | Scanner reads the barcode incorrectly | Encoding mismatch between generator and scanner | Check the scanner's expected encoding; use `QRCodeCompactionMode.Byte` with explicit `System.Text.Encoding` |
 | Barcode appears on screen but scanner won't read it | Screen DPI too low; scanner not configured for this symbology | Export to high-DPI image; configure scanner for the correct symbology |
-| Build error: missing assembly | NuGet package not installed or version mismatch | Run `dotnet add package DevExpress.Document.Processor` and ensure all DX packages share the same version |
+| Build error: missing assembly | NuGet package not installed or version mismatch | Run `dotnet add package DevExpress.Docs.Barcode` and ensure all DX packages share the same version |
+| `CS0234: The type or namespace name 'Barcode' does not exist in the namespace 'DevExpress.Docs'` | Only `DevExpress.Document.Processor` is referenced; it does not contain `BarcodeGenerator` | Add the `DevExpress.Docs.Barcode` package (same version as the other DevExpress packages) |
+| GS1 scanner rejects the data, or the decoded text contains `(01)` | Parentheses were passed as data to a GS1 options class | Pass the element string without parentheses; see "GS1 Barcodes" above |
+| Barcode cannot be scanned after setting `Dpi` and a scaled `ModuleSize` (for example `4 * 96 / 300`) | Modules are smaller than a whole pixel | Keep `ModuleSize` in its `Unit` without DPI scaling. When migrating, copy the legacy `Unit` and `Module`, and the legacy `Dpi` (300 if it was not set); for `Unit = Pixel`, keep `Dpi` at 96 (see [new-barcode-api.md](references/new-barcode-api.md#keep-the-same-size-unit-dpi-and-modulesize)) |
+| `ArgumentException` from `Export` with `QRCodeEPCOptions` | Empty or arbitrary text passed for an EPC QR Code | Pass `epcOptions.GetStringData()` as the text |
 | License error at runtime | Missing or invalid DevExpress license | Register your license key per the DevExpress installation guide |
 
 ## Constraints & Rules
@@ -303,7 +321,7 @@ Many symbologies now also expose an `XxxOptionsBuilder` for a chainable builder 
 Follow these rules in every interaction:
 
 1. **Build verification**: After making changes, verify the project builds with `dotnet build`. Check for errors before reporting success.
-2. **NuGet packages**: Use `DevExpress.Document.Processor`. Do not guess other package names.
+2. **NuGet packages**: Use `DevExpress.Docs.Barcode` for `BarcodeGenerator`. Add `DevExpress.Document.Processor` only when you also use the Word, Excel, or PDF APIs. Do not guess other package names.
 3. **Namespace imports**: Always include `using DevExpress.Docs.Barcode;` and `using DevExpress.Drawing;`.
 4. **Version consistency**: All DevExpress packages must use the same version. Do not mix.
 5. **License**: DevExpress requires a valid license. Remind the developer if they hit license-related build errors.
@@ -311,6 +329,8 @@ Follow these rules in every interaction:
 7. **Framework detection**: Check the project's .csproj for target framework before writing code.
 8. **Correct namespace**: Use `DevExpress.Docs.Barcode` (modern API), not `DevExpress.BarCodes` (legacy). Both exist but the `DevExpress.BarCodes` namespace is the legacy API.
 9. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
+10. **GS1 data**: Never pass `(AI)` parentheses as data to `EAN128Options`, `DataMatrixGS1Options`, or `QRCodeGS1Options`. Pass the element string and end each non-final variable-length value with the FNC1 separator.
+11. **EPC QR Code**: Set the payment fields on `QRCodeEPCOptions` and pass `epcOptions.GetStringData()` as the text to `Export`.
 
 ## Using DevExpress Documentation MCP
 

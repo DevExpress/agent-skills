@@ -2,7 +2,7 @@
 
 ## When to Use This Reference
 
-This reference covers the ASP.NET Core `DashboardConfigurator` pattern; the XPO connection string format table at the end applies to both platforms. For WinForms/WPF — `appsettings.json` on .NET 8+, `app.config` `<connectionStrings>` on .NET Framework 4.x — see [winforms-wpf-data-sources.md](winforms-wpf-data-sources.md).
+This reference covers the ASP.NET Core `DashboardConfigurator` pattern; the XPO connection string format table at the end applies to both platforms. For WinForms/WPF — `appsettings.json` on .NET, `app.config` `<connectionStrings>` on .NET Framework 4.x — see [winforms-wpf-data-sources.md](winforms-wpf-data-sources.md).
 
 Use this when you need to:
 - Supply named database connections to the Dashboard Data Source Wizard
@@ -18,7 +18,7 @@ Store connection strings in `appsettings.json`. The built-in `DashboardConnectio
 ```json
 {
   "ConnectionStrings": {
-    "msSqlConnection": "XpoProvider=MSSqlServer;data source=localhost;initial catalog=Northwind;Integrated Security=SSPI;Persist Security Info=True;",
+    "msSqlConnection": "XpoProvider=MSSqlServer;data source=localhost;initial catalog=Northwind;User ID=YOUR_USER;Password=YOUR_PASSWORD;Persist Security Info=True;",
     "xmlConnection": "XpoProvider=InMemoryDataStore;Read Only=true;Data Source=Data/nwind.xml;",
     "jsonUrlConnection": "uri=https://raw.githubusercontent.com/DevExpress-Examples/DataSources/master/JSON/customers.json",
     "mongoDataSourceConnection": "mongodb://localhost:27017/"
@@ -153,6 +153,8 @@ Two server-side hooks, both on `DashboardConfigurator`. Do not use a hidden dash
 | `SetDBConnectionInterceptor(IDBConnectionInterceptor)` | Intercepts the connection itself (`ConnectionOpening` / `ConnectionOpened`, `DevExpress.DataAccess.Sql`) (row-level security) |
 
 ## Approach 4: Switch the Database at Runtime (Request Headers)
+
+> **Blazor circuit mode (v26.2+, detected in SKILL.md Step 1):** see the circuit-mode note in SKILL.md. The header part of this pattern does not apply. Read the key from a scoped service in `ConfigureDataConnection`, and keep the cache-key step below because all users share the data cache.
 
 A common requirement: the same dashboard reads from a different database per user/tenant/click. Pass a key from the client via request headers and resolve it in `ConfigureDataConnection`:
 

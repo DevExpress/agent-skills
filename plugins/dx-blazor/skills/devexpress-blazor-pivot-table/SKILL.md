@@ -1,12 +1,12 @@
 ---
-name: devexpress-blazor-pivot-table
-description: Build and configure the DevExpress Blazor Pivot Table (DxPivotTable) — an interactive pivot grid / cross-tab analysis component for Blazor. Use for pivot-style row/column aggregation (sum/count/avg/min/max), field layout (area/area index), date grouping (year/quarter/month), interactive filtering, and building analytical dashboards. Also use for DxPivotTable, pivot grid, pivot table, cross-tab, OLAP-style analysis, and pivot feature comparisons or migration scenarios.
+name: "devexpress-blazor-pivot-table"
+description: "Build and configure the DevExpress Blazor Pivot Table (DxPivotTable) — an interactive pivot grid / cross-tab analysis component for Blazor. Use for pivot-style row/column aggregation (sum/count/avg/min/max), field layout (area/area index), date grouping (year/quarter/month), interactive filtering, and building analytical dashboards. Also use for DxPivotTable, pivot grid, pivot table, cross-tab, OLAP-style analysis, and pivot feature comparisons or migration scenarios."
 
-compatibility: Requires .NET 8, 9, or 10. NuGet packages DevExpress.Blazor.PivotTable and DevExpress.PivotGrid.Core are available on NuGet.org. @using DevExpress.Blazor.PivotTable required in _Imports.razor. A valid DevExpress license is required. Requires interactive render mode.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet packages DevExpress.Blazor.PivotTable and DevExpress.PivotGrid.Core are available on NuGet.org. @using DevExpress.Blazor.PivotTable required in _Imports.razor. A valid DevExpress license is required. Requires interactive render mode."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 8493730c9e9a47a009fc307a37c307e157663819
+  source-commit: "8493730c9e9a47a009fc307a37c307e157663819"
 ---
 
 # DevExpress Blazor Pivot Table

@@ -282,7 +282,7 @@ runningTotal.DataBinding = new RunningTotalBinding {
 3. Set `PartitioningCriteria` to control whether the window runs across columns, rows, or a sub-partition.
 4. Assign to `PivotGridField.DataBinding`.
 
-> Window calculations require `DataProcessingEngine.Optimized` (the default for non-legacy data sources). The Legacy engine ignores window-calculation bindings.
+> Window calculations require `DataProcessingEngine.Optimized`. Set it explicitly — the property's `Default` value resolves to `LegacyOptimized` unless `PivotGridControl.DefaultDataProcessingEngine` is changed. `Legacy` and `LegacyOptimized` do not support window-calculation bindings.
 
 Docs: https://docs.devexpress.com/content/WPF/403913?md=true.
 

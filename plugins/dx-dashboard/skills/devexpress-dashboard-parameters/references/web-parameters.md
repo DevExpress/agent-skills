@@ -284,6 +284,38 @@ function syncParameterToMasterFilter(e) {
 
 ---
 
+## Standalone Page: Scripts and Styles
+
+Every page that shows the Web Dashboard must attach its client libraries: a page that uses the Razor helper (`Html.DevExpress().Dashboard(...)`) as well as a page that creates `DashboardControl` itself (see "Required Client Libraries" in the DevExpress docs). Install `devexpress-dashboard`, `@devexpress/analytics-core` and `devextreme-dist` from npm at the same version as the `DevExpress.AspNetCore.Dashboard` NuGet package; install `jquery`, `knockout` and `ace-builds` at the versions those packages require (they have their own version numbers, not the DevExpress one). Besides the dashboard files the page needs the **query builder** script and style sheet that come with `@devexpress/analytics-core`; the DevExpress documentation lists them as required, so do not leave them out. Order matters: DevExtreme and the third-party libraries first, then the analytics files, then the dashboard.
+
+```html
+<head>
+    <link href="/node_modules/ace-builds/css/ace.css" rel="stylesheet" />
+    <link href="/node_modules/ace-builds/css/theme/dreamweaver.css" rel="stylesheet" />
+    <link href="/node_modules/ace-builds/css/theme/ambiance.css" rel="stylesheet" />
+    <link href="/node_modules/devextreme-dist/css/dx.light.css" rel="stylesheet" />
+
+    <link href="/node_modules/@devexpress/analytics-core/dist/css/dx-analytics.common.css" rel="stylesheet" />
+    <link href="/node_modules/@devexpress/analytics-core/dist/css/dx-analytics.light.css" rel="stylesheet" />
+    <link href="/node_modules/@devexpress/analytics-core/dist/css/dx-querybuilder.css" rel="stylesheet" />
+    <link href="/node_modules/devexpress-dashboard/dist/css/dx-dashboard.light.min.css" rel="stylesheet" />
+
+    <script src="/node_modules/jquery/dist/jquery.js"></script>
+    <script src="/node_modules/knockout/build/output/knockout-latest.js"></script>
+    <script src="/node_modules/ace-builds/src-min-noconflict/ace.js"></script>
+    <script src="/node_modules/ace-builds/src-min-noconflict/ext-language_tools.js"></script>
+    <script src="/node_modules/ace-builds/src-min-noconflict/theme-dreamweaver.js"></script>
+    <script src="/node_modules/ace-builds/src-min-noconflict/theme-ambiance.js"></script>
+    <script src="/node_modules/devextreme-dist/js/dx.all.js"></script>
+
+    <script src="/node_modules/@devexpress/analytics-core/dist/js/dx-analytics-core.min.js"></script>
+    <script src="/node_modules/@devexpress/analytics-core/dist/js/dx-querybuilder.min.js"></script>
+    <script src="/node_modules/devexpress-dashboard/dist/js/dx-dashboard.min.js"></script>
+</head>
+```
+
+Serve `node_modules` (or copy these files into `wwwroot`) so the paths resolve; `app.UseStaticFiles()` only serves `wwwroot`.
+
 ## Client-Side: the Parameter Dialog Extension
 
 The `dashboardParameterDialog` extension exposes the parameters to JavaScript. Creating the control directly, without the Razor helper:
@@ -339,7 +371,9 @@ function showParametersDialog(control) {
 | Users change values in the browser | `dashboardParameterDialog` extension: `getParameterByName(...).setValue(...)`, from a user action once the dashboard has loaded |
 | A value changed and only some items need new data | `dashboardControl.refresh(['itemComponentName', ...])` |
 
-> **Blazor** uses this same path. `DxDashboard` wraps the JavaScript control over the ASP.NET Core backend, so `DashboardConfigurator`, `CustomParameters`, and the custom storage class are unchanged; only the markup hosting the control differs.
+> **Blazor** in controller mode uses this same path. `DxDashboard` wraps the JavaScript control over the ASP.NET Core backend, so `DashboardConfigurator`, `CustomParameters`, and the custom storage class are unchanged; only the markup hosting the control differs.
+
+> **Blazor circuit mode (v26.2+, detected in SKILL.md Step 1):** see the circuit-mode note in SKILL.md. The header-based patterns in this file do not apply.
 
 ---
 
@@ -350,6 +384,7 @@ function showParametersDialog(control) {
 | `CS0234: 'Dashboard' does not exist in the namespace 'DevExpress.AspNetCore'` | `using DevExpress.AspNetCore.Dashboard;` | That namespace does not exist — use `DevExpress.DashboardWeb` / `DevExpress.DashboardAspNetCore` |
 | `AddDevExpressDashboard` / `UseDevExpressDashboard` not found | Invented API names | `AddDevExpressControls()` / `UseDevExpressControls()` + `MapDashboardRoute(...)` |
 | `CS0507: cannot change access modifiers when overriding 'LoadDashboard'` | Declared `public override` | It is `protected` and returns `XDocument` |
+| A hand-written page does not render the dashboard, or its dialogs look unstyled | A required file is missing (for example `dx-querybuilder.min.js` or `dx-querybuilder.css`), or the files are attached in the wrong order | Attach the full list in "Standalone Page: Scripts and Styles", in that order |
 | Value not injected | Parameter missing from the dashboard, or name mismatch | Verify `e.Parameters` contains the exact, case-sensitive name |
 | `NullReferenceException` in `CustomParameters` | No null check after `FirstOrDefault` | Always `if (param != null)`, and type the lambda parameters |
 | Dashboard Parameters dialog still shows | `RequestParameters` not set on the dashboard, or the custom storage is not registered | Set `dashboard.RequestParameters = false` and save; if using the storage route, confirm `SetDashboardStorage(new CustomDashboardStorage(...))` |

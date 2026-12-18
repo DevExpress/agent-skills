@@ -1,6 +1,6 @@
 # Columns & Templates — Blazor Grid
 
-When you need to: configure columns; add command or selection columns; customize cell display or edit templates; create unbound columns; use band (header) columns.
+When you need to: configure columns; add command or selection columns; customize cell display or edit templates; replace a column's editor with a drop-down or another built-in editor (`EditSettings`); create unbound columns; use band (header) columns.
 
 ## Column Types
 
@@ -24,7 +24,6 @@ When you need to: configure columns; add command or selection columns; customize
 | `FixedPosition` | `GridColumnFixedPosition` | Freeze column to Left or Right |
 | `AllowSort` | `bool` | Allow user sorting |
 | `AllowGroup` | `bool` | Allow grouping by this column |
-| `AllowResize` | `bool` | Allow column resize |
 | `SortOrder` | `GridColumnSortOrder` | Ascending / Descending |
 | `SortIndex` | `int` | Position in multi-column sort (0-based) |
 | `GroupIndex` | `int` | Position in group-by order |
@@ -42,6 +41,45 @@ When you need to: configure columns; add command or selection columns; customize
 | `DeleteButtonVisible` | `bool` | Show the Delete button |
 | `SaveButtonVisible` | `bool` | Show Save button (edit mode) |
 | `CancelButtonVisible` | `bool` | Show Cancel button (edit mode) |
+
+## EditSettings — Built-in Editor Settings
+
+`EditSettings` replaces the auto-generated editor of a data column with a configured built-in editor. The settings apply to the column's **edit-cell / edit-row editor and its filter-row editor**, so one declaration covers both. `DxComboBoxSettings` (`Data`, `TextFieldName`, `ValueFieldName`) and `DxCheckBoxSettings` (display texts and values) also set the items of the column filter menu. This is the simplest way to turn a text column into a drop-down. If the settings class does not support the column's data type, the Grid shows a read-only text box instead.
+
+Drop-down of existing values (list of strings or numbers — no field names needed):
+
+```razor
+<DxGridDataColumn FieldName="Category">
+    <EditSettings>
+        <DxComboBoxSettings Data="@Categories"
+                            ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+    </EditSettings>
+</DxGridDataColumn>
+
+@code {
+    IReadOnlyList<string> Categories { get; } = new[] { "Electronics", "Furniture", "Food", "Clothing" };
+}
+```
+
+Drop-down over objects — the column stores the value field, the drop-down shows the text field:
+
+```razor
+<DxGridDataColumn FieldName="CategoryId" Caption="Category">
+    <EditSettings>
+        <DxComboBoxSettings Data="@Categories"
+                            ValueFieldName="CategoryId"
+                            TextFieldName="CategoryName" />
+    </EditSettings>
+</DxGridDataColumn>
+```
+
+| Settings class (examples; others exist, such as `DxSpinEditSettings`, `DxDateEditSettings`, `DxTextBoxSettings`) | Typical use |
+|---|---|
+| `DxComboBoxSettings` | Drop-down list (`Data`, `ValueFieldName`, `TextFieldName`, `FilteringMode`, `ClearButtonDisplayMode`) |
+| `DxCheckBoxSettings` | Checkbox style (`CheckType`, `Alignment`, display texts for checked/unchecked) |
+| `DxMaskedInputSettings` | Masked text input (`MaskMode`, `Mask`) |
+
+To change one setting without replacing the editor, handle `DxGrid.CustomizeDataRowEditor` (edit cells) or `DxGrid.CustomizeFilterRowEditor` (filter row) and cast `e.EditSettings` to an interface such as `IComboBoxSettings` or `ITextEditSettings`.
 
 ## Templates
 
@@ -68,15 +106,23 @@ When you need to: configure columns; add command or selection columns; customize
 
 ### CellEditTemplate — Custom Editor in Edit Mode
 
+`context.EditModel` is typed `object`: **cast it to your model type** before reading or writing its properties. Name the template context (`Context="cellEditContext"`); this is required when a nested component declares its own `context` template, otherwise Razor reports a "same parameter name" error. For DevExpress editors inside an edit template use `@bind-Value`, or, when you use `Value` + `ValueChanged`, also set `ValueExpression` (for example `ValueExpression="() => model.Priority"`); the editors require it in edit templates and forms.
+
 ```razor
 <DxGridDataColumn FieldName="Priority">
-    <CellEditTemplate>
+    <CellEditTemplate Context="cellEditContext">
+        @{
+            var model = (TaskItem)cellEditContext.EditModel;
+        }
         <DxComboBox Data="@Priorities"
-                    Value="(int)context.EditModel.Priority"
-                    ValueChanged="(int v) => context.EditModel.Priority = v" />
+                    Value="@model.Priority"
+                    ValueChanged="(int v) => model.Priority = v"
+                    ValueExpression="() => model.Priority" />
     </CellEditTemplate>
 </DxGridDataColumn>
 ```
+
+Prefer [`EditSettings`](#editsettings--built-in-editor-settings) when you only need a drop-down list or a different built-in editor; use `CellEditTemplate` for custom markup or logic (for example, dependent drop-downs).
 
 ### HeaderCaptionTemplate — Custom Column Header
 
@@ -116,12 +162,14 @@ When `EditMode` is `EditForm` or `PopupEditForm`, use `EditFormTemplate` to desi
 <DxGrid Data="@Items">
     <ToolbarTemplate>
         <DxToolbar>
-            <DxToolbarItem Text="Export" Click="ExportData" />
+            <DxToolbarItem Text="Export" IconUrl="@Icons.DocumentPdf" Click="ExportData" />
         </DxToolbar>
     </ToolbarTemplate>
     <Columns>...</Columns>
 </DxGrid>
 ```
+
+Toolbar item icons come from the DevExpress Icon Library (`DevExpress.Images.Blazor` package, `@using DevExpress.Images.Blazor`). See the Icons rule in [SKILL.md](../SKILL.md).
 
 ## Unbound Columns
 

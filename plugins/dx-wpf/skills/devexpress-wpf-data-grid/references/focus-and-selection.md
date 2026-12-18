@@ -142,21 +142,20 @@ view.FocusedRowHandle = 0;
 
 ## Selection Mode
 
-The `DataControlBase.SelectionMode` property controls what the user can select:
+The `DataControlBase.SelectionMode` property (`MultiSelectMode` enum) controls what the user can select:
 
 | Value | Effect |
 |---|---|
-| `None` | No selection (rows are still focusable when `NavigationStyle ≠ None`) |
-| `Row` (**default**) | Single row selection. Click selects, Ctrl-click toggles |
-| `MultipleRow` | Multi-row selection with Ctrl-click and Shift-click |
-| `Cell` | Cell selection (requires `NavigationStyle="Cell"`) |
-| `MultipleCell` (in some docs `Cell` covers both — verify) | Cell range selection via drag, Ctrl-click, Shift-click |
+| `None` (**default**) | Multi-selection is disabled — only the focused row is selected |
+| `Row` | Multiple row selection: Ctrl-click toggles a row, Shift-click selects a range |
+| `MultipleRow` | Multiple row selection: a plain click (or Space) toggles a row's selection |
+| `Cell` | Multiple cell selection (requires `NavigationStyle="Cell"`, the default) |
 
 ```xaml
 <dxg:GridControl SelectionMode="MultipleRow"/>
 ```
 
-> Verify exact `MultiSelectMode` enum values via DxDocs MCP if needed — naming has slight variation between versions (`Row` vs `MultipleRow`, `Cell` vs `MultipleCell`). The properties listed in this reference are accurate per the source articles.
+> `MultiSelectMode` has exactly four values: `None`, `Row`, `Cell`, `MultipleRow` — there is no `MultipleCell`. Set `SelectionMode` on the grid control, not on the view: view-level `TableView.MultiSelectMode` / `TreeListView.MultiSelectMode` are `[Obsolete]`.
 
 ## Selected Rows
 

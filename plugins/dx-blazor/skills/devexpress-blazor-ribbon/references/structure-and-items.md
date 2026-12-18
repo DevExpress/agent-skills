@@ -181,18 +181,10 @@ An inline color picker that displays a color swatch grid:
 
 ```razor
 <DxRibbonGroup>
-    <DxRibbonColorGroup>
-        <DxRibbonColorPaletteItem @bind-Value="HighlightColor"
-                                   Colors="@StandardColors"
-                                   ShowNoColorTile="true">
-            <IconTemplate>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
-                    <span class="oi oi-pencil" style="font-size:14px"></span>
-                    <span style="height:4px;width:16px;background:@HighlightColor;display:block"></span>
-                </div>
-            </IconTemplate>
-        </DxRibbonColorPaletteItem>
-    </DxRibbonColorGroup>
+    <DxRibbonColorPaletteItem @bind-Value="HighlightColor"
+                               Colors="@StandardColors"
+                               ShowNoColorTile="true"
+                               IconUrl="@Icons.Highlight" />
 </DxRibbonGroup>
 
 @code {
@@ -215,9 +207,12 @@ An inline color picker that displays a color swatch grid:
 | `Colors` | `List<string>` | Color list displayed in the palette |
 | `PaletteCssClass` | `string` | CSS class applied to the palette container |
 | `ShowNoColorTile` | `bool` | Shows a "no color" swatch at the start |
-| `IconTemplate` | `RenderFragment` | Custom button icon (typically shows current color) |
+| `IconUrl` | `string` | Button icon (`@Icons.<Name>`); the item draws a selected-color swatch under it |
+| `IconTemplate` | `RenderFragment` | Fully custom button icon; replaces `IconUrl` and the swatch |
 
-`DxRibbonColorGroup` is a container for one or more `DxRibbonColorPaletteItem` components.
+With `IconUrl`, the item draws a swatch of the selected color under the icon. Use `IconTemplate` only when you need a fully custom icon.
+
+Place `DxRibbonColorPaletteItem` directly in a `DxRibbonGroup`. `DxRibbonColorGroup` goes inside the palette item (with `Header` and `Colors`) to split its palette into sections; wrapping the palette item in `DxRibbonColorGroup` renders an empty group.
 
 ## Enabled / Visible State
 
@@ -230,16 +225,16 @@ All ribbon item components support `Enabled` and `Visible`:
 
 ## DxRibbonGroup Labels and Adaptive Collapse
 
-Groups can collapse into labeled drop-down buttons when the ribbon narrows. Use `Text` and `IconCssClass` to define the collapsed button appearance — without these, collapsed groups show no label.
+Groups can collapse into labeled drop-down buttons when the ribbon narrows. Use `Text` and `IconUrl` (`@Icons.<Name>`) to define the collapsed button appearance — without these, collapsed groups show no label.
 
 ```razor
 <DxRibbonTab Text="Home">
-    <DxRibbonGroup Text="Clipboard" IconCssClass="dx-icon-copy" AdaptivePriority="2">
+    <DxRibbonGroup Text="Clipboard" IconUrl="@Icons.Clipboard" AdaptivePriority="2">
         <DxRibbonItem Text="Cut" />
         <DxRibbonItem Text="Copy" />
         <DxRibbonItem Text="Paste" />
     </DxRibbonGroup>
-    <DxRibbonGroup Text="Font" IconCssClass="dx-icon-bold" AdaptivePriority="1">
+    <DxRibbonGroup Text="Font" IconUrl="@Icons.TextFontBold" AdaptivePriority="1">
         <DxRibbonItem Text="Bold" />
         <DxRibbonItem Text="Italic" />
     </DxRibbonGroup>
@@ -258,11 +253,11 @@ Groups can collapse into labeled drop-down buttons when the ribbon narrows. Use 
 ```razor
 <DxRibbonGroup Text="Actions">
     <DxRibbonItem Text="Save"
-                  IconCssClass="dx-icon-save"
+                  IconUrl="@Icons.Save"
                   Tooltip="Save the document"
                   IsPrimary="true" />
     <DxRibbonItem Text="Print"
-                  IconCssClass="dx-icon-print"
+                  IconUrl="@Icons.Printer"
                   Tooltip="Print the document" />
 </DxRibbonGroup>
 ```

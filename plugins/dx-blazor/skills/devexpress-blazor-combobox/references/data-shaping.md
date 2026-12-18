@@ -12,13 +12,13 @@ When a user types in the ComboBox input, the component automatically searches it
 
 | Property | Type | Description |
 |---|---|---|
-| `SearchMode` | `ListSearchMode` | `AutoSearch` (default) — filter as you type; `Disabled` — no filtering |
-| `SearchFilterCondition` | `ListSearchFilterCondition` | `Contains` / `Default`, `StartsWith`, `Equals` |
-| `SearchTextParseMode` | `ListSearchTextParseMode` | `GroupWordsByAnd`, `GroupWordsByOr`, `ExactMatch` |
+| `SearchMode` | `ListSearchMode` | `Default` (default); `AutoSearch` — filter as you type; `None` — no filtering. **Set `AutoSearch` explicitly** when users must type to search: with the default value the edit box can stay read-only and nothing is filtered |
+| `SearchFilterCondition` | `ListSearchFilterCondition` | `Default` (same as `Contains`), `Contains`, `StartsWith`, `Equals` |
+| `SearchTextParseMode` | `ListSearchTextParseMode` | `Default`, `GroupWordsByAnd`, `GroupWordsByOr`, `ExactMatch` |
 | `SearchDelay` | `int` | Debounce in milliseconds before filtering fires |
 | `DxListEditorColumn.SearchEnabled` | `bool` | Exclude a column from search (multi-column mode) |
 
-> **OBSOLETE — Do NOT use `FilteringMode`**: The `FilteringMode` property (type `DataGridFilteringMode`) is marked `[Obsolete]` and must never be generated. Use `SearchMode` + `SearchFilterCondition` instead.
+> **Note**: The `FilteringMode` property (type `DataGridFilteringMode`) is marked `[Obsolete]`. Configure filtering with `SearchMode` + `SearchFilterCondition` instead.
 
 ### Example — Search with Contains Condition
 
@@ -39,7 +39,7 @@ When a user types in the ComboBox input, the component automatically searches it
 }
 ```
 
-> **Note**: If you use `EditBoxDisplayTemplate` and need filter mode, add a `DxInputBox` inside the template markup.
+> **Note**: If you use `EditBoxDisplayTemplate` and need search, add a `DxInputBox` inside the template markup and keep `SearchMode="ListSearchMode.AutoSearch"`.
 
 ---
 
@@ -108,7 +108,7 @@ Use `DisabledFieldName` to point to a Boolean property on your data item. When t
 
 | Symptom | Fix |
 |---|---|
-| Search not filtering | Confirm `SearchMode="ListSearchMode.AutoSearch"` is set |
-| All items visible even with filter | Check that `AllowUserInput` is not interfering with the search flow; add `DxInputBox` if using `EditBoxDisplayTemplate` |
+| Search not filtering / edit box is read-only | Set `SearchMode="ListSearchMode.AutoSearch"` explicitly — do not rely on the default value or leave `ListSearchMode.None` |
+| All items visible even with filter | If you use `EditBoxDisplayTemplate`, add `<DxInputBox />` to it so the user can type. `AllowUserInput` only allows custom text values; it does not disable search |
 | Group header not shown | Confirm `GroupFieldName` matches an exact property name in the data item type |
 | Disabled items are selectable | Verify `DisabledFieldName` points to a `bool` field and that the field returns `true` for items to be disabled |

@@ -2,13 +2,15 @@
    File: Pages/AIChatToolCalling.razor
 
    Demonstrates:
-   - Registering C# functions as AI tools using Microsoft.Extensions.AI
-   - Exposing tools to the model via a custom IChatResponseProvider wrapper
-   - Intercepting MessageSending to inject tool definitions
+   - Marking C# methods as AI tools with [AIIntegrationTool] and [Description]
+   - Registering tools in an AIToolsContext via AIToolsContextContainer
+   - Enabling DevExpress tool calling in the chat client pipeline
 
    Program.cs setup:
 
    using Azure.AI.OpenAI;
+   using DevExpress.AIIntegration;
+   using DevExpress.AIIntegration.Chat;
    using Microsoft.Extensions.AI;
    using System.ClientModel;
 
@@ -18,29 +20,36 @@
 
    IChatClient chatClient = azureClient
        .GetChatClient(Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT")!)
-       .AsIChatClient()
-       .AsBuilder()
-       .UseFunctionInvocation()   // enables automatic tool invocation
-       .Build();
+       .AsIChatClient();
 
-   // AddChatClient registers the IChatClient (including the UseFunctionInvocation middleware).
-   // AddDevExpressAI() automatically creates the default IChatResponseProvider from it.
-   builder.Services.AddChatClient(chatClient);
+   // UseDXTools() adds DevExpress AI tool calling; UseFunctionInvocation() invokes the tools.
+   builder.Services.AddScoped<IChatResponseProvider>(sp =>
+       chatClient.AsBuilder()
+           .UseDXTools()
+           .UseFunctionInvocation()
+           .Build(sp)
+           .AsIChatResponseProvider());
    builder.Services.AddDevExpressAI();
-   builder.Services.AddDevExpressBlazor(); *@
+   builder.Services.AddDevExpressBlazor();
+
+   Both tools below are read-only. For tools with side effects, see "Tool Calling" in
+   references/features.md (permission checks, user confirmation). *@
 
 @page "/ai-chat-tools"
 @rendermode InteractiveServer
+@implements IDisposable
+@using DevExpress.AIIntegration
 @using DevExpress.AIIntegration.Blazor.Chat
+@using DevExpress.AIIntegration.Tools
 @using Microsoft.Extensions.AI
 @using System.ComponentModel
+@inject AIToolsContextContainer ToolsContainer
 
 <PageTitle>AI Chat — Tool Calling</PageTitle>
 <h1>AI Chat — Tool Calling</h1>
 <p class="text-muted">The AI can call built-in tools to get the current time or weather.</p>
 
-<DxAIChat Initialized="ChatInitialized"
-          ResponseContentFormat="ResponseContentFormat.Markdown">
+<DxAIChat Initialized="ChatInitialized">
     <PromptSuggestions>
         <DxAIChatPromptSuggestion Title="What time is it?"
                                   Text="Ask the AI for the current server time"
@@ -52,9 +61,23 @@
 </DxAIChat>
 
 @code {
+    AIToolsContext? context;
+
+    protected override void OnAfterRender(bool firstRender) {
+        if (firstRender) {
+            // Register the tools; DxAIChat discovers tools from all registered contexts
+            context = new AIToolsContextBuilder()
+                .WithToolMethods(GetCurrentTime, GetWeather)
+                .Build();
+            ToolsContainer.Add(context);
+        }
+    }
+
+    // Tool contexts are not disposed automatically: remove this page's tools when the page closes
+    public void Dispose() => context?.Dispose();
+
     async Task ChatInitialized(IAIChat chat) {
-        // Inject tool definitions as a system message.
-        // The UseFunctionInvocation() middleware in Program.cs handles actual dispatch.
+        // System prompt. The tools themselves are registered in OnAfterRender.
         chat.LoadMessages(new[] {
             new BlazorChatMessage(ChatRole.System,
                 "You are a helpful assistant with access to tools. " +
@@ -64,23 +87,15 @@
     }
 
     // Tool: returns current UTC time
+    [AIIntegrationTool("GetCurrentTime")]
     [Description("Returns the current UTC date and time on the server.")]
     static string GetCurrentTime() =>
         DateTime.UtcNow.ToString("f");
 
     // Tool: returns simulated weather (replace with a real API call in production)
+    [AIIntegrationTool("GetWeather")]
     [Description("Returns current weather conditions for the specified city.")]
     static string GetWeather(
         [Description("City name, e.g. 'London' or 'Tokyo'.")] string city) =>
         $"The weather in {city} is 22°C and partly cloudy. (simulated)";
-
-    // Note: For tools to be invoked automatically, register them on the IChatClient:
-    //
-    //   chatClient = chatClient
-    //       .AsBuilder()
-    //       .UseFunctionInvocation()
-    //       .Build();
-    //
-    // Then pass tool instances when building the ChatOptions in your provider wrapper,
-    // or use the AIFunction.Create() helper from Microsoft.Extensions.AI.
 }

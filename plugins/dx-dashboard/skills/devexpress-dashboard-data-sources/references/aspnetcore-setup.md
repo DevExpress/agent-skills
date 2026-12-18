@@ -4,8 +4,10 @@ This guide shows how to configure data source storage for an ASP.NET Core Web Da
 
 ## System Requirements
 
-- .NET 8.0+
+- .NET 10+ (DevExpress v26.2+; earlier versions: .NET 8+)
 - DevExpress packages (available on nuget.org)
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -98,6 +100,8 @@ app.Run();
 
 ## Dashboard Controller
 
+> **Blazor circuit mode (v26.2+, detected in SKILL.md Step 1):** see the circuit-mode note in SKILL.md. That mode does not need a dashboard controller, `MapDashboardRoute` call, or `DxDashboard.Endpoint` property.
+
 Add a controller that inherits `DashboardController`. The `DashboardConfigurator` is injected automatically.
 
 ```csharp
@@ -120,7 +124,7 @@ Add a `ConnectionStrings` section. The key names match the connection names you 
 {
   "ConnectionStrings": {
     "NWindConnectionString": "XpoProvider=SQLite;Data Source=Data/nwind.db",
-    "msSqlConnection": "XpoProvider=MSSqlServer;data source=localhost;initial catalog=Northwind;Integrated Security=SSPI;",
+    "msSqlConnection": "XpoProvider=MSSqlServer;data source=localhost;initial catalog=Northwind;User ID=YOUR_USER;Password=YOUR_PASSWORD;",
     "jsonUrlConnection": "uri=https://raw.githubusercontent.com/DevExpress-Examples/DataSources/master/JSON/customers.json",
     "mongoDataSourceConnection": "mongodb://localhost:27017/"
   }
@@ -156,7 +160,7 @@ The `DashboardConnectionStringsProvider` exposes these to the Dashboard Data Sou
 | `DataLoading` not firing | `DashboardObjectDataSource.DataId` unset, or handler checks a different `e.DataId` | Set `DataId` and match it exactly in the handler (Rule 3). For a source that lives in the dashboard XML and has no `DataId`, match `e.DataSourceComponentName` instead of inventing one |
 | Custom SQL query ignored / rejected | Custom SQL disabled, or validation rejected it | Set `AllowExecutingCustomSql = true`; only SELECT passes the built-in validator (Rule 2) |
 | Build error: `DevExpress.Dashboard.Core not found` | Package not installed | `dotnet add package DevExpress.AspNetCore.Dashboard` — it brings `DevExpress.Dashboard.Core` in transitively; do not install Core directly in a web project |
-| SQL Server connection fails at runtime on .NET 8+ | `Microsoft.Data.SqlClient` not referenced — it is required, not optional | `dotnet add package Microsoft.Data.SqlClient`; check the `.csproj` before generating connection code (Rule 5) |
+| SQL Server connection fails at runtime on .NET | `Microsoft.Data.SqlClient` not referenced — it is required, not optional | `dotnet add package Microsoft.Data.SqlClient`; check the `.csproj` before generating connection code (Rule 5) |
 | Dashboard shows another user's or tenant's rows after a per-request connection switch | The data cache served an existing record, so `ConfigureDataConnection` never ran | Add the tenant to the key in `DataSourceCacheKeyCreated` (`e.Key.CustomData`), or set `DataSourceCacheEnabled = false` — [connection-strings.md](connection-strings.md) |
 
 ## ASP.NET MVC / Web Forms

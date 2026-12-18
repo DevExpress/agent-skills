@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-layout
+name: "devexpress-winforms-layout"
 description: "DevExpress WinForms Layout Management — form layout and docking controls: LayoutControl (free/flow/table layout modes, groups, tabbed groups, size constraints, runtime customization), DataLayoutControl (data-source-driven auto-generated editor layout, RetrieveFields, DataAnnotations), DockManager with DockPanel (VS-style docking, floating panels, auto-hide, tab groups, DockingStyle, DockAsTab), StackPanel, and TablePanel (Absolute/AutoSize/Relative sizing, RowSpan/ColumnSpan). Covers NuGet (DevExpress.Win.Navigation, DevExpress.Utils), namespaces (DevExpress.XtraLayout, DevExpress.XtraDataLayout, DevExpress.XtraBars.Docking, DevExpress.Utils.Layout), authoring layouts in the *.Designer.cs file (InitializeComponent), building layouts in code (AddItem, AddGroup, AddTabbedGroup), and saving/restoring layouts (SaveLayoutToXml/Json, WorkspaceManager). Use for any WinForms layout, form arrangement, or docking scenario; for a form generated from a table/class use DataLayoutControl."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. NuGet package — `DevExpress.Win.Navigation` (StackPanel/TablePanel ship in `DevExpress.Utils`, pulled in transitively). Host form should be `XtraForm` or `RibbonForm` for consistent skin integration. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package — `DevExpress.Win.Navigation` (StackPanel/TablePanel ship in `DevExpress.Utils`, pulled in transitively). Host form should be `XtraForm` or `RibbonForm` for consistent skin integration. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Layout Management
@@ -65,7 +65,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to: install `DevExpress.Win.Navigation`, reference the correct assemblies and namespaces, author a layout in the form's `*.Designer.cs` (the default), and write the minimal boilerplate for each control type.
 
 ### Layout Control Variants — When to Use Which

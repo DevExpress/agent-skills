@@ -6,8 +6,8 @@
 - Applying render styles (Contained, Plain) to the toolbar or individual items
 - Setting size mode (Small, Medium, Large)
 - Controlling drop-down display modes
+- Styling items with `CssClass` (where the CSS rule must live)
 - Customizing the toolbar title
-- Binding the toolbar to a data collection
 
 ## Adaptivity
 
@@ -15,13 +15,13 @@
 
 ### Collapse Items to Icons
 
-When the container narrows, items that have an `IconCssClass` collapse to icon-only display (text hidden):
+When the container narrows, items that have an icon (`IconUrl` or `IconCssClass`) collapse to icon-only display (text hidden):
 
 ```razor
 <DxToolbar AdaptivityAutoCollapseItemsToIcons="true">
-    <DxToolbarItem Text="Bold"   IconCssClass="oi oi-bold" />
-    <DxToolbarItem Text="Italic" IconCssClass="oi oi-italic" />
-    <DxToolbarItem Text="Save"   IconCssClass="oi oi-cloud-upload" />
+    <DxToolbarItem Text="Bold"   IconUrl="@Icons.TextFontBold" />
+    <DxToolbarItem Text="Italic" IconUrl="@Icons.TextFontItalic" />
+    <DxToolbarItem Text="Save"   IconUrl="@Icons.Save" />
 </DxToolbar>
 ```
 
@@ -30,12 +30,11 @@ When the container narrows, items that have an `IconCssClass` collapse to icon-o
 When there is insufficient space, root-level items without enough room are moved to an overflow drop-down button:
 
 ```razor
-<DxToolbar AdaptivityAutoHideRootItems="true"
-           AdaptivityMinRootItemCount="2">
-    <DxToolbarItem Text="Bold"   IconCssClass="oi oi-bold"   AdaptivePriority="1" AdaptiveText="Bold" />
-    <DxToolbarItem Text="Italic" IconCssClass="oi oi-italic" AdaptivePriority="1" AdaptiveText="Italic" />
-    <DxToolbarItem Text="Undo"   IconCssClass="oi oi-action-undo" AdaptivePriority="2" AdaptiveText="Undo" />
-    <DxToolbarItem Text="Redo"   IconCssClass="oi oi-action-redo" AdaptivePriority="2" AdaptiveText="Redo" />
+<DxToolbar AdaptivityMinRootItemCount="2">
+    <DxToolbarItem Text="Bold"   IconUrl="@Icons.TextFontBold"   AdaptivePriority="1" AdaptiveText="Bold" />
+    <DxToolbarItem Text="Italic" IconUrl="@Icons.TextFontItalic" AdaptivePriority="1" AdaptiveText="Italic" />
+    <DxToolbarItem Text="Undo"   IconUrl="@Icons.ArrowUndo" AdaptivePriority="2" AdaptiveText="Undo" />
+    <DxToolbarItem Text="Redo"   IconUrl="@Icons.ArrowRedo" AdaptivePriority="2" AdaptiveText="Redo" />
 </DxToolbar>
 ```
 
@@ -44,14 +43,14 @@ When there is insufficient space, root-level items without enough room are moved
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `AdaptivityAutoCollapseItemsToIcons` | `bool` | `false` | Collapses item text when space is limited |
-| `AdaptivityAutoHideRootItems` | `bool` | `false` | Moves root items to overflow submenu |
-| `AdaptivityMinRootItemCount` | `int` | `1` | Keep at least N root items visible |
+| `AdaptivityAutoHideRootItems` | `bool` | `true` | Moves root items to overflow submenu |
+| `AdaptivityMinRootItemCount` | `int` | `0` | Keep at least N root items visible |
 
 ### Per-Item Adaptive Properties
 
 | Property | Type | Description |
 |---|---|---|
-| `AdaptivePriority` | `int` | Items with lower priority are hidden first (default: 0 = last to hide) |
+| `AdaptivePriority` | `int` | Items with a **higher** value are hidden first; items with lower values stay visible longer (default: `0`) |
 | `AdaptiveText` | `string` | Text used when the item appears in the overflow submenu |
 
 ## Render Styles
@@ -91,6 +90,13 @@ Override the style for a specific item:
 ### Available Render Styles (`ButtonRenderStyle`)
 
 `Primary`, `Secondary`, `Success`, `Info`, `Warning`, `Danger`, `Dark`, `Light`, `Link`
+
+## Item CSS Classes
+
+Use an item's `CssClass` for custom appearance (background, border, text color) and `DropDownCssClass` for its drop-down panel. Where the CSS rule lives decides whether it matches:
+
+- **Global stylesheet**: put the rule in a stylesheet such as `wwwroot/app.css`, linked in `App.razor`. A plain `.my-class` selector works there.
+- **Scoped `Component.razor.css`**: works only if `<Project>.styles.css` is linked, and the selector must start with `::deep` (`::deep .my-class`); a plain `.my-class` never matches. `::deep` compiles to `[b-xxx] .my-class`, so the Toolbar must also sit inside an element written in that component's own markup (any wrapper `<div>`, whatever its class). A Toolbar placed directly at the component root is not matched.
 
 ## Size Mode
 
@@ -156,40 +162,3 @@ Display a static title or use a custom template:
     string documentTitle = "Untitled";
 }
 ```
-
-## Data Binding
-
-Bind the toolbar to a flat or hierarchical data collection. Use `DxToolbarDataMapping` to map data properties to toolbar item properties:
-
-```razor
-<DxToolbar Data="@menuItems">
-    <DataMappings>
-        <DxToolbarDataMapping Text="Label" Key="Id" ParentKey="ParentId" />
-    </DataMappings>
-</DxToolbar>
-
-@code {
-    record MenuItem(int Id, int? ParentId, string Label);
-
-    List<MenuItem> menuItems = new() {
-        new(1, null, "File"),
-        new(2, 1,    "New"),
-        new(3, 1,    "Open"),
-        new(4, 1,    "Save"),
-        new(5, null, "Edit"),
-        new(6, 5,    "Cut"),
-        new(7, 5,    "Copy"),
-        new(8, 5,    "Paste"),
-    };
-}
-```
-
-### DxToolbarDataMapping Properties
-
-| Property | Description |
-|---|---|
-| `Text` | Data field mapped to item label |
-| `Key` | Data field mapped to the item's unique key |
-| `ParentKey` | Data field mapped to the parent item's key (for hierarchical data) |
-
-Top-level items have `ParentKey` value = `null` (or the default of the key type).

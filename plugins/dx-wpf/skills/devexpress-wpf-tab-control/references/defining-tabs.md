@@ -76,7 +76,7 @@ For richer content (icon + text, dynamic visuals), use `HeaderTemplate`:
 
 ```xaml
 <dx:DXTabItem Header="General"
-              Glyph="{dx:DXImage Image=Settings_16x16.png}">
+              Glyph="{dx:DXImage SvgImages/Icon Builder/Actions_Settings.svg}">
     ...
 </dx:DXTabItem>
 ```
@@ -241,15 +241,50 @@ By default, `DXTabControl` **re-creates** tab content on every selection. For he
 
 | `TabContentCacheMode` | Effect |
 |---|---|
-| `Default` | No caching — content reconstructed on each selection |
+| `None` (default) | No caching — content reconstructed on each selection |
 | `CacheAllTabs` | Construct all tab contents on first show; keep them in memory forever |
 | `CacheTabsOnSelecting` | Lazily construct on first selection; keep cached afterwards |
+| `CacheAllTabsDelayed` (v26.2+) | Construct and show the selected tab first, then cache the remaining tabs one by one in the background (UI thread, idle priority) |
+
+There is no `Default` value — use `None` to turn caching off explicitly.
 
 ```xaml
-<dx:DXTabControl TabContentCacheMode="CacheTabsOnSelecting" .../>
+<dx:DXTabControl TabContentCacheMode="CacheTabsOnSelecting" ... />
 ```
 
 `CacheTabsOnSelecting` is a good middle ground for many-tabbed UIs — only constructs what users actually visit.
+
+### Choosing a Cache Mode
+
+| Mode | Startup | Switch to another tab | Memory |
+|---|---|---|---|
+| `None` (default) | Fast | Slow on every switch | Lowest |
+| `CacheAllTabs` | Slow (every tab is created before the window appears) | Fast | High |
+| `CacheTabsOnSelecting` | Fast | Slow on the first selection, fast afterwards | Grows as users open tabs |
+| `CacheAllTabsDelayed` (v26.2+) | Fast | Fast (once cached) | High |
+
+### Delayed Caching — `CacheAllTabsDelayed` (v26.2+)
+
+Use it when every tab is heavy and users switch between them often: startup is as fast as `CacheTabsOnSelecting`, and switching becomes as fast as `CacheAllTabs` once the background caching completes.
+
+```xaml
+<dx:DXTabControl TabContentCacheMode="CacheAllTabsDelayed">
+    <dx:DXTabItem Header="Orders" Content="{Binding}">
+        <dx:DXTabItem.ContentTemplate>
+            <DataTemplate>
+                <dxg:GridControl ItemsSource="{Binding Orders}"/>
+            </DataTemplate>
+        </dx:DXTabItem.ContentTemplate>
+    </dx:DXTabItem>
+    <!-- ... -->
+</dx:DXTabControl>
+```
+
+- **Define tab content in a `DataTemplate`** (`ContentTemplate`, or `ItemTemplate` with `ItemsSource`). Controls placed directly inside a `DXTabItem` are created when the tab control loads, which defeats delayed and on-selection caching. (In `CacheAllTabs` mode, templates do not change startup time.)
+- If a user selects a tab before it is cached, it opens with the same delay as in `CacheTabsOnSelecting`.
+- Right after the first tab appears, its elements can be briefly unresponsive while other tabs load on the same UI thread. Caching pauses while the user moves or resizes the window.
+- Set `TabContentCacheMode` before the `DXTabControl` loads — changing it at run time has no effect.
+- On v26.1 and earlier, `CacheAllTabsDelayed` does not exist — use `CacheTabsOnSelecting`.
 
 ## Combined Example — Closable, Cached, Bound
 
@@ -296,7 +331,10 @@ The user closes a tab → `TabHidden` fires → we remove the item from the sour
 - **`SelectedItem` doesn't update the view model** — binding is one-way (default) or the source doesn't implement INPC. Use `Mode=TwoWay` and `INotifyPropertyChanged`.
 - **`AllowHide` set on a `DXTabItem` but no close button** — the property is on the `DXTabItem`, but a `Style` for one specific tab won't apply; set it in `ItemContainerStyle` or directly on each child.
 - **`Glyph` set in XAML but doesn't show** — wrong asset path, or set as a `Brush` where an `ImageSource` is expected.
-- **Slow tab switch** — default mode reconstructs content; switch to `CacheTabsOnSelecting`.
+- **Slow tab switch** — default mode reconstructs content; switch to `CacheTabsOnSelecting`, or `CacheAllTabsDelayed` (v26.2+) to pre-cache all tabs after the first one appears.
+- **Slow window startup with `CacheAllTabs`** — every tab is built before the window appears. Use `CacheAllTabsDelayed` (v26.2+) and define tab content in a `DataTemplate`.
+- **`TabContentCacheMode` change has no effect** — set it before the control loads; run-time changes are ignored.
+- **`TabContentCacheMode="Default"` doesn't compile** — the "no caching" value is `None`.
 - **`ItemTemplate` runs but `DataContext` is wrong** — the data context inside `ItemTemplate` *is* the source item, not the parent view model. To reach the parent, use `RelativeSource={RelativeSource AncestorType=dx:DXTabControl}`.
 
 ## Source Material
@@ -306,3 +344,5 @@ The user closes a tab → `TabHidden` fires → we remove the item from the sour
 - `DevExpress.Xpf.Core.DXTabControl` class reference
 - `DevExpress.Xpf.Core.DXTabItem` class reference
 - adding-and-removing-tab-items: https://docs.devexpress.com/content/WPF/113904?md=true
+- performance-enhancements (cache modes): https://docs.devexpress.com/content/WPF/403430?md=true
+- TabContentCacheMode.CacheAllTabsDelayed (v26.2+): https://docs.devexpress.com/WPF/DevExpress.Xpf.Core.TabContentCacheMode.CacheAllTabsDelayed

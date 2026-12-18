@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-layout-management
-description: Build WPF applications with the DevExpress layout-management controls — DockLayoutManager (Visual Studio-style dockable panels and MDI), LayoutControl (compound forms with auto-aligned labels and groups), DataLayoutControl (auto-generated form from a POCO via DataAnnotations), TileLayoutControl (Windows UI-style tiles), FlowLayoutControl (wrapping flow of items), DockLayoutControl (edge docking inside a single panel). Use when picking the right layout container, building compound forms with LayoutGroup / LayoutItem, configuring tile sizes and groups, arranging flow items with break-flow and maximization, persisting user customizations with WriteToXML / SaveLayoutToXml. Also use when someone mentions "DockLayoutManager", "LayoutControl", "DataLayoutControl", "TileLayoutControl", "FlowLayoutControl", "DockLayoutControl", "DevExpress.Xpf.LayoutControl", "DevExpress.Xpf.Docking", "dxdo:", "dxlc:". Covers .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). A valid DevExpress license is required.
+name: "devexpress-wpf-layout-management"
+description: "Build WPF applications with the DevExpress layout-management controls — DockLayoutManager (Visual Studio-style dockable panels and MDI), LayoutControl (compound forms with auto-aligned labels and groups), DataLayoutControl (auto-generated form from a POCO via DataAnnotations), TileLayoutControl (Windows UI-style tiles), FlowLayoutControl (wrapping flow of items), DockLayoutControl (edge docking inside a single panel). Use when picking the right layout container, building compound forms with LayoutGroup / LayoutItem, configuring tile sizes and groups, arranging flow items with break-flow and maximization, persisting user customizations with WriteToXML / SaveLayoutToXml. Also use when someone mentions \"DockLayoutManager\", \"LayoutControl\", \"DataLayoutControl\", \"TileLayoutControl\", \"FlowLayoutControl\", \"DockLayoutControl\", \"DevExpress.Xpf.LayoutControl\", \"DevExpress.Xpf.Docking\", \"dxdo:\", \"dxlc:\". Covers .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Layout Management
@@ -67,7 +67,7 @@ xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **What kind of layout?** Pick from:
    - **Dockable panels / MDI** → `DockLayoutManager`
    - **Compound data-entry form (labels + editors + groups)** → `LayoutControl`
@@ -127,7 +127,7 @@ When you need to:
 - Persist a user-customized layout to XML / stream
 - Restore on app load
 - Configure `RestoreLayoutOptions.AddNewPanels` / `RemoveOldPanels`
-- Save unopened tab contents (`TabContentCacheMode`)
+- Save unopened tab contents (`TabContentCacheMode`), or cache them after the selected tab renders (`CacheAllTabsDelayed`, v26.2+)
 - Use `BindableName` in MVVM
 
 ## Quick Start Examples
@@ -279,6 +279,7 @@ The control generates labels, editors (chosen by type), groups, and tabs from th
 | `DocumentGroup` / `DocumentPanel` | MDI tabbed group + individual document tabs |
 | `LayoutGroup` (in `dxdo:` namespace) | Container that arranges panels horizontally / vertically |
 | `BaseLayoutItem.BindableName` | MVVM-friendly unique identifier for save/restore |
+| `LayoutGroup.TabContentCacheMode` | Tab content caching: `None`, `CacheAllTabs`, `CacheTabsOnSelecting`, `CacheAllTabsDelayed` (v26.2+) |
 | `SaveLayoutToStream` / `RestoreLayoutFromStream` | Layout persistence |
 
 ## Common Patterns
@@ -289,7 +290,7 @@ The control generates labels, editors (chosen by type), groups, and tabs from th
 public class SettingsViewModel {
     [Display(GroupName = "Connection", Name = "Server")]
     public string Server { get; set; } = "";
-    [Display(GroupName = "Connection", Name = "Port"), DataType(DataType.Currency)]
+    [Display(GroupName = "Connection", Name = "Port")]
     public int Port { get; set; }
     [Display(GroupName = "{Tabs}/Advanced")]
     public bool UseTls { get; set; }
@@ -352,7 +353,7 @@ public class SettingsViewModel {
 | Tiles arrange unexpectedly | `TileLayoutControl` orders tiles by `Tile.Size`, not by `Width`/`Height` | Set `Tile.Size`; the `Width`/`Height` properties don't change positioning. |
 | Layout doesn't restore | Items lack unique names | Set `x:Name` on every panel/item (or `BindableName` in MVVM). |
 | `error CS0104: 'Application' is an ambiguous reference` | `DevExpress.Wpf.Docking`/`LayoutControl` transitively references `System.Windows.Forms`; `<ImplicitUsings>enable</ImplicitUsings>` on .NET 6+ creates the clash | Qualify `System.Windows.Application` in `App.xaml.cs`. |
-| Restored layout missing panels added in code | Default behavior removes them | Set `RestoreLayoutOptions.RemoveOldPanels="False"` on the `DockLayoutManager`. |
+| Restored layout missing panels added in code | `RestoreLayoutOptions.AddNewPanels` was set to `False`, which moves panels absent from the saved layout to `ClosedPanels` | Keep `AddNewPanels` at its default `True` (or re-show the panels from `ClosedPanels`). `RemoveOldPanels` controls the opposite case: saved panels that the current layout no longer has. |
 | Customization changes don't persist between sessions | App doesn't save the layout on close | Hook `Window.Closing` and call `SaveLayoutToStream` / `WriteToXML`. See save-restore-layout.md. |
 
 ## Constraints & Rules

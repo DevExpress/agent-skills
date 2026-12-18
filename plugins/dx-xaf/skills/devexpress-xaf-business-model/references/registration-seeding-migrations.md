@@ -112,7 +112,7 @@ Use `dotnet ef dbcontext scaffold` (or `Scaffold-DbContext` in Package Manager C
 
 ```shell
 dotnet ef dbcontext scaffold \
-  "Server=(localdb)\mssqllocaldb;Database=MyDatabase;Trusted_Connection=True;" \
+  "Server=(localdb)\mssqllocaldb;Database=MyDatabase;User Id=YOUR_USER;Password=YOUR_PASSWORD;" \
   Microsoft.EntityFrameworkCore.SqlServer \
   --output-dir MyModels \
   --project MySolution.Module \

@@ -1,10 +1,11 @@
 ---
-name: devexpress-office-file-api-ai-powered-extensions
-description: Build .NET applications with the DevExpress AI-Powered Extensions for Office File API to add NLP-powered document processing capabilities — proofreading, translation, and text transformation for Word documents, PDF files, and PowerPoint presentations. Use when integrating AI language models (Azure OpenAI, OpenAI, Ollama, Google Gemini) with document processing workflows, translating documents programmatically, or proofreading documents with AI. Also use when someone mentions "DevExpress AI", "AIIntegration.Docs", "AIDocProcessingService", "proofread Word document", "translate PDF", "AI document processing .NET", or asks about AI-powered document automation with DevExpress. Requires DevExpress v25.2+.
+name: "devexpress-office-file-api-ai-powered-extensions"
+description: "Build .NET applications with the DevExpress AI-Powered Extensions for Office File API to add NLP-powered document processing capabilities — proofreading, translation, and text transformation for Word documents, PDF files, and PowerPoint presentations. Use when integrating AI language models (Azure OpenAI, OpenAI, Ollama, Google Gemini) with document processing workflows, translating documents programmatically, or proofreading documents with AI. Also use when someone mentions \"DevExpress AI\", \"AIIntegration.Docs\", \"AIDocProcessingService\", \"proofread Word document\", \"translate PDF\", \"AI document processing .NET\", or asks about AI-powered document automation with DevExpress. Requires DevExpress v25.2+."
+compatibility: "Requires .NET 10+ or .NET Framework 4.7.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: d4a70c0b5f39f3c991dd5ee8fa51f2d413ef26b6
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "d4a70c0b5f39f3c991dd5ee8fa51f2d413ef26b6"
 ---
 
 # DevExpress AI-Powered Extensions for Office File API
@@ -58,11 +59,11 @@ dotnet add package Azure.AI.OpenAI --version 2.2.0-beta.5
 dotnet add package Microsoft.Extensions.AI.OpenAI --version 9.7.1-preview.1.25365.4
 ```
 
-**Important**: All DevExpress packages must share the same version. A valid DevExpress Universal or Office File API Subscription is required. Supported runtimes: .NET 8+ or .NET Framework 4.7.2.
+**Important**: All DevExpress packages must share the same version. A valid DevExpress Universal or Office File API Subscription is required. Supported runtimes: .NET 10+ or .NET Framework 4.7.2+.
 
 ### Package Versions
 
-Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.1 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version for `DevExpress.*` packages — prefer this form. Never pin an older DevExpress version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This does not apply to the third-party AI provider packages above (`Azure.AI.OpenAI`, `Microsoft.Extensions.AI.OpenAI`, etc.) — their pinned preview/beta versions are intentional and should be kept unless the user requests otherwise.
+Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.2 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version for `DevExpress.*` packages — prefer this form. Never pin an older DevExpress version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This does not apply to the third-party AI provider packages above (`Azure.AI.OpenAI`, `Microsoft.Extensions.AI.OpenAI`, etc.) — their pinned preview/beta versions are intentional and should be kept unless the user requests otherwise.
 
 ## Before You Start — Ask the Developer
 
@@ -71,7 +72,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: .NET 8+ or .NET Framework 4.7.2?
+1. **Target framework**: .NET 10+ or .NET Framework 4.7.2+?
 2. **New or existing project?**: Creating new or adding to an existing one?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, or other?
 
@@ -290,7 +291,7 @@ builder.Services.AddDevExpressAIConsole((config) => {
 | Translation/proofread returns unchanged text | Model name is wrong or endpoint is unreachable | Verify `endpoint`, `apiKey`, and `modelName` values; test connectivity to the AI provider |
 | `NullReferenceException` on `Paragraphs[n]` | Paragraph index out of range | Check `wordProcessor.Document.Paragraphs.Count` before indexing |
 | PDF translate returns empty string | PDF contains only images or non-text content | AI extensions work only with text content in PDFs — annotations, images, and field values are not processed |
-| Version mismatch build error | Mixed DevExpress package versions | Ensure all `DevExpress.*` packages use the exact same version (e.g., all 26.1.x) |
+| Version mismatch build error | Mixed DevExpress package versions | Ensure all `DevExpress.*` packages use the exact same version (e.g., all 26.2.x) |
 | License error at runtime | Missing DevExpress license | Register your license per the DevExpress installation guide; ensure the license file is deployed |
 | `AskAIAsync` gives inaccurate counts | RAG limitation | The Ask AI extension may be inaccurate for questions requiring exact counts of elements |
 
@@ -314,7 +315,7 @@ Follow these rules in every interaction:
 6. **Version consistency**: All DevExpress packages must share the same version. Do not mix versions.
 7. **PDF translate returns string**: `TranslateAsync` for PDF returns `Task<string>` (translated text) — it does NOT modify the PDF in place. The developer must render the returned text onto the document manually.
 8. **Word/Presentation translate is in-place**: `TranslateAsync` for `DocumentRange`, `Presentation`, and `Slide` modifies the document in-place and returns `Task`.
-9. **Framework detection**: Check .csproj for target framework. AI extensions require .NET 8+ or .NET Framework 4.7.2.
+9. **Framework detection**: Check .csproj for target framework. AI extensions require .NET 10+ or .NET Framework 4.7.2+.
 10. **Build verification**: After making changes, verify the project builds with `dotnet build`.
 11. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
 

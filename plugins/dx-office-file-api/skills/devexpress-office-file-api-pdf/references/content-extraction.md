@@ -10,22 +10,25 @@ Use this when you need to:
 - Search for a text string and get the positions of matches
 - Extract embedded images from PDF pages
 - Build a text index or content-based analysis of a PDF
+- Render a page to an image (preview, thumbnail) at a given DPI or size
 
 ## Key Classes and Types
 
 | Class | Purpose |
 |-------|---------|
-| `PdfDocumentProcessor.GetText(pageNumber)` | Get all words on a page as a list of `PdfWord` objects |
-| `PdfDocumentProcessor.FindText(searchText)` | Search all pages for a text string |
-| `PdfDocumentProcessor.GetDXImages(pageNumber)` | Extract images from a page |
-| `PdfWord` | Represents a word: text, bounding rectangle in page coordinates |
-| `PdfTextSearchResults` | Results of a `FindText` call — per-page word matches |
-| `PdfTextSearchResult` | Words on a specific page that match the search |
-| `PdfTextFindOptions` | Options for `FindText`: case sensitivity, whole word |
+| `PdfDocumentProcessor.GetPageText(pageNumber)` | Get the text of one page as a `string` (1-based page number) |
+| `PdfDocumentProcessor.GetText()` | Get the text of the whole document as a `string` |
+| `PdfDocumentProcessor.NextWord()` | Move to the next word in the document and return it as a `PdfPageWord` (`null` after the last word) |
+| `PdfDocumentProcessor.FindText(text, parameters)` | Find the next occurrence of a string; call it again to continue the search |
+| `PdfDocumentProcessor.GetDXImages(area)` | Extract images from a `PdfDocumentArea` (a page number and a rectangle) |
+| `PdfWord` / `PdfPageWord` | A word: `Text`, `Rectangles` (page coordinates), `Characters`; `PdfPageWord` adds `PageNumber` |
+| `PdfTextSearchResults` | One `FindText` result: `Status`, `PageNumber`, `Page`, `Words`, `Rectangles` |
+| `PdfTextSearchStatus` | `Found`, `NotFound`, or `Finished` (no more matches) |
+| `PdfTextSearchParameters` | Search options: `CaseSensitive`, `WholeWords`, `Direction` |
 
 All coordinates returned by these methods use the **page coordinate system** (origin at bottom-left of the crop box, Y increases upward, units in points).
 
-## Extract Text from a Page
+## Extract Text
 
 ```csharp
 using DevExpress.Pdf;
@@ -34,40 +37,49 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
     processor.LoadDocument("document.pdf");
 
-    // GetText returns words on page 1 (1-based page number)
-    IList<PdfWord> words = processor.GetText(1);
+    // Text of one page (1-based page number)
+    string firstPage = processor.GetPageText(1);
 
-    foreach (PdfWord word in words)
+    // Text of each page
+    for (int pageNum = 1; pageNum <= processor.Document.Pages.Count; pageNum++)
     {
-        Console.WriteLine($"Word: \"{word.Text}\"");
-
-        // Bounding box in page coordinates (points, origin bottom-left)
-        PdfOrientedRect bounds = word.Bounds;
-        Console.WriteLine($"  Position: X={bounds.Left:F1}, Y={bounds.Bottom:F1}");
-        Console.WriteLine($"  Size: W={bounds.Width:F1}, H={bounds.Height:F1}");
+        Console.WriteLine($"--- Page {pageNum} ---");
+        Console.WriteLine(processor.GetPageText(pageNum));
     }
+
+    // Text of the whole document
+    string allText = processor.GetText();
 }
 ```
 
-### Concatenate All Text on a Page
+### Get Words with Coordinates
+
+`NextWord` walks through the document word by word, across pages:
 
 ```csharp
+using DevExpress.Pdf;
+
 using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
     processor.LoadDocument("document.pdf");
 
-    for (int pageNum = 1; pageNum <= processor.Document.Pages.Count; pageNum++)
+    PdfPageWord word = processor.NextWord();
+    while (word != null)
     {
-        IList<PdfWord> words = processor.GetText(pageNum);
-        string pageText = string.Join(" ", words.Select(w => w.Text));
-        Console.WriteLine($"--- Page {pageNum} ---");
-        Console.WriteLine(pageText);
+        // A word has one rectangle per line it occupies (page coordinates, points)
+        PdfOrientedRectangle bounds = word.Rectangles[0];
+        Console.WriteLine($"Page {word.PageNumber}: \"{word.Text}\" " +
+            $"at X={bounds.Left:F1}, Y={bounds.Top:F1}, W={bounds.Width:F1}, H={bounds.Height:F1}");
+
+        word = processor.NextWord();
     }
 }
 ```
 
 ## Search for Text
 
+Each `FindText` call returns the next match. Call it in a loop until `Status` is no longer `Found`:
+
 ```csharp
 using DevExpress.Pdf;
 
@@ -75,97 +87,56 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
     processor.LoadDocument("document.pdf");
 
-    // Search for the phrase across all pages
-    PdfTextSearchResults results = processor.FindText("invoice total");
-
-    if (results == null)
+    PdfTextSearchParameters parameters = new PdfTextSearchParameters
     {
+        CaseSensitive = false,
+        WholeWords = true
+    };
+
+    PdfTextSearchResults result = processor.FindText("invoice total", parameters);
+    if (result.Status == PdfTextSearchStatus.NotFound)
         Console.WriteLine("Text not found.");
-        return;
-    }
 
-    // Iterate over pages that contain matches
-    foreach (PdfTextSearchResult pageResult in results)
+    while (result.Status == PdfTextSearchStatus.Found)
     {
-        Console.WriteLine($"Found on page {pageResult.PageNumber}:");
-        foreach (PdfWord word in pageResult.Words)
-        {
-            Console.WriteLine($"  \"{word.Text}\" at bounds: {word.Bounds}");
-        }
+        string matchText = string.Join(" ", result.Words.Select(w => w.Text));
+        Console.WriteLine($"Found \"{matchText}\" on page {result.PageNumber}");
+
+        result = processor.FindText("invoice total", parameters); // next match
     }
 }
-```
-
-### Search with Options (Case-Insensitive, Whole Word)
-
-```csharp
-PdfTextFindOptions options = new PdfTextFindOptions
-{
-    CaseSensitive = false,
-    WholeWord = true
-};
-
-PdfTextSearchResults results = processor.FindText("Total", options);
 ```
 
 ### Highlight Search Results
 
-After finding text, convert the page coordinate bounds to world coordinates to draw highlights with `PdfGraphics.AddToPageForeground`:
+Add a highlight annotation over each match. `result.Rectangles` are already in page coordinates, so no conversion is needed:
 
 ```csharp
-using DevExpress.Drawing;
-using System.Drawing;
+using DevExpress.Pdf;
 
 using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
     processor.LoadDocument("document.pdf");
-    PdfTextSearchResults results = processor.FindText("important");
 
-    if (results != null)
+    PdfTextSearchResults result = processor.FindText("important");
+    while (result.Status == PdfTextSearchStatus.Found)
     {
-        foreach (PdfTextSearchResult pageResult in results)
-        {
-            // Get the actual page object
-            PdfPage page = processor.Document.Pages[pageResult.PageNumber - 1];
+        PdfTextMarkupAnnotationData highlight = processor.AddTextMarkupAnnotation(
+            result.PageNumber, result.Rectangles, PdfTextMarkupAnnotationType.Highlight);
+        highlight.Color = new PdfRGBColor(1.0, 1.0, 0.0); // Yellow
 
-            using (PdfGraphics graphics = processor.CreateGraphicsPageSystem())
-            {
-                foreach (PdfWord word in pageResult.Words)
-                {
-                    // Convert page coordinates to world coordinates for drawing
-                    // Page system: origin bottom-left, Y up (points)
-                    // Page bounds give us the crop box dimensions
-                    double pageHeight = page.CropBox.Height;
-
-                    // In page coordinate system, Y from bottom; invert for drawing
-                    RectangleF highlightRect = new RectangleF(
-                        (float)word.Bounds.Left,
-                        (float)(pageHeight - word.Bounds.Top),
-                        (float)word.Bounds.Width,
-                        (float)word.Bounds.Height);
-
-                    graphics.FillRectangle(
-                        new DXSolidBrush(Color.FromArgb(128, Color.Yellow)),
-                        highlightRect);
-                }
-
-                graphics.AddToPageForeground(page);
-            }
-        }
-
-        processor.SaveDocument("highlighted.pdf");
+        result = processor.FindText("important");
     }
+
+    processor.SaveDocument("highlighted.pdf");
 }
 ```
-
-> **Coordinate note**: `GetText` and `FindText` return coordinates in the page coordinate system (Y from bottom-left, upward). To draw highlights using `CreateGraphicsPageSystem`, you may need to invert the Y axis depending on your specific page rotation and crop box. Refer to the DevExpress coordinate systems documentation for the exact conversion formula.
 
 ## Extract Images
 
 ```csharp
 using DevExpress.Drawing;
 using DevExpress.Pdf;
-using System.IO;
 
 using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
@@ -173,11 +144,12 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
     for (int pageNum = 1; pageNum <= processor.Document.Pages.Count; pageNum++)
     {
-        // Returns a list of DXImage objects extracted from the page
-        IList<DXImage> images = processor.GetDXImages(pageNum);
+        // The area covers the whole visible page
+        PdfPage page = processor.Document.Pages[pageNum - 1];
+        IList<DXBitmap> images = processor.GetDXImages(new PdfDocumentArea(pageNum, page.CropBox));
 
         int imgIndex = 0;
-        foreach (DXImage image in images)
+        foreach (DXBitmap image in images)
         {
             string outputPath = $"page{pageNum}_image{imgIndex}.png";
             image.Save(outputPath);
@@ -188,21 +160,45 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 }
 ```
 
+## Render Pages to Images
+
+`CreateDXBitmap` renders one page (1-based number) to a `DXBitmap`:
+
+```csharp
+using DevExpress.Drawing;
+
+using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
+{
+    processor.LoadDocument("input.pdf");
+
+    // By resolution: a Letter page (8.5 x 11 in) at 150 DPI is 1275 x 1650 px
+    using (DXBitmap preview = processor.CreateDXBitmap(1, PdfPageRenderingParameters.CreateWithResolution(150)))
+        preview.Save("page1.png", DXImageFormat.Png);
+
+    // By size: the second argument is the largest edge in pixels, not a DPI
+    using (DXBitmap thumbnail = processor.CreateDXBitmap(1, 300))
+        thumbnail.Save("page1-thumb.png", DXImageFormat.Png);
+}
+```
+
+The pixel size follows the page size in points: `width = page width / 72 * DPI`. On Linux and macOS, add `DevExpress.Pdf.SkiaRenderer`; see [getting-started.md](getting-started.md). The older `CreateBitmap` returns a `System.Drawing.Bitmap`, which is Windows-only; prefer `CreateDXBitmap`.
+
 ## PdfWord Members
 
 | Member | Type | Description |
 |--------|------|-------------|
 | `Text` | `string` | The word's text content |
-| `Bounds` | `PdfOrientedRect` | Bounding rectangle in page coordinates |
-| `Bounds.Left` | `double` | Left edge (points from left of crop box) |
-| `Bounds.Bottom` | `double` | Bottom edge (points from bottom of crop box) |
-| `Bounds.Width` | `double` | Width in points |
-| `Bounds.Height` | `double` | Height in points |
+| `Rectangles` | `IList<PdfOrientedRectangle>` | Word bounds in page coordinates, one per line for a hyphenated word |
+| `Rectangles[i].Left` / `.Top` | `double` | Top-left corner (points from the left and bottom of the crop box) |
+| `Rectangles[i].Width` / `.Height` | `double` | Size in points |
+| `Rectangles[i].Angle` | `double` | Rotation angle of the text |
+| `Characters` | `IList<PdfCharacter>` | Individual characters with their own bounds |
+| `PageNumber` | `int` | Page of the word (`PdfPageWord` only) |
 
 ## Troubleshooting
 
-- **`GetText` returns empty list**: The page may use image-based text (scanned document). The PDF Document API extracts only programmatic text, not OCR content. Use an OCR library separately for scanned PDFs.
+- **`GetPageText` returns an empty string**: The page may use image-based text (scanned document). The PDF Document API extracts only programmatic text, not OCR content. Use an OCR library separately for scanned PDFs.
 - **Word coordinates seem wrong**: Coordinates are in the page coordinate system (origin = bottom-left of crop box). If the page is rotated, coordinates rotate accordingly. Convert to world coordinates for drawing.
-- **`FindText` returns `null`**: The exact text was not found. Try case-insensitive search with `PdfTextFindOptions.CaseSensitive = false`. Hyphenated or ligature text may split differently than expected.
+- **`FindText` returns `Status == NotFound`**: The exact text was not found. Try a case-insensitive search with `PdfTextSearchParameters.CaseSensitive = false`. Hyphenated or ligature text may split differently than expected.
 - **`GetDXImages` returns empty**: Some PDFs render images via patterns or XObjects rather than embedded images. Not all visual images are extractable as discrete image resources.
 - **Images are low resolution**: The extracted resolution matches what is embedded in the PDF, not the displayed resolution. The PDF may use upscaled low-resolution images internally.

@@ -8,7 +8,7 @@
 
 ## Prerequisites
 
-- .NET 8.0, 9.0, or 10.0
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
 - Interactive render mode (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto)
 - An AI provider account (Azure OpenAI, OpenAI, Ollama, etc.)
 - DevExpress license and access to NuGet.org
@@ -82,32 +82,34 @@ dotnet add package DevExpress.AIIntegration.Blazor.Chat
 dotnet add package DevExpress.Blazor
 ```
 
-> **Version requirement**: Use `26.1.*` or later. `IChatResponseProvider` and `.AsIChatResponseProvider()` were introduced in v26.1 and are not available in 25.2.
+> **Version requirement**: Use `26.2.*` for a new project. The minimum is v26.1: `IChatResponseProvider` and `.AsIChatResponseProvider()` were introduced in v26.1 and are not available in 25.2.
 
 For Azure OpenAI:
 
 ```bash
-dotnet add package Microsoft.Extensions.AI --version 9.7.1
-dotnet add package Microsoft.Extensions.AI.OpenAI --version 9.7.1-preview.1.25365.4
-dotnet add package Azure.AI.OpenAI --version 2.3.0
+dotnet add package Microsoft.Extensions.AI
+dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package Azure.AI.OpenAI
 ```
 
 For OpenAI (non-Azure):
 
 ```bash
-dotnet add package Microsoft.Extensions.AI --version 9.7.1
-dotnet add package Microsoft.Extensions.AI.OpenAI --version 9.7.1-preview.1.25365.4
-dotnet add package OpenAI --version 2.3.0
+dotnet add package Microsoft.Extensions.AI
+dotnet add package Microsoft.Extensions.AI.OpenAI
+dotnet add package OpenAI
 ```
 
 For Ollama (self-hosted):
 
 ```bash
-dotnet add package Microsoft.Extensions.AI --version 9.7.1
+dotnet add package Microsoft.Extensions.AI
 dotnet add package OllamaSharp
 ```
 
 ## Step 2: Register Services in Program.cs
+
+> In `InteractiveWebAssembly` and `InteractiveAuto` apps, this code goes in the **server** project only. See [WebAssembly and Auto Render Modes](#webassembly-and-auto-render-modes).
 
 ### Azure OpenAI
 
@@ -223,6 +225,10 @@ Use one of the following approaches:
 - **Development**: `dotnet user-secrets set "AZURE_OPENAI_KEY" "your-key"`
 - **Production**: Azure Key Vault, AWS Secrets Manager, or environment variables injected by your hosting platform
 - **Configuration**: `appsettings.json` with values supplied at deploy time via environment overrides
+
+### WebAssembly and Auto Render Modes
+
+The client project runs in the browser, so keep the AI provider and its key in the server project and route chat requests through a backend proxy. Follow [Secret Management for Blazor AI Components](https://docs.devexpress.com/Blazor/405749). For a new project, the Template Kit generates the proxy: `dotnet new dx.blazor --name MyApp --interactivity Auto --add-views AIChat`. Require the app's authentication on the proxy endpoint so other sites cannot use your key.
 
 ## GitHub Examples
 

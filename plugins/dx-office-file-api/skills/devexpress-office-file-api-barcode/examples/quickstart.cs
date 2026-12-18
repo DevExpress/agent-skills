@@ -2,11 +2,12 @@
 // Generates a QR Code barcode from a URL string and saves it as "qrcode.png"
 //
 // Prerequisites:
-//   dotnet add package DevExpress.Document.Processor
+//   dotnet add package DevExpress.Docs.Barcode
 //
 // Namespaces:
 //   DevExpress.Docs.Barcode  — modern barcode generation API
-//   DevExpress.Drawing       — DXImageFormat, DXColor, DXFont
+//   DevExpress.Drawing       — DXImageFormat, DXFont
+//   DevExpress.Utils         — DXColor
 
 using DevExpress.Docs.Barcode;
 using DevExpress.Drawing;

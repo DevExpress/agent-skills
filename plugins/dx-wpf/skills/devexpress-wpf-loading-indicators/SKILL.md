@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-loading-indicators
-description: Display loading indicators in WPF apps with the DevExpress utility controls — SplashScreenManager (a window-level splash screen shown during startup or long-running operations, runs on a separate UI thread), LoadingDecorator (a content container that wraps any UI and shows an indicator while it loads, with owner-lock modes), and WaitIndicator (a simple popup panel that runs on the main UI thread). Use when adding a startup splash screen via SplashScreenManager.CreateThemed / CreateFluent / CreateWaitIndicator + ShowOnStartup; wrapping content with dx:LoadingDecorator and configuring OwnerLock and SplashScreenTemplate; toggling dx:WaitIndicator visibility with DeferedVisibility; deciding which indicator to use for which scenario. Also use when someone mentions "DevExpress.Xpf.Core.SplashScreenManager", "DXSplashScreenViewModel", "LoadingDecorator", "WaitIndicator", "DXSplashScreen" (legacy). Covers .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). A valid DevExpress license is required.
+name: "devexpress-wpf-loading-indicators"
+description: "Display loading indicators in WPF apps with the DevExpress utility controls — SplashScreenManager (a window-level splash screen shown during startup or long-running operations, runs on a separate UI thread), LoadingDecorator (a content container that wraps any UI and shows an indicator while it loads, with owner-lock modes), and WaitIndicator (a simple popup panel that runs on the main UI thread). Use when adding a startup splash screen via SplashScreenManager.CreateThemed / CreateFluent / CreateWaitIndicator + ShowOnStartup; wrapping content with dx:LoadingDecorator and configuring OwnerLock and SplashScreenTemplate; toggling dx:WaitIndicator visibility with DeferedVisibility; deciding which indicator to use for which scenario. Also use when someone mentions \"DevExpress.Xpf.Core.SplashScreenManager\", \"DXSplashScreenViewModel\", \"LoadingDecorator\", \"WaitIndicator\", \"DXSplashScreen\" (legacy). Covers .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Loading Indicators

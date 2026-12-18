@@ -1,9 +1,9 @@
 @* validation-combobox.razor
    DevExpress Blazor ComboBox — Validation with EditForm
    Demonstrates:
-     - ComboBoxValidateBy.Value  (default – validate the selected object)
+     - ComboBoxValidateBy.Value  (validate the selected object; the default is ComboBoxValidateBy.Auto)
      - ComboBoxValidateBy.Text   (validate text typed with AllowUserInput="true")
-     - KeyFieldName + scalar [Range] validation
+     - ValueFieldName + scalar [Range] validation
    Requires: @rendermode InteractiveServer
 *@
 
@@ -24,10 +24,10 @@
                 ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
     <ValidationMessage For="@(() => FormModel.SelectedProduct)" />
 
-    <h4>2. Validate Key Field ([Range]) — no Equals/GetHashCode needed</h4>
+    <h4>2. Validate Value Field ([Range]) — no Equals/GetHashCode needed</h4>
     <DxComboBox Data="@Products"
                 TextFieldName="@nameof(Product.Name)"
-                KeyFieldName="@nameof(Product.Id)"
+                ValueFieldName="@nameof(Product.Id)"
                 @bind-Value="@FormModel.SelectedProductId"
                 NullText="Select a product…" />
     <ValidationMessage For="@(() => FormModel.SelectedProductId)" />
@@ -71,7 +71,7 @@
         [Required(ErrorMessage = "Please select a product.")]
         public Product SelectedProduct { get; set; }
 
-        // Range applied to the ID key, not the full object
+        // Range applied to the scalar ID value, not the full object
         [Range(1, int.MaxValue, ErrorMessage = "Please select a product.")]
         public int SelectedProductId { get; set; }
 
@@ -85,8 +85,8 @@
     class Product {
         public int Id { get; set; }
         public string Name { get; set; }
-        // No Equals/GetHashCode needed when KeyFieldName is specified (SelectedProductId field)
-        // BUT required for SelectedProduct (TData == TValue binding without KeyFieldName)
+        // No Equals/GetHashCode needed when ValueFieldName is specified (SelectedProductId field)
+        // BUT required for SelectedProduct (TData == TValue binding without ValueFieldName)
         public override bool Equals(object obj) => obj is Product p && Id == p.Id;
         public override int GetHashCode() => Id.GetHashCode();
     }

@@ -1,5 +1,7 @@
 # Getting Started with Chat
 
+> **ASP.NET Core Controls:** In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
+
 ## Create a Chat (all frameworks)
 
 ### jQuery
@@ -238,7 +240,7 @@ const [messages, setMessages] = useState<ChatTypes.Message[]>(initialMessages);
 ```cshtml
 @(Html.DevExtreme().Chat()
     .ID("chat")
-    .User(currentUser)
+    .User(user => user.Id("1").Name("Alice"))
     .DataSource(Model.Messages)
 )
 ```

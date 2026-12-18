@@ -1,7 +1,5 @@
 # Protect and Encrypt PDF Documents
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## When you need to:
 - Open a password-protected PDF
 - Check document permissions and access mode
@@ -15,11 +13,16 @@ Pass the password via `LoadOptions` to the `PdfDocument` constructor:
 
 ```csharp
 using DevExpress.Docs.Pdf;
+using System;
 using System.IO;
+
+// Never hardcode passwords: read them from configuration, user secrets, or a vault
+string userPassword = Environment.GetEnvironmentVariable("PDF_USER_PASSWORD")
+    ?? throw new InvalidOperationException("PDF_USER_PASSWORD is not set.");
 
 using (FileStream fileStream = File.OpenRead("Document.pdf")) {
     using (PdfDocument pdfDocument = new PdfDocument(
-        fileStream, new LoadOptions { Password = "userPassword" })) {
+        fileStream, new LoadOptions { Password = userPassword })) {
         // Work with the document
     }
 }
@@ -27,10 +30,15 @@ using (FileStream fileStream = File.OpenRead("Document.pdf")) {
 
 ```vb
 Imports DevExpress.Docs.Pdf
+Imports System
 Imports System.IO
 
+' Never hardcode passwords: read them from configuration, user secrets, or a vault
+Dim userPassword As String = Environment.GetEnvironmentVariable("PDF_USER_PASSWORD")
+If userPassword Is Nothing Then Throw New InvalidOperationException("PDF_USER_PASSWORD is not set.")
+
 Using fileStream As FileStream = File.OpenRead("Document.pdf")
-    Using pdfDocument As New PdfDocument(fileStream, New LoadOptions With {.Password = "userPassword"})
+    Using pdfDocument As New PdfDocument(fileStream, New LoadOptions With {.Password = userPassword})
         ' Work with the document
     End Using
 End Using
@@ -41,9 +49,13 @@ End Using
 After opening an encrypted document, inspect permission properties:
 
 ```csharp
-using (PdfDocument pdfDocument = new PdfDocument(
-    File.OpenRead("Document.pdf"),
-    new LoadOptions { Password = "userPassword" })) {
+// Never hardcode passwords: read them from configuration, user secrets, or a vault
+string userPassword = Environment.GetEnvironmentVariable("PDF_USER_PASSWORD")
+    ?? throw new InvalidOperationException("PDF_USER_PASSWORD is not set.");
+
+using (FileStream input = File.OpenRead("Document.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input,
+    new LoadOptions { Password = userPassword })) {
     Console.WriteLine($"Access mode: {pdfDocument.AccessMode}");
     Console.WriteLine($"Data extraction: {pdfDocument.DataExtractionPermissions}");
     Console.WriteLine($"Modification: {pdfDocument.ModificationPermissions}");
@@ -66,13 +78,20 @@ Create `EncryptionOptions` with owner and user passwords, configure permissions,
 
 ```csharp
 using DevExpress.Docs.Pdf;
+using System;
 using System.IO;
+
+// Never hardcode passwords: read them from configuration, user secrets, or a vault
+string ownerPassword = Environment.GetEnvironmentVariable("PDF_OWNER_PASSWORD")
+    ?? throw new InvalidOperationException("PDF_OWNER_PASSWORD is not set.");
+string userPassword = Environment.GetEnvironmentVariable("PDF_USER_PASSWORD")
+    ?? throw new InvalidOperationException("PDF_USER_PASSWORD is not set.");
 
 using (FileStream fileStream = File.OpenRead("Document.pdf")) {
     using (PdfDocument pdfDocument = new PdfDocument(fileStream)) {
         var encryptionOptions = new EncryptionOptions(
-            ownerPassword: "ownerPassword",
-            userPassword: "userPassword"
+            ownerPassword: ownerPassword,
+            userPassword: userPassword
         );
 
         encryptionOptions.Algorithm = EncryptionAlgorithm.AES256;
@@ -84,21 +103,28 @@ using (FileStream fileStream = File.OpenRead("Document.pdf")) {
             DocumentModificationPermissions.NotAllowed;
 
         pdfDocument.Encrypt(encryptionOptions);
-        pdfDocument.Save(
-            new FileStream("Document_secured.pdf", FileMode.Create, FileAccess.Write));
+        using (FileStream output = File.Create("Document_secured.pdf"))
+            pdfDocument.Save(output);
     }
 }
 ```
 
 ```vb
 Imports DevExpress.Docs.Pdf
+Imports System
 Imports System.IO
+
+' Never hardcode passwords: read them from configuration, user secrets, or a vault
+Dim ownerPassword As String = Environment.GetEnvironmentVariable("PDF_OWNER_PASSWORD")
+If ownerPassword Is Nothing Then Throw New InvalidOperationException("PDF_OWNER_PASSWORD is not set.")
+Dim userPassword As String = Environment.GetEnvironmentVariable("PDF_USER_PASSWORD")
+If userPassword Is Nothing Then Throw New InvalidOperationException("PDF_USER_PASSWORD is not set.")
 
 Using fileStream As FileStream = File.OpenRead("Document.pdf")
     Using pdfDocument As New PdfDocument(fileStream)
         Dim encryptionOptions As New EncryptionOptions(
-            ownerPassword:="ownerPassword",
-            userPassword:="userPassword"
+            ownerPassword:=ownerPassword,
+            userPassword:=userPassword
         )
 
         encryptionOptions.Algorithm = EncryptionAlgorithm.AES256
@@ -107,7 +133,9 @@ Using fileStream As FileStream = File.OpenRead("Document.pdf")
         encryptionOptions.ModificationPermissions = DocumentModificationPermissions.NotAllowed
 
         pdfDocument.Encrypt(encryptionOptions)
-        pdfDocument.Save(New FileStream("Document_secured.pdf", FileMode.Create, FileAccess.Write))
+        Using output As FileStream = File.Create("Document_secured.pdf")
+            pdfDocument.Save(output)
+        End Using
     End Using
 End Using
 ```
@@ -128,11 +156,16 @@ End Using
 ## Remove Encryption
 
 ```csharp
-using (PdfDocument pdfDocument = new PdfDocument(
-    File.OpenRead("protected.pdf"),
-    new LoadOptions { Password = "ownerPassword" })) {
+// Never hardcode passwords: read them from configuration, user secrets, or a vault
+string ownerPassword = Environment.GetEnvironmentVariable("PDF_OWNER_PASSWORD")
+    ?? throw new InvalidOperationException("PDF_OWNER_PASSWORD is not set.");
+
+using (FileStream input = File.OpenRead("protected.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input,
+    new LoadOptions { Password = ownerPassword })) {
     pdfDocument.RemoveEncryption();
-    pdfDocument.Save(new FileStream("unprotected.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("unprotected.pdf"))
+        pdfDocument.Save(output);
 }
 ```
 

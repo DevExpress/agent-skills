@@ -1,12 +1,11 @@
 ---
-name: devexpress-reports-aspnetcore
-description: >
-    Integrate DevExpress Report Viewer and Report Designer into ASP.NET Core MVC and Razor Pages. Configure Program.cs with AddDevExpressControls, ConfigureReportingServices. Register client assets via package.json + libman.json + direct script/link tags (existing apps) or BuildBundlerMinifier + bundleconfig.json (bundled/demo projects). Implement ReportStorageWebExtension, IReportProvider. Customize viewer toolbar, tab panel, export options, parameter editors. Security: authorization, CSRF, Content Security Policy. Report caching with UseCachedReportSourceBuilder. Deploy to Linux/macOS with Skia. Troubleshoot blank viewer, 400/404/500 errors, "Unable to process binding", "Report not found", CORS, version mismatches. Use when: add document viewer, end-user report designer, ASP.NET Core reporting, web farm document storage, upgrade DevExpress reporting packages.
-compatibility: Requires .NET 8.0+. DevExpress NuGet packages are published on NuGet.org. Node.js (LTS) required regardless of client-resource pattern (LibMan reads from node_modules/ either way). DevExpress.Drawing.Skia required for Linux/macOS hosting. All DevExpress packages must share the same version.
+name: "devexpress-reports-aspnetcore"
+description: "Integrate DevExpress Report Viewer and Report Designer into ASP.NET Core MVC and Razor Pages. Configure Program.cs with AddDevExpressControls, ConfigureReportingServices. Register client assets via package.json + libman.json + direct script/link tags (existing apps) or BuildBundlerMinifier + bundleconfig.json (bundled/demo projects). Implement ReportStorageWebExtension, IReportProvider. Customize viewer toolbar, tab panel, export options, parameter editors. Security: authorization, CSRF, Content Security Policy. Report caching with UseCachedReportSourceBuilder. Deploy to Linux/macOS with Skia. Troubleshoot blank viewer, 400/404/500 errors, \"Unable to process binding\", \"Report not found\", \"is not a function\" after an upgrade to v26.2 (Knockout observables removed), CORS, version mismatches. Use when: add document viewer, end-user report designer, ASP.NET Core reporting, web farm document storage, upgrade DevExpress reporting packages."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). DevExpress NuGet packages are published on NuGet.org. Node.js (LTS) required regardless of client-resource pattern (LibMan reads from node_modules/ either way). DevExpress.Drawing.Skia required for Linux/macOS hosting. All DevExpress packages must share the same version."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 4ffd3390ef53dde5c173f83c51a71d523d0c6eb1
+  source-commit: "4ffd3390ef53dde5c173f83c51a71d523d0c6eb1"
 ---
 
 # DevExpress ASP.NET Core Reporting — Viewer & Designer Integration
@@ -24,6 +23,7 @@ Integrates the DevExpress Web Document Viewer (read-only preview) and Web Report
 - Configure security: authorization, CSRF protection, CSP nonce
 - Deploy reporting to Linux or macOS (Skia renderer setup)
 - Troubleshoot blank viewers, HTTP errors, or script loading failures
+- Migrate Viewer/Designer client-side code to v26.2 (Knockout observables replaced with plain properties, client classes renamed)
 - Set up multi-server (web farm/garden) document storage
 
 ## When Not to Use This Skill
@@ -81,12 +81,12 @@ Before touching any file, resolve the items below. Use whichever source answers 
 - **Report-related services**: check `Program.cs` for existing `IReportProvider` and `ReportStorageWebExtension` registrations — the two conflict (see [references/report-storage.md](references/report-storage.md)). If one already exists and suits the Component decided above, reuse it. If none exists, default from Component: Designer present ⇒ assume storage-backed (`ReportStorageWebExtension`, required for save/load); Viewer-only or Parameters Panel only ⇒ assume instance binding (`new MyReport()`) for quickstart. State this default assumption when reporting back — don't block on it. Either resolution binds to a report class — record whether one already exists (`Grep` for `: XtraReport` and for `*.Designer.cs` — search by **content, anywhere in the tree**; the folder is often not named `Reports`). If none does, Step 3.1 delegates it; do not plan to write it here.
 - **Page framework**: MVC views (`Views/`), Razor Pages (`Pages/`), or both — from project structure or the prompt.
 - **`_ViewImports.cshtml` location**: `Glob` for it (`**/_ViewImports.cshtml`) rather than assuming a path. In standard scaffolding it lives at `Views/_ViewImports.cshtml` (MVC) or `Pages/_ViewImports.cshtml` (Razor Pages). Record its actual path so Phase 3 edits the existing file rather than creating a second one. Same rule for every file named in the Step 3.0 manifest: locate it here, don't assume its path at write time.
-- **DevExpress package versions**: record the **version-pinning style** of any existing DevExpress `PackageReference` in the `.csproj` (floating `26.1.*` vs. fixed `26.1.3`). Every package you add must match it — all floating or all fixed, never mixed. Carry the literal string into the Step 3.0 manifest.
+- **DevExpress package versions**: record the **version-pinning style** of any existing DevExpress `PackageReference` in the `.csproj` (floating `26.2.*` vs. fixed `26.2.3`). Every package you add must match it — all floating or all fixed, never mixed. Carry the literal string into the Step 3.0 manifest.
 - **Target OS**: treat the target as non-Windows if any of these say so — a Linux base image in a `Dockerfile`, a `linux-*`/`osx-*` `<RuntimeIdentifier>` in the `.csproj`, a non-Windows CI runner in `.github/workflows/*.yml` or `azure-pipelines.yml`. If no signal exists and the prompt doesn't say otherwise, default to Windows without asking. Non-Windows requires `DevExpress.Drawing.Skia` on the package list (the Skia drawing engine activates automatically — no `Settings.DrawingEngine` call needed); without it - `DllNotFoundException` at render. If there's a `Dockerfile` or other container image definition for the app, record whether it already installs the Linux font libraries (`libc6`, `libicu-dev`/`libicu`, `libfontconfig1`/`fontconfig`) — if not, Step 3.0 must add that install step to the image.
 - **Security posture**: check `Program.cs` for `AddAuthentication`/`AddAuthorization` calls and which scheme they configure (cookies, JWT bearer, ASP.NET Core Identity, Azure AD/Entra ID); existing `[Authorize]`/`[AllowAnonymous]` attributes on controllers; antiforgery setup (`AddAntiforgery()`, `[ValidateAntiForgeryToken]`, `[IgnoreAntiforgeryToken]`, or a global `AutoValidateAntiforgeryTokenAttribute` filter); CSP middleware or manual `Content-Security-Policy` header code; and `AddCors`/`UseCors` policies. If a posture exists, apply the same one to the new reporting controllers (see [references/security.md](references/security.md)). If no signals exist, default to no additional authorization on the reporting controllers, but explicitly flag this in the report-back (e.g., "no existing auth setup found; reporting endpoints will be unauthenticated by default — say so if authorization is required") — this is a security-relevant default and must be stated, not silently applied.
 - **Startup side effects** (Phase 4 step 3 runs the app): does `Program.cs` migrate/seed the database or start hosted services, and does the default connection string point outside a local dev instance? Record both.
 - **Navigation menu**: search `_Layout.cshtml` and any partial nav views for the existing menu markup (e.g., `<a class="nav-link" asp-controller="..." asp-action="...">` in MVC, `asp-page="..."` in Razor Pages). Record the file path, one example link's attributes/CSS classes/icon markup, and the route naming convention in use.
-- **Custom data source classes** (only when the Component is Designer, or a Viewer backed by `ReportStorageWebExtension`/`IReportProvider` returning REPX): grep the report's `.Designer.cs` for `DataSource = typeof(...)` and record that **exact** type — it is the one serialized into the report, and it is often *not* the row/item type. Also record any `[DataSource]` or `List<T>`/`IList` custom types. They need trust registration before deserialization (see [references/report-storage.md](references/report-storage.md)).
+- **Custom data source classes** (when the Component is Designer, or a Viewer shows a report with an `ObjectDataSource` or another custom data source class — including a report instance built in C# and bound with `Bind(new MyReport())` — or a Viewer loads REPX from `ReportStorageWebExtension`/`IReportProvider`): grep the report's `.Designer.cs` for `DataSource = typeof(...)` and record that **exact** type — it is the one serialized into the report, and it is often *not* the row/item type. Also record any `[DataSource]` or `List<T>`/`IList` custom types. They need trust registration before deserialization (see [references/report-storage.md](references/report-storage.md)).
 
 **Clarifying — ask only when inspection finds a genuine conflict or ambiguity:**
 
@@ -126,6 +126,7 @@ Once all required decisions are made, **load reference files** for the chosen pa
 - **Report-related services**: load [references/report-storage.md](references/report-storage.md) whenever Phase 1 decided on a new `IReportProvider`/`ReportStorageWebExtension` registration or on reusing an existing one.
 - **Security posture**: load [references/security.md](references/security.md) when authorization, CSRF, or CSP customization is needed beyond the default posture identified in Phase 1.
 - **Viewer/Designer customization**: load [references/viewer-customization.md](references/viewer-customization.md) and/or [references/designer-customization.md](references/designer-customization.md) if toolbar, tab panel, export options, or parameter editor customization was requested. `designer-customization.md` also has a concise, link-out "Advanced Extensibility" section for advanced customizations.
+- **Client-side API version**: if the project upgrades from v26.1 or earlier to v26.2+, or if existing client-side code (handlers, custom controls, wizard pages, editor templates) uses `ko.observable`, `.subscribe(`, or old `*ViewModel` class names, fetch the migration steps: `devexpress_docs_get_content(url="https://docs.devexpress.com/XtraReports/402395/web-reporting/version-upgrade-guide")`, section **Update Client-Side Code to v26.2** (Constraint 3).
 - **Standalone parameter input (no preview)**: load [references/standalone-parameters-panel.md](references/standalone-parameters-panel.md) if the request is to collect report parameters without showing a Document Viewer preview.
 - **Color scheme / theming**: load [references/theming.md](references/theming.md) if the request is to change the Viewer's or Designer's color scheme (predefined or custom).
 - **Data sources and the Data Source Wizard**: load [references/data-sources.md](references/data-sources.md) if the request needs connection-string providers (SQL/JSON/MongoDB, built-in or custom), database schema shaping, Object Data Source type/constructor/member providers, an EF Core or JSON connection factory, JSON schema discovery limits, or a data source pre-configured server-side.
@@ -158,14 +159,14 @@ Also state, carried from your Phase 1 findings:
 - **Libraries already in the app — excluded from registration:** … — name the Phase 1 jQuery/Bootstrap branch here, **App-supplied** or **npm-supplied**.
 - **Libraries I will register:** …
 - **Auth posture of the new endpoints:** … — name the consequence for the endpoints you are adding, e.g. *"`DXXRDV` and the report page will be reachable unauthenticated — tell me if authorization is required"*.
-- **NuGet pinning style to match:** … — state the literal string, e.g. `--version "26.1.*"` for a floating project, or "none, project pins fixed". If the project has no existing DevExpress references, default to unpinned.
+- **NuGet pinning style to match:** … — state the literal string, e.g. `--version "26.2.*"` for a floating project, or "none, project pins fixed". If the project has no existing DevExpress references, default to unpinned.
 - **Client-resource pattern + permission:** … — name A, B, or C. If **C**, quote the developer's reply to Phase 1 question 3 verbatim.
 - **Custom data source types needing `RegisterTrustedClass`:** … — the exact `DataSource = typeof(...)` types from the report's `.Designer.cs`, or "none — grepped, no custom types".
 - **Existing reporting pages this change touches:** … — every already-working Viewer/Designer/panel route whose bundle entries, `_Layout.cshtml`, or `Program.cs` report-resolution service you are editing, or "none". List them in your final reply and **offer the user to open each one to confirm it still works**.
 
 If a row's source file is not in your context, `Read` it now, in full. Then present the merged plan and execute it, following each artifact's own reference step. Step numbers in the table above refer to steps in the reference file listed in that row. Omitting an artifact causes the viewer/designer to fail silently or throw 500 errors.
 
-Prerequisites: Node.js (LTS) installed, and `npm install` complete **before** `dotnet build` — LibMan's filesystem provider needs `node_modules` to exist.
+Prerequisites: Node.js (LTS) installed, and `npm install --ignore-scripts` complete **before** `dotnet build` — LibMan's filesystem provider needs `node_modules` to exist.
 
 **Step 3.1 — Report class: verify or delegate.** Every binding style in getting-started Step 9 presupposes a report class. If Phase 1 found one, note its type name and continue. If it does not exist, **this skill does not write it** — bands, controls, data binding, and expressions belong elsewhere.
 
@@ -219,9 +220,9 @@ Defining handlers after the init script throws `Uncaught ReferenceError: <name> 
 
 The handler block goes in the same place for the Report Designer and the Parameters Panel — only the builder and the event names change. Adding the handler block at the top is the only structural change this track makes (Constraint 2).
 
-**2. Read the reference** for the requested feature — [viewer-customization.md](references/viewer-customization.md), [designer-customization.md](references/designer-customization.md), [standalone-parameters-panel.md](references/standalone-parameters-panel.md), [data-sources.md](references/data-sources.md), or [theming.md](references/theming.md) — and copy handler **bodies** and config values from it rather than from memory. A `bundleconfig.json`/`libman.json` edit is outside this track: take the templates from [client-resource-integration.md](references/client-resource-integration.md), and ask before editing an existing bundle.
+**2. Read the reference** for the requested feature — [viewer-customization.md](references/viewer-customization.md), [designer-customization.md](references/designer-customization.md), [standalone-parameters-panel.md](references/standalone-parameters-panel.md), [data-sources.md](references/data-sources.md), or [theming.md](references/theming.md) — and copy handler **bodies** and config values from it rather than from memory. The references show the v26.2+ client API (plain properties). If the project uses v26.1 or earlier, or its existing handlers use Knockout observables, apply Constraint 3 first. A `bundleconfig.json`/`libman.json` edit is outside this track: take the templates from [client-resource-integration.md](references/client-resource-integration.md), and ask before editing an existing bundle.
 
-**3. Build and verify.** `dotnet build`, then run **Phase 4 — Validate** below - must-have verification. Pass `-KeepAlive` on the first run — you wired a client-side handler, so step 4's browser check is already required.
+**3. Build and verify.** `dotnet build`, then run **Phase 4 — Validate** below - must-have verification. You wired a client-side handler, so step 4's browser check is already required: keep the app you start in step 3 running until step 4 is done.
 
 ---
 
@@ -231,29 +232,50 @@ Run after Phase 3 or the Customization Track, and after any later change to bund
 
 > **The no-substitute rule.** `scripts/Verify-ReportingPage.ps1` (step 3) and the browser console (step 4) are the only evidence this skill accepts that a page works. **Nothing you write yourself counts** — not a checkmark list, not `-match 'id="DocumentViewer"'` against the response HTML, not "the bundle file exists on disk", not a grep that finds a library name inside another bundle. If the script did not run, could not be found, or you replaced it with a check of your own, the outcome is `NOT VERIFIED` and you say so. **"The build succeeds; I have not verified the page renders" is an accurate and acceptable completion — substituting your own check is not.**
 
-1. `npm install` — must complete before `dotnet build` when `libman.json` uses the filesystem provider. Skip when you did not touch `libman.json` or `package.json`.
+1. `npm install --ignore-scripts` — must complete before `dotnet build` when `libman.json` uses the filesystem provider. Skip when you did not touch `libman.json` or `package.json`.
 2. `dotnet build <path-to-.csproj>` — the path is **positional**; `--project` is a `dotnet run` flag and fails with `MSB1001`. A clean build is required. When editor/IDE diagnostics disagree with the compiler, **the compiler wins**. A clean build does not confirm JS runtime health. **The served page is the ground truth** — validate against it, not against the build output.
-3. **Launch and verify — one command, once per affected route. Never start the app yourself.** Run the script below for the new page and for every existing page whose bundles, layout, or `Program.cs` registrations you touched. The script starts the app, proves the launch succeeded, verifies the page, and stops only what it started. Pass the project **directory**, not the `.csproj` file itself:
+3. **Verify — once per affected route.**
+
+    a. **Pick a free port.** A server left over from an earlier run answers the script while your new `dotnet run` fails silently, and the script then verifies the old build. Check the port first; it must print `free`:
 
     ```powershell
-    & '<skill-dir>/scripts/Verify-ReportingPage.ps1' -ProjectDir '<project folder>' -Route '/Reports/Viewer'
-    # add -Component Designer for a Designer page · allow the call ≥180s · exit codes: see the table below
+    try { [Net.Sockets.TcpClient]::new('localhost', <port>).Dispose(); 'IN USE - pick another port' } catch { 'free' }
     ```
+
+    b. **Start the app yourself**, in the background, from the project **folder** (not the `.csproj` file): `dotnet run --urls http://localhost:<port>`. Wait until its output shows `Now listening on` and the process you started is still running. If it exited, fix that first — never run the script against a port you did not just start.
+
+    c. **Run the script** against that URL:
+
+    ```powershell
+    & '<skill-dir>/scripts/Verify-ReportingPage.ps1' -Url 'http://localhost:<port>/<route>' -SourceDir '<project folder>'
+    # add -Component Designer for a Designer page · exit codes: see the table below
+    ```
+
+    d. **Stop the app** when the check is finished (and step 4, if it is required). Stop the process that listens on the port, not only the `dotnet run` shell — the app's own process keeps the port and locks `bin/`, and the next `dotnet build` then fails with `MSB3027`/`MSB3021`:
+
+    ```powershell
+    # Windows
+    Get-NetTCPConnection -LocalPort <port> -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+    # macOS / Linux
+    lsof -ti tcp:<port> -sTCP:LISTEN | xargs kill
+    ```
+
+    Run the port check from (a) again; it must print `free`.
 
     `<skill-dir>` is **this skill's base directory** (announced when the skill loaded). If the script cannot be found, the only permitted outcome is `NOT VERIFIED` — no-substitute rule.
 
     The script auto-detects the component (`-Component Viewer|Designer|ParametersPanel` asserts a specific one) and checks resource statuses, required-library presence, load order, duplicate loads, stylesheet-internal asset references (icon fonts), the init script, and leaked literal Razor text — under Patterns A, B, and C alike, including defects inside a concatenated bundle.
 
-    > **This step runs the app.** `dotnet run` executes the project's startup path — migrations, seeding, hosted services — against whatever environment it resolves; the loopback-only, self-cleaning launch does not neutralize that. If Phase 1 recorded migrations/seeding or a non-local connection string, say so and confirm the environment first. A declined launch is `NOT VERIFIED` — never substitute a check of your own.
+    > **This step runs the app.** `dotnet run` executes the project's startup path — migrations, seeding, hosted services — against whatever environment it resolves. If Phase 1 recorded migrations/seeding or a non-local connection string, say so and confirm the environment first. A declined launch is `NOT VERIFIED` — never substitute a check of your own.
 
-4. **Browser console check.** When adding `-KeepAlive` to the command above, the script leaves the server running and prints its URL and PID. Use **any MCP that can open a URL and read the browser console** — Chrome DevTools MCP, Playwright MCP, BrowserTools MCP, or similar — and confirm: 
+4. **Browser console check.** Keep the app from step 3 running. Use **any MCP that can open a URL and read the browser console** — Chrome DevTools MCP, Playwright MCP, BrowserTools MCP, or similar — and confirm: 
     (a) **Console** shows 0 JS errors (no `ReferenceError: <handler> is not defined`, no `DevExpress is not defined`, no `ko is not defined`, no `Unable to process binding`); 
     (b) **Network** shows HTTP 200 for every DevExpress JS/CSS **and icon font** the page pulls (ignore `favicon.ico` issues)
     (c) integrated components render without a blank or error state
     (d) `typeof window.<name>` is `'object'` for the instance name the script printed
     (e) Designer only — run the read-only storage probe **verbatim** from [references/report-storage.md](references/report-storage.md#verifying-storage-from-the-browser-console) (a Designer with no storage renders, logs no console error, and passes every check above).
     
-    **Stop the printed PID when done.** If no such tool is available, stop the PID and report the runtime layer as unverified.
+    **Stop the app when done** (step 3d). If no such tool is available, stop the app and report the runtime layer as unverified.
 
 5. **Orphan sweep** — only if you revised `bundleconfig.json`, `libman.json`, or a view's asset tags mid-task. Renaming a bundle output leaves the previous file in `wwwroot`, unreferenced and undetected: `Verify-ReportingPage.ps1` only inspects resources the page actually references. List every `*.bundle.js`/`*.bundle.css` in `wwwroot` and delete any no longer in the current config's `outputFileName` set — an orphaned bundle commonly holds a duplicate, conflicting copy of jQuery or Bootstrap.
 
@@ -263,7 +285,7 @@ Run after Phase 3 or the Customization Track, and after any later change to bund
 |---|---|---|
 | 0 | PASS | Quote the stamp. Whatever it lists as NOT verified stays unclaimed. |
 | 1 | FAIL | **`Read` [references/troubleshooting.md](references/troubleshooting.md) in full, then fix it.** A FAIL is never disproved by a check of your own — no-substitute rule. If the defect pre-dates your change, say so **and name it** — never omit a FAIL from the reply. |
-| 2 | INCONCLUSIVE | If it says the route **did not render** (redirect or 401/403), the page was never fetched — change nothing, and either re-run against the route that serves it or report `NOT VERIFIED`. Otherwise re-run once with `-StartupTimeoutSec 180`, then report `NOT VERIFIED`. |
+| 2 | INCONCLUSIVE | If it says the route **did not render** (redirect or 401/403), the page was never fetched — change nothing, and either re-run against the route that serves it or report `NOT VERIFIED`. Otherwise report `NOT VERIFIED`. |
 
 ## Documentation & Navigation Guide
 
@@ -318,6 +340,12 @@ Registering SQL/JSON/MongoDB connection strings (built-in or custom providers); 
 
 The message an end user sees for a server-side error in the Designer, Viewer, or Designer's integrated Preview, while logging the real exception; a callback on every Viewer create/export/release (audit trail, usage metrics); custom server-side operations against the open document; development-mode error output.
 
+### Client-Side API Changes in v26.2 (Knockout observables removed, classes renamed)
+
+🔎 `devexpress_docs_get_content(url="https://docs.devexpress.com/XtraReports/402395/web-reporting/version-upgrade-guide")`, section **Update Client-Side Code to v26.2**
+
+How to find affected code, before/after patterns (property access, `events.on`, `CustomAction`, editor templates, wizard pages), console errors, silent failures, and the full lists of modified members and renamed classes. The inline rules are in Constraint 3.
+
 ### Security (authorization, CSRF, CSP nonce, token auth, multi-tenancy)
 📄 [references/security.md](references/security.md)
 
@@ -326,7 +354,7 @@ Restricting reporting endpoints to authenticated users; fixing HTTP 400s from an
 ### Page Verification Script (Phase 4 step 3 — always run it)
 🔧 [scripts/Verify-ReportingPage.ps1](scripts/Verify-ReportingPage.ps1)
 
-Validates a rendered Viewer / Designer / Parameters Panel page. `-ProjectDir <folder> -Route <path>` launches the app itself, proves the launch succeeded, and stops only what it started — always prefer it over `-Url`. Libraries are identified by file *content*, so it sees inside concatenated bundles. Invocation: Phase 4 step 3.
+Validates a rendered Viewer / Designer / Parameters Panel page. `-Url <page>` checks a page on an app that is already running (Phase 4 step 3 starts it); `-SourceDir <project folder>` also scans the project's C# sources for conflicting report-resolution registrations. Libraries are identified by file *content*, so it sees inside concatenated bundles. Invocation: Phase 4 step 3.
 
 **It does not execute JavaScript.** It reads the init script's handler wiring, so it fails a handler that is never declared or is declared below the init script — but one that runs and throws, or targets the wrong `ActionId`, still passes. Its output states whether a browser check is required and whether it was done.
 
@@ -376,3 +404,16 @@ Follow in every interaction.
     - end of `<body>`: only the app's own scripts
 
     Libraries also depend on each other: jQuery before Knockout/Bootstrap/`dx.all.js`; Knockout before `dx.all.js`; **`ace.js` before `dx.all.js`**; `dx.all.js` before `dx-analytics-core.min.js`; that before `dx-webdocumentviewer.min.js`/`dx-querybuilder.min.js`; those two before `dx-reportdesigner.min.js`. Knockout and Bootstrap are mutually independent — don't reorder an app's working tags just to match the templates' sequence. Violations cause `ko is not defined`, `DevExtreme library is included before Knockout`, `DevExpress is not defined`, or `Unable to process binding`.
+3. **Match the client-side API to the DevExpress version.** In v26.2+, Viewer and Designer client APIs use plain properties. v26.1 and earlier use Knockout observables. Keep the Knockout library either way: the UI still renders with it.
+    - **Check the version:** read the `DevExpress.AspNetCore.Reporting` package version in the `.csproj` and the `devexpress-reporting` and `@devexpress/analytics-core` versions in `package.json` (they must match).
+    - **v26.2+ rules:**
+        - Never create `ko.observable`/`ko.computed` values for client API properties, never call these properties as functions, and never `.subscribe` to them.
+        - Pass `reportUrl` as a string. To open another report at runtime, call the Designer's `OpenReport(url)` or the Viewer's `OpenReport(reportName)`.
+        - Use `new DevExpress.Reporting.CustomAction({...})` for a command whose state changes. A command whose state never changes can stay a plain object with plain values.
+        - Track property changes with `obj.events.on("<prop>Changed", args => ...)` (`args.newValue`). The call returns a function that unsubscribes.
+        - Client model classes have server class names (`ReportViewModel` → `XtraReport`, `StyleModel` → `XRControlStyle`; most old names end with `ViewModel` or `Model`).
+    - **Cases that fail silently (no console error):**
+        - A custom editor template bound to `value` must also set `onValueChanged: onValueChanged`.
+        - A custom wizard page must call `this.notifyActionsChanged()` after each value change that affects **Next**/**Finish**.
+    - **Find affected code:** in the project's `.js`, `.ts`, `.cshtml`, and `.html` files (skip `node_modules`, `wwwroot/lib`, and bundles), search for `ko.` calls (except `ko.applyBindings` and `ko.dataFor`, which stay), `.subscribe(`, `reportUrl:` with a non-string value, and old class names ending with `ViewModel` or `Model`.
+    - **Migration steps:** `devexpress_docs_get_content(url="https://docs.devexpress.com/XtraReports/402395/web-reporting/version-upgrade-guide")`, section **Update Client-Side Code to v26.2** (it also lists all modified members and renamed classes). If the docs tool is not available, open the same URL with a web fetch tool.

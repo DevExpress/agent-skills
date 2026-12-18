@@ -6,7 +6,7 @@ This plugin contains AI agent skills for [DevExpress Blazor Components](https://
 
 ## Prerequisites
 
-- .NET 8+ application (Blazor WebAssembly or Blazor Server)
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) application (Blazor WebAssembly or Blazor Server)
 - DevExpress v26.1+ Blazor NuGet packages  (`DevExpress.Blazor`)
 - [DevExpress subscription license](https://www.devexpress.com/buy/winforms-wpf-blazor-asp-net-maui/) (ASP.NET and Blazor, DXperience, Universal)
 - Entity Framework Core, SQL Server, or a custom data service (for data binding tasks)

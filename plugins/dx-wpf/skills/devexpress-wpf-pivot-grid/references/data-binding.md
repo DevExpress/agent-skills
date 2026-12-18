@@ -12,14 +12,14 @@ Use this when you need to:
 - Bind to a Microsoft Analysis Services OLAP cube
 - Use Server Mode for very large data sets
 - Use Asynchronous Mode for background-thread aggregation
-- Use the Items Source Configuration Wizard at design time
+- Check what design-time binding tools are available (Quick Actions vs. the legacy Items Source Configuration Wizard)
 
 ## Key Properties
 
 | Property | Type | Description |
 |---|---|---|
 | `PivotGridControl.DataSource` | `object` | The bound data source. Accepts `DataTable`, `IListSource`, `IEnumerable`, server-mode source, OLAP source. |
-| `PivotGridControl.DataProcessingEngine` | `DataProcessingEngine` | `Optimized` (default, recommended) or `Legacy`. |
+| `PivotGridControl.DataProcessingEngine` | `DataProcessingEngine` | `Optimized` (recommended), `Legacy`, `LegacyOptimized`, or `Default` (initial value; resolves to `PivotGridControl.DefaultDataProcessingEngine`, which is `LegacyOptimized` unless changed). Set `Optimized` explicitly. |
 | `PivotGridField.DataBinding` | `DataBinding` | `DataSourceColumnBinding`, `ExpressionDataBinding`, or one of the window-calculation bindings (`RunningTotalBinding`, `DifferenceBinding`, `RankBinding`, `PercentOfTotalBinding`, `MovingCalculationBinding`, `WindowExpressionBinding`). |
 | `DataSourceColumnBinding.ColumnName` | `string` | Name of the data source column. |
 | `DataSourceColumnBinding.GroupInterval` | `FieldGroupInterval` | Grouping at the data layer (date interval, alphabetical, numeric range). |
@@ -144,9 +144,9 @@ var fieldList = pivotGridControl1.GetFieldList();   // List of available cube me
 pivotGridControl1.RetrieveFields();                  // Auto-create PivotGridField objects for all available fields
 ```
 
-### .NET 5+ Limitation
+### Design-Time Binding Limitation
 
-> **You cannot bind the Pivot Grid to data at design time in .NET 5+ projects.** Use code-only setup (above) on modern .NET. Design-time wizards work only on .NET Framework. For the .NET Framework design-time path, search with `devexpress_docs_search` for "pivot grid bind to an OLAP cube".
+> **You cannot bind the Pivot Grid to data at design time in .NET projects.** Use code-only setup (above). The design-time OLAP wizard path described for .NET Framework relies on the legacy Smart Tag designer (see [Items Source Configuration Wizard](#items-source-configuration-wizard-legacy-design-time) below), so prefer code-only setup there too.
 
 Docs: https://docs.devexpress.com/content/WPF/8015?md=true.
 
@@ -202,21 +202,17 @@ In async mode, summary-calculation events (`CustomCellValue`, `CustomSummary`, e
 
 Docs: https://docs.devexpress.com/content/WPF/9776?md=true.
 
-## Items Source Configuration Wizard (Design Time)
+## Items Source Configuration Wizard (Legacy Design Time)
 
-The Quick Actions smart tag on `PivotGridControl` opens the **Items Source Configuration Wizard**, which scaffolds binding code for:
+The **Items Source Configuration Wizard** scaffolded binding code (ADO.NET DataSets, SQL databases, OLAP cubes, Microsoft Excel files, LINQ to SQL, Entity Framework, OData) from the legacy **Smart Tag** designer. It is **not** part of `PivotGridControl` **Quick Actions**:
 
-- ADO.NET DataSets (`Connect to Database`)
-- SQL databases (any ADO.NET provider)
-- OLAP cubes
-- Microsoft Excel files
-- LINQ to SQL
-- Entity Framework
-- OData
+- The new WPF XAML Designer (the only designer in Visual Studio 2022 and later) does not support the wizard.
+- v26.2 removed the legacy Smart Tag designer, and the docs no longer include the Smart Tags topics.
+- Pivot Grid Quick Actions offer **Add Data/Column/Row/Filter Area Field** commands, a command that opens the Conditional Formatting Rules Manager, and a `DataSource` property editor.
 
-The wizard generates the connection plumbing + field setup. Use this path when you prefer designer-driven scaffolding.
+Do not tell developers to open the wizard from Quick Actions. Bind data in code as shown in the sections above.
 
-Docs: https://docs.devexpress.com/content/WPF/115629?md=true.
+Docs (legacy wizard): https://docs.devexpress.com/content/WPF/115629?md=true. Quick Actions: https://docs.devexpress.com/WPF/402198.
 
 ## Calculated Expression Fields
 

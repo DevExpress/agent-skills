@@ -13,9 +13,11 @@ Use this when you need to:
 ## System Requirements
 
 - .NET Framework 4.6.2 or later
-- Visual Studio 2019+ or JetBrains Rider
+- Visual Studio 2026+ or JetBrains Rider
 - DevExpress Unified Component Installer (for direct assembly references) **or** the DevExpress NuGet feed
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. A new .NET Framework project targets .NET Framework 4.6.2+ and DevExpress `26.2.*`.
 
 ## Installation Option 1: NuGet Package (Recommended)
 
@@ -30,7 +32,7 @@ This pulls in all required dependencies automatically.
 
 ## Installation Option 2: Direct Assembly References
 
-If you have the DevExpress Unified Component Installer, add references to these DLLs (replace `<version>` with your DevExpress version, e.g., `v25.2`):
+If you have the DevExpress Unified Component Installer, add references to these DLLs (replace `<version>` with your DevExpress version, e.g., `v26.2`):
 
 | Assembly | Purpose |
 |----------|---------|
@@ -77,7 +79,7 @@ static void Main(string[] args)
 }
 ```
 
-> **Note**: On .NET Framework, `Process.Start(fileName)` opens the file directly. On .NET 8+, use `Process.Start(new ProcessStartInfo(fileName) { UseShellExecute = true })`.
+> **Note**: On .NET Framework, `Process.Start(fileName)` opens the file directly. On .NET 10+, use `Process.Start(new ProcessStartInfo(fileName) { UseShellExecute = true })`.
 
 ## Load and Save (.NET Framework)
 
@@ -96,16 +98,16 @@ using (var server = new RichEditDocumentServer())
 }
 ```
 
-## Key Differences: .NET Framework vs. .NET 8+
+## Key Differences: .NET Framework vs. .NET 10+
 
-| Topic | .NET Framework 4.6.2+ | .NET 8/9/10+ |
+| Topic | .NET Framework 4.6.2+ | .NET 10+ |
 |-------|----------------------|-------------|
 | PDF renderer package | Included in `DevExpress.Document.Processor` | Included in `DevExpress.Document.Processor` |
 | `Process.Start()` | `Process.Start("file.docx")` works directly | Must set `UseShellExecute = true` |
 | Assembly references | Can reference DLLs directly from installer | NuGet packages strongly recommended |
 | `System.Drawing` | Available by default | Requires `<UseWindowsForms>true</UseWindowsForms>` in `.csproj` or use `DevExpress.Drawing` equivalents |
 | Linux/macOS printing | Not supported | Supported via `DXPrinterSettings` and CUPS |
-| Target framework in `.csproj` | `<TargetFramework>net462</TargetFramework>` | `<TargetFramework>net8.0</TargetFramework>` |
+| Target framework in `.csproj` | `<TargetFramework>net462</TargetFramework>` | `<TargetFramework>net10.0</TargetFramework>` |
 
 ## Using `System.Drawing.Color` on .NET Framework
 
@@ -123,7 +125,7 @@ PDF export works the same way on .NET Framework — use `ExportToPdf`:
 
 ```csharp
 using DevExpress.XtraRichEdit;
-using DevExpress.XtraPrinting;
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;
 
 using (var server = new RichEditDocumentServer())
 {

@@ -86,6 +86,40 @@ workbook.Worksheets["Sheet1_Copy"].CopyFrom(workbook.Worksheets["Sheet1"]);
 
 `CopyFrom` copies all cell values, formulas, formatting, and worksheet settings from the source sheet.
 
+The source can be a worksheet of another `Workbook`, for example to combine several files into one:
+
+```csharp
+using Workbook combined = new Workbook();
+foreach (string file in new[] { "north.xlsx", "south.xlsx" })
+{
+    using Workbook source = new Workbook();
+    source.LoadDocument(file, DocumentFormat.Xlsx);
+    combined.Worksheets.Add(Path.GetFileNameWithoutExtension(file)).CopyFrom(source.Worksheets["Sales"]);
+}
+combined.Worksheets.RemoveAt(0); // the empty default sheet
+```
+
+Formulas that refer to other sheets of the source workbook are copied as external links to the source file. This covers direct references (`=B2*Rates!B1`) and workbook names that point to another sheet (`=B2*Rate`). `CopyFrom` also copies the workbook names, so a name that points to another sheet is an external link even when no formula uses it. If the result must work on its own, save a values-only snapshot:
+
+```csharp
+source.CalculateFull(); // Calculate() keeps the cached results saved in the loaded file
+Worksheet march = source.Worksheets["March"];
+foreach (Cell cell in march.GetUsedRange())
+    if (cell.HasFormula)
+        cell.Value = cell.Value; // Keep the result; no formula is left to refer to another sheet or name
+
+using Workbook result = new Workbook();
+result.Worksheets[0].CopyFrom(march);
+// Names copied from the source workbook that point to its file are external links
+foreach (DefinedName name in result.DefinedNames.Where(n => n.RefersTo.Contains('[')).ToList())
+    result.DefinedNames.Remove(name.Name);
+result.ExternalWorkbooks.Clear();
+```
+
+Turn the formulas into values in the source, before `CopyFrom`. Changing the formulas in the copy afterwards does not remove the link: the copied workbook still lists the source file in `ExternalWorkbooks`. To keep formulas that use only the copied sheet editable, turn into values only the formulas that use another sheet, directly or through a name. Before saving, check that `ExternalWorkbooks.Count` is 0.
+
+The same applies when you delete a sheet inside one workbook: formulas that use the deleted sheet become `#REF!`. Turn them into values first.
+
 ## Move a Worksheet
 
 ```csharp

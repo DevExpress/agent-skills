@@ -255,8 +255,8 @@ Set `ShowTabs="false"` to hide all tab captions while keeping all groups and ite
 <!-- Each group gets its own overflow button (default) -->
 <DxRibbon AdaptivityAutoCollapseItemsToGroups="true">
     <DxRibbonTab Text="Home">
-        <DxRibbonGroup Text="Clipboard" IconCssClass="dx-icon-copy">...</DxRibbonGroup>
-        <DxRibbonGroup Text="Font"      IconCssClass="dx-icon-bold">...</DxRibbonGroup>
+        <DxRibbonGroup Text="Clipboard" IconUrl="@Icons.Clipboard">...</DxRibbonGroup>
+        <DxRibbonGroup Text="Font"      IconUrl="@Icons.TextFontBold">...</DxRibbonGroup>
     </DxRibbonTab>
 </DxRibbon>
 
@@ -269,7 +269,7 @@ Set `ShowTabs="false"` to hide all tab captions while keeping all groups and ite
 </DxRibbon>
 ```
 
-> **Requires**: Set `DxRibbonGroup.Text` and/or `DxRibbonGroup.IconCssClass` to label collapsed group buttons when `AdaptivityAutoCollapseItemsToGroups="true"`.
+> **Requires**: Set `DxRibbonGroup.Text` and/or `DxRibbonGroup.IconUrl` to label collapsed group buttons when `AdaptivityAutoCollapseItemsToGroups="true"`.
 
 ## Troubleshooting
 

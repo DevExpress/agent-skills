@@ -13,7 +13,8 @@ DevExpress ships three navigation controls that solve overlapping problems: **`A
 | Outlook 2003/2007 look exactly (legacy support) | **`NavBarControl`** (Navigation Pane view) |
 | Microsoft Explorer-style side panel with collapsing groups | **`NavBarControl`** (Explorer view) |
 | Windows-10-style hamburger menu with side-sliding nav | **`HamburgerMenu`** |
-| Adaptive nav that adjusts to window size | **`HamburgerMenu`** |
+| Windows 11 / WinUI `NavigationView`-style side navigation (pane button, rail of icons, footer items, Back button in the window header) | **`AccordionControl`** in `NavigationRail` mode (v26.2+) |
+| Adaptive nav that adjusts to window size | **`AccordionControl`** in `NavigationRail` mode (v26.2+), or **`HamburgerMenu`** |
 | Top-level horizontal nav bar across the top of the window | Use `RibbonControl` (see the ribbon-and-bars skill) or `OfficeNavigationBar` |
 
 ## Detailed Comparison
@@ -22,9 +23,9 @@ DevExpress ships three navigation controls that solve overlapping problems: **`A
 |---|---|---|---|
 | **Recommended for new projects?** | **Yes** | No (legacy) | Yes, for Modern UI design |
 | **Hierarchy depth** | Unlimited | 2 levels (groups → items) | 2 levels (items → submenu items) |
-| **View modes** | Default + NavigationPane | Explorer, Navigation Pane, Side Bar | Inline + Compact bar |
+| **View modes** | Accordion + NavigationPane + NavigationRail (v26.2+) | Explorer, Navigation Pane, Side Bar | Inline + Compact bar |
 | **Search built-in** | Yes (`ShowSearchControl`) | No | No |
-| **Adaptive layout** | Manual via `IsCollapseButtonVisible` | No | Yes (auto-adjusting compact mode) |
+| **Adaptive layout** | Yes in `NavigationRail` mode (`PaneDisplayMode="Auto"`, v26.2+); otherwise manual via `IsCollapseButtonVisible` | No | Yes (auto-adjusting compact mode) |
 | **Office Navigation Bar integration** | Yes | Yes | No |
 | **Item content** | Any UI element | Any UI element | Limited — buttons, checks, radios, hyperlinks |
 | **Custom items per node** | Glyph + Header + content via `ItemDisplayMode` | Per-view templates | Item type chosen per item |
@@ -40,9 +41,10 @@ DevExpress ships three navigation controls that solve overlapping problems: **`A
 2. **The menu has more than 2 levels** — `AccordionControl` supports unlimited depth; `NavBarControl` is groups + items only (effectively 2).
 3. **You want a search box in the menu** — only `AccordionControl` has this built in.
 4. **You want flexible customization** — items can hold any content (editors, images, custom UI). Headers, glyphs, and content can all be templated independently.
-5. **You want the option to switch between Default (classic accordion) and NavigationPane (Outlook-style tabs)** with one property — `ViewMode`. NavBar requires you to pick the view at design time and lose flexibility.
+5. **You want the option to switch between Accordion (classic accordion), NavigationPane (Outlook-style tabs), and NavigationRail (v26.2+, WinUI-style adaptive side navigation)** with one property — `ViewMode`. NavBar requires you to pick the view at design time and lose flexibility.
+6. **You want Windows 11-style page navigation** (v26.2+) — `NavigationRail` mode adds an adaptive pane, a rail of icons, footer items, item badges, and pane / Back buttons in the `ThemedWindow` header. See [view-modes.md](view-modes.md#navigationrail-mode-v262).
 
-**Pattern**: app sidebar, settings tree, properties panel with collapsible groups.
+**Pattern**: app sidebar, settings tree, properties panel with collapsible groups, page-based app shell (NavigationRail).
 
 ## When to Use NavBarControl
 
@@ -61,7 +63,7 @@ DevExpress ships three navigation controls that solve overlapping problems: **`A
 **Choose HamburgerMenu when:**
 
 1. **Your app uses Windows 10 / Modern UI design** — the hamburger menu is the iconic component of that style.
-2. **You want adaptive layout** — the menu auto-collapses to a compact bar on narrow widths and expands on wide ones, similar to UWP / WinUI apps.
+2. **You want adaptive layout** — the menu auto-collapses to a compact bar on narrow widths and expands on wide ones, similar to UWP / WinUI apps. (On v26.2+, `AccordionControl` in `NavigationRail` mode offers the same adaptive behavior with unlimited hierarchy and search.)
 3. **The navigation is shallow** (2 levels) — that matches the hamburger menu's typical structure.
 4. **You want item-type variety with minimal config** — `HamburgerMenu` exposes regular buttons, check buttons, radio buttons, and hyperlinks as first-class item types.
 
@@ -75,7 +77,7 @@ If you're moving a legacy `NavBarControl` to `AccordionControl`:
 |---|---|
 | `NavBarControl.Groups` | `AccordionControl.Items` (root `AccordionItem` objects) |
 | `NavBarGroup.Items` | `AccordionItem.Items` (children) |
-| `NavBarControl.View` (Explorer / NavigationPane / SideBar) | `AccordionControl.ViewMode` (`Default` / `NavigationPane`) |
+| `NavBarControl.View` (Explorer / NavigationPane / SideBar) | `AccordionControl.ViewMode` (`Accordion` / `NavigationPane`; `NavigationRail` in v26.2+) |
 | `NavBarGroup.IsExpanded` | `AccordionItem.IsExpanded` |
 | `NavBarControl.ItemsSource` + `ItemTemplate` | `AccordionControl.ItemsSource` + `ItemTemplate` (or `ChildrenPath`) |
 | `NavBarItem.Content` | `AccordionItem.Header` (nested UI in the item tag for body content) |

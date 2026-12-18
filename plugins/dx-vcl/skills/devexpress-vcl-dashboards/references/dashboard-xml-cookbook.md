@@ -75,7 +75,7 @@ Rules:
 </Chart>
 ```
 A second dimension in `<SeriesDimensions><SeriesDimension DefaultId="..."/></SeriesDimensions>` splits the series
-(one per country). `PointLabelOptions ShowPointLabels="true"` puts the values in the export text.
+(one per country). `PointLabelOptions ShowPointLabels="true"` shows the value on each bar.
 
 ## Pie
 

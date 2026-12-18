@@ -1,12 +1,11 @@
 ---
-name: devexpress-xaf-performance
-description: >-
-  XAF performance optimization across database, ORM, and application layers. Covers server-mode data sources and data access modes, EF Core eager loading, query splitting, and change-tracking proxies, XPO delayed and explicit loading, PersistentAlias for calculated properties, N+1 Select Problem, database indexing and connection pooling, startup optimization, SQL and .NET profiling, Blazor tab management, and database views.
-compatibility: Requires .NET 8+ (XAF v26.1). EF Core is the recommended ORM. Applies to EF Core and XPO ORMs, ASP.NET Core Blazor and WinForms platforms. Database engine tools needed for SQL profiling.
+name: "devexpress-xaf-performance"
+description: "XAF performance optimization across database, ORM, and application layers. Covers server-mode data sources and data access modes, EF Core eager loading, query splitting, and change-tracking proxies, XPO delayed and explicit loading, PersistentAlias for calculated properties, N+1 Select Problem, database indexing and connection pooling, startup optimization, SQL and .NET profiling, Blazor tab management, and database views."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). EF Core is the recommended ORM. Applies to EF Core and XPO ORMs, ASP.NET Core Blazor and WinForms platforms. Database engine tools needed for SQL profiling."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: d3734195aab7570aa015997a2feb349e3ebb34fa
+  source-commit: "d3734195aab7570aa015997a2feb349e3ebb34fa"
 ---
 
 # DevExpress XAF — Performance Optimization

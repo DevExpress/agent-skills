@@ -26,7 +26,7 @@ configurator.SetDataSourceStorage(storage);
 
 ## SQL Data Source (`DashboardSqlDataSource`)
 
-**Prerequisite (.NET 8+)**: the ADO.NET driver for the database behind the connection string — `Microsoft.Data.SqlClient` for `XpoProvider=MSSqlServer`, `Microsoft.Data.Sqlite` for the `XpoProvider=SQLite` connections in the samples below. XPO loads it by reflection on the first data request, so a missing package builds cleanly and fails at runtime. Read the `.csproj` and add it before generating code (Rule 5). Connection string format per provider: https://docs.devexpress.com/content/CoreLibraries/403639/devexpress-data-library/data-sources/use-the-sql-data-source/connection-strings-for-xpo-providers?md=true
+**Prerequisite (.NET)**: the ADO.NET driver for the database behind the connection string — `Microsoft.Data.SqlClient` for `XpoProvider=MSSqlServer`, `Microsoft.Data.Sqlite` for the `XpoProvider=SQLite` connections in the samples below. XPO loads it by reflection on the first data request, so a missing package builds cleanly and fails at runtime. Read the `.csproj` and add it before generating code (Rule 5). Connection string format per provider: https://docs.devexpress.com/content/CoreLibraries/403639/devexpress-data-library/data-sources/use-the-sql-data-source/connection-strings-for-xpo-providers?md=true
 
 ### Using SelectQueryFluentBuilder
 
@@ -453,7 +453,7 @@ Supported providers: XMLA via MSMDPUMP, or ADOMD.NET (`Microsoft.AnalysisService
 
 Pass the connection name directly to the constructor and define it in `appsettings.json`. Do not use `ConfigureDataConnection` for OLAP — it is not required and leads to unnecessary complexity.
 
-On **.NET 8+**, set the static `OlapDataProvider` before creating any OLAP data source instance:
+On **.NET** (not .NET Framework), set the static `OlapDataProvider` before creating any OLAP data source instance:
 
 ```csharp
 using DevExpress.DashboardCommon;

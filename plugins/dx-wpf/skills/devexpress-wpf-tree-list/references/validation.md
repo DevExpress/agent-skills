@@ -11,6 +11,7 @@ Use this when you need to:
 - Wire MVVM validation in a TreeList (use `ValidateNodeCommand`, not `ValidateRowCommand`)
 - Validate cell values in a TreeList (`ValidateCellCommand` works identically)
 - Customize the invalid-node error window
+- Hide, resize, or replace cell error icons in a `TreeListView` (v26.2+)
 - Apply interface-based or attribute-based validation to TreeList data
 
 ## TreeList-Specific Members
@@ -90,18 +91,27 @@ public void ValidateNode(NodeValidationArgs args) {
 - **Node errors**: error icon at the node's left side, before the expand button. Tooltip on hover.
 - The error icon respects the node's indent level — it appears at the level of the node, not at column 0.
 
-## Indeterminate Validation State for Nodes With Children
+### Customize Cell Error Icons (v26.2+)
 
-When a parent node is collapsed and a hidden child has a validation error, the parent's appearance depends on:
+`TreeListView` has the same cell error icon properties as `TableView`: `ShowCellValidationError` (`bool`, default `true`), `CellValidationErrorTemplateSelector`, `CellValidationErrorSize` (`Size?`), and `CellValidationErrorMargin` (`Thickness?`). `ColumnBase.ShowCellValidationError` (`DefaultBoolean`) overrides the view value per column:
 
 ```xaml
-<dxg:TreeListView ShowChildErrorIndication="True"/>
+<dxg:TreeListControl ItemsSource="{Binding Tasks}">
+    <dxg:TreeListControl.View>
+        <dxg:TreeListView KeyFieldName="ID" ParentFieldName="ParentID"
+                          ShowCellValidationError="False"
+                          CellValidationErrorSize="16,16"/>
+    </dxg:TreeListControl.View>
+    <dxg:TreeListColumn FieldName="Name"/>
+    <dxg:TreeListColumn FieldName="Progress" ShowCellValidationError="True"/>
+</dxg:TreeListControl>
 ```
 
-> Verify exact property name (`ShowChildErrorIndication` vs `IndicateChildErrors` vs similar) with the search below — paraphrased here from common DevExpress conventions:
-> `devexpress_docs_search(technologies=["WPF"], question="show child error indication validation")`
+Hiding the icon does not disable validation. For the custom-template selector and all caveats, see [data-grid validation.md § Customize Cell Error Icons](../../devexpress-wpf-data-grid/references/validation.md).
 
-Without this property: collapsed parent shows no error even though its child fails validation.
+## Errors in Child Nodes
+
+`TreeListView` has no property that propagates a child node's validation error to its parent (there is no `ShowChildErrorIndication` or similar member). If a parent must appear invalid when a child is invalid, compute the parent's error from its children yourself (next section).
 
 ## Interface-Based Validation in a Tree
 
@@ -166,7 +176,7 @@ See [data-grid cell-display-and-editing.md § Edit Form](../../devexpress-wpf-da
 ## Common Issues
 
 - **`ValidateRowCommand` doesn't fire on TreeList** — wrong command name. Use **`ValidateNodeCommand`**.
-- **Parent node shows no error when collapsed child fails validation** — set `ShowChildErrorIndication="True"` (verify exact name).
+- **Parent node shows no error when a child fails validation** — there is no built-in propagation property. Derive the parent's error from its children (`IDXDataErrorInfo.GetError` or `ValidateNodeCommand`, see above).
 - **Validation runs on every cell edit, even when other cells are still being edited** — by design: `ValidateCell` fires on each cell commit. Use `ValidateNode` if you want validation only on row commit.
 - **`args.Item` is null in `ValidateNode`** — only happens during data initialization. Guard with `if (args.Item == null) return;`.
 - **Custom CellTemplate breaks validation** — same as Grid: needs `PART_Editor` name. See data-grid's validation.md.
@@ -175,4 +185,4 @@ See [data-grid cell-display-and-editing.md § Edit Form](../../devexpress-wpf-da
 
 For all shared concerns (`ValidationErrorInfo`, severity types, interface-based, attribute-based, `ValidationService`, decision matrix), see [the data-grid skill's `references/validation.md`](../../devexpress-wpf-data-grid/references/validation.md).
 
-This tree-list reference covers only the renamed commands (`ValidateNodeCommand`, `InvalidNodeExceptionCommand`) and tree-specific patterns (parent-child validation, child error indication).
+This tree-list reference covers only the renamed commands (`ValidateNodeCommand`, `InvalidNodeExceptionCommand`) and tree-specific patterns (parent-child validation, errors in child nodes).

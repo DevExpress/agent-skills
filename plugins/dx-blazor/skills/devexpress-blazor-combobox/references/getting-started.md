@@ -4,7 +4,7 @@ When you need to: set up the ComboBox from scratch, create your first drop-down 
 
 ## Prerequisites
 
-- .NET 8, 9, or 10
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
 - `DevExpress.Blazor` NuGet package from NuGet.org
 - A valid DevExpress license
 - Interactive render mode (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto) — `DxComboBox` does not work in Static SSR
@@ -31,7 +31,13 @@ builder.Services.AddDevExpressBlazor();
 
 var app = builder.Build();
 // ...
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+
+app.Run();
 ```
+
+> A project created as Static SSR (for example, `dotnet new blazor --interactivity None`) has neither call. Add **both**: `AddInteractiveServerComponents()` on `AddRazorComponents()` and `AddInteractiveServerRenderMode()` on `MapRazorComponents<App>()`. If either is missing, `@rendermode InteractiveServer` fails at runtime and the ComboBox does not open. For WebAssembly or Auto, use the matching `AddInteractiveWebAssembly...` calls.
 
 ## Step 3 — Apply Theme and Client Scripts in `App.razor`
 

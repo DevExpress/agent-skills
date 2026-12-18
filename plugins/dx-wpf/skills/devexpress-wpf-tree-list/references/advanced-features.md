@@ -9,7 +9,7 @@ Use this when you need to:
 - Configure drag-and-drop between trees or external WPF controls
 - Apply conditional formatting (color scales, data bars, icon sets, custom criteria)
 - Print, preview, or export to XLSX / PDF / HTML
-- Use design-time configuration in Visual Studio (Quick Actions / smart tag panel)
+- Use design-time configuration in Visual Studio (Quick Actions)
 - Bind tree state (focused node, selected items) to a ViewModel
 
 ## Drag-and-Drop
@@ -90,7 +90,7 @@ Docs: https://docs.devexpress.com/content/WPF/117296?md=true.
 
 In Visual Studio with the Unified Component Installer:
 
-- **Quick Actions / Smart Tag**: Click the smart tag arrow on a TreeListControl to bind `ItemsSource`, add columns, configure the View.
+- **Quick Actions**: Select a TreeListControl and click the light bulb icon to open its Quick Actions menu — bind `ItemsSource`, add columns, configure the View. (The legacy Smart Tag panel is no longer documented as of v26.2.)
 - **Items Source Wizard**: Generates binding + CRUD code for Entity Framework, XPO, OData, and other sources.
 - **Toolbox**: Drag `TreeListControl` from the DevExpress toolbox section.
 
@@ -98,10 +98,11 @@ In Visual Studio with the Unified Component Installer:
 
 | Bindable Property | What It Holds |
 |---|---|
-| `DataViewBase.FocusedRow` | The focused data item |
 | `DataControlBase.SelectedItem` | Single-select item |
 | `DataControlBase.SelectedItems` | Multi-select collection |
-| `DataControlBase.CurrentItem` | Active record |
+| `DataControlBase.CurrentItem` | Active (focused) record |
+
+Do not use `DataViewBase.FocusedRow` — it is `[Obsolete]` in favor of `DataControlBase.SelectedItem` / `CurrentItem`.
 
 ```xaml
 <dxg:TreeListControl ItemsSource="{Binding Employees}"

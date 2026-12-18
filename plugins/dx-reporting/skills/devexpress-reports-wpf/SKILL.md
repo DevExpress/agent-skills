@@ -1,14 +1,11 @@
 ---
-name: devexpress-reports-wpf
-description: >
-  AI skill for DevExpress WPF Reporting (.NET and .NET Framework). Use when embedding DocumentPreviewControl in a WPF window, using PrintHelper for quick previews, opening the built-in End-User Report Designer form with ReportDesigner.ShowWindow, embedding ReportDesigner for end-user report editing, binding reports to MVVM ViewModels, customizing preview/designer UI, implementing report storage, or troubleshooting WPF reporting issues.
-compatibility: >
-  Target: .NET 8+ OR .NET Framework 4.6.2+.
-  License: Reporting subscription for `PrintHelper` quick previews and the built-in End-User Report Designer form via `ReportDesigner.ShowWindow`; WPF subscription required to embed `DocumentPreviewControl` or `ReportDesigner` in XAML windows and for UI customization.
+name: "devexpress-reports-wpf"
+description: "AI skill for DevExpress WPF Reporting (.NET and .NET Framework). Use when embedding DocumentPreviewControl in a WPF window, using PrintHelper for quick previews, opening the built-in End-User Report Designer form with ReportDesigner.ShowWindow, embedding ReportDesigner for end-user report editing, binding reports to MVVM ViewModels, customizing preview/designer UI, implementing report storage, or troubleshooting WPF reporting issues."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+. License: Reporting subscription for `PrintHelper` quick previews and the built-in End-User Report Designer form via `ReportDesigner.ShowWindow`; WPF subscription required to embed `DocumentPreviewControl` or `ReportDesigner` in XAML windows and for UI customization."
 metadata:
-  source-commit: 17f29ded6678b36f6708c900148e59989bd1798b
+  source-commit: "17f29ded6678b36f6708c900148e59989bd1798b"
   version: "26.1"
-  category: reporting
+  category: "reporting"
 ---
 
 # DevExpress WPF Reporting
@@ -39,9 +36,9 @@ When you need to create reports programmatically (bands, controls, data binding,
 
 Before starting work, check the user's application and clarify the following:
 
-- **Target framework** — .NET 8+ or .NET Framework 4.x.
+- **Target framework** — .NET 10+ or .NET Framework 4.x.
 - **MVVM pattern** — maintain consistency with it throughout development.
-- **DevExpress package versions** — record the version-pinning style of any existing DevExpress `PackageReference` in the `.csproj` (floating `26.1.*` vs. fixed `26.1.3`).
+- **DevExpress package versions** — record the version-pinning style of any existing DevExpress `PackageReference` in the `.csproj` (floating `26.2.*` vs. fixed `26.2.3`).
 - **Report-related services and report instances** — check `Program.cs` for existing `IReportStorage` registrations, `XtraReport` instances, or `REPX` files.
 
 ### Elicitation Questions
@@ -89,9 +86,9 @@ dotnet add package DevExpress.Wpf.Reporting
 dotnet add package DevExpress.Mvvm
 ```
 
-> Install **without** a `--version` pin so NuGet resolves the current patch. Pinning a major.minor like `26.1` emits an `NU1603` "was not found … resolved instead" warning on every build, because `26.1.0` is not a published version.
+> Install **without** a `--version` pin so NuGet resolves the current patch. Pinning a major.minor like `26.2` emits an `NU1603` "was not found … resolved instead" warning on every build, because `26.2.0` is not a published version.
 >
-> **Existing project with floating references?** If the `.csproj` already pins DevExpress packages as `26.1.*`, add yours the same way (`dotnet add package <name> --version "26.1.*"`) instead — a fixed pin beside a floating one builds today and fails with `NU1107` once the next patch ships.
+> **Existing project with floating references?** If the `.csproj` already pins DevExpress packages as `26.2.*`, add yours the same way (`dotnet add package <name> --version "26.2.*"`) instead — a fixed pin beside a floating one builds today and fails with `NU1107` once the next patch ships.
 
 **.NET Framework without NuGet?** See [`references/getting-started.md`](references/getting-started.md) → "Assembly References" for the required assembly list.
 
@@ -99,7 +96,7 @@ dotnet add package DevExpress.Mvvm
 
 | Need | Reference File | Purpose |
 |------|----------------|---------|
-| NuGet setup, first preview | `references/getting-started.md` | .NET 8+ setup, minimal example with XAML namespace, PrintHelper, DocumentPreviewControl binding |
+| NuGet setup, first preview | `references/getting-started.md` | .NET setup, minimal example with XAML namespace, PrintHelper, DocumentPreviewControl binding |
 | .NET Framework setup | `references/getting-started.md` | .NET Framework 4.x assembly references (see the "Assembly References" section) and VB.NET examples |
 | DocumentPreviewControl embed | `references/document-preview.md` | All XAML properties, MVVM binding patterns |
 | Built-in End-User Report Designer form | `references/getting-started.md` | `ReportDesigner.ShowWindow` with Reporting subscription |
@@ -168,7 +165,7 @@ Copy-paste code for each pattern lives in the references. Use the matching file:
 
 ## Constraints & Rules — Important
 
-1. **🔴 CRITICAL — All DevExpress packages same version**: Mix-and-match versions (e.g., 26.1.3 + 26.1.5) causes runtime errors. Pin to exact version in `.csproj`.
+1. **🔴 CRITICAL — All DevExpress packages same version**: Mix-and-match versions (e.g., 26.2.3 + 26.2.5) causes runtime errors. Pin to exact version in `.csproj`.
 2. **MVVM binding pattern**: Always use `{dxmvvm:ViewModelSource Type=...}` in XAML DataContext, not manual `new ViewModel()`.
 3. **Parameter visibility**: Hidden parameters (`Visible=False`) don't appear in preview parameter panel but are still applied to report filter.
 

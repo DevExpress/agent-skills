@@ -1,11 +1,11 @@
 ---
-name: devexpress-dashboard-export
-description: 'Export DevExpress Dashboards to PDF, Image, or Excel in code. Use this skill when you need to export a dashboard or dashboard item programmatically, implement server-side export (AspNetCoreDashboardExporter, WebDashboardExporter, DashboardExporter), handle CustomExport or CustomizeExportDocument events, disable or configure the export UI in ASP.NET Core or Blazor (AllowExportDashboard, AllowExportDashboardItems, DxDashboardExport), customize PDF/Image/Excel export options (DashboardPdfExportOptions, DashboardImageExportOptions, DashboardExcelExportOptions), export with a specific DashboardState (filters, drill-down, parameters), fix export that is blank or fails on Linux, macOS, Azure, or Docker (DevExpress.Drawing.Skia, CompatibilityMode), schedule dashboard exports, or send a dashboard by email. Also triggers on: BeforeExportDocument, ExportToPdf, ExportToImage, ExportToExcel, ExportDashboardItemToPdf, ExportFilters, DashboardStatePosition, non-visual export, print preview, DashboardExporter.'
-compatibility: 'Requires DevExpress v26.1+. ASP.NET Core: DevExpress.AspNetCore.Dashboard. Blazor: DevExpress.Blazor.Dashboard (export-UI options only — server-side export runs through the ASP.NET Core backend). WinForms: DevExpress.Win.Dashboard. WPF: DevExpress.Wpf.Dashboard. DashboardExporter (non-visual): DevExpress.Dashboard.Core. A valid DevExpress license is required.'
+name: "devexpress-dashboard-export"
+description: "Export DevExpress Dashboards to PDF, Image, or Excel in code. Use this skill when you need to export a dashboard or dashboard item programmatically, implement server-side export (AspNetCoreDashboardExporter, WebDashboardExporter, DashboardExporter), handle CustomExport or CustomizeExportDocument events, disable or configure the export UI in ASP.NET Core or Blazor (AllowExportDashboard, AllowExportDashboardItems, DxDashboardExport), customize PDF/Image/Excel export options (DashboardPdfExportOptions, DashboardImageExportOptions, DashboardExcelExportOptions), export with a specific DashboardState (filters, drill-down, parameters), fix export that is blank or fails on Linux, macOS, Azure, or Docker (DevExpress.Drawing.Skia, CompatibilityMode), schedule dashboard exports, or send a dashboard by email. Also triggers on: BeforeExportDocument, ExportToPdf, ExportToImage, ExportToExcel, ExportDashboardItemToPdf, ExportFilters, DashboardStatePosition, non-visual export, print preview, DashboardExporter."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+ for WinForms and WPF. Skill covers DevExpress v26.1+. ASP.NET Core: DevExpress.AspNetCore.Dashboard. Blazor: DevExpress.Blazor.Dashboard (export-UI options only — server-side export runs through the ASP.NET Core backend). WinForms: DevExpress.Win.Dashboard. WPF: DevExpress.Wpf.Dashboard. DashboardExporter (non-visual): DevExpress.Dashboard.Core. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: e81fb044f902bb5b2460b38250584804ad1cd66f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "ef459e469f441707f8f1e97caa663cf820b61816"
 ---
 
 # DevExpress Dashboard Export
@@ -34,7 +34,7 @@ Use this skill when you need to:
 | The `.csproj` contains | Platform |
 |---|---|
 | `Microsoft.NET.Sdk.Web` SDK or the `DevExpress.AspNetCore.Dashboard` package | ASP.NET Core (web) |
-| The `DevExpress.Blazor.Dashboard` package | Blazor — counts as web: `DxDashboard` wraps the JavaScript control over the same ASP.NET Core backend, so server-side export follows the ASP.NET Core pattern |
+| The `DevExpress.Blazor.Dashboard` package | Blazor — counts as web: `DxDashboard` wraps the JavaScript control over the same ASP.NET Core backend, so in controller mode, server-side export follows the ASP.NET Core pattern. Then open *Program.cs*: `AddDevExpressBlazorDashboard()` without `UseAspNetCoreControllers()` means Blazor circuit mode (v26.2+, Interactive Server pages only). |
 | `<UseWindowsForms>` / `<UseWPF>` properties, or the `DevExpress.Win.Dashboard` / `DevExpress.Wpf.Dashboard` package | WinForms / WPF (desktop) |
 | An old-style .NET Framework 4.x project (no SDK attribute): references to `System.Windows.Forms`, `PresentationFramework`, or versioned `DevExpress.Dashboard.v*.Win` / `.Wpf` assemblies | WinForms / WPF (desktop) |
 
@@ -97,7 +97,9 @@ dashboardDesigner1.ExportToPdf(filePath, options);
 
 Because both compile-time shapes are plausible, a mixed answer fails at build time with an arity error rather than being caught by review. Confirm the platform in Step 1 before writing any export call.
 
-**Blazor** has no exporter class of its own. `DxDashboard` (`DevExpress.DashboardBlazor`) wraps the JavaScript `DashboardControl` and uses `DashboardConfigurator`, so server-side export is the ASP.NET Core path above, unchanged. The only Blazor-specific parts are the export-UI options (`DxDashboardExport` — see [references/export-options.md](references/export-options.md)) and client-side state capture (see [references/aspnetcore-export.md](references/aspnetcore-export.md) → **Blazor**).
+**Blazor** has no exporter class of its own. `DxDashboard` (`DevExpress.DashboardBlazor`) wraps the JavaScript `DashboardControl` and uses `DashboardConfigurator`, so in controller mode, server-side export is the ASP.NET Core path above, unchanged. The only Blazor-specific parts are the export-UI options (`DxDashboardExport` — see [references/export-options.md](references/export-options.md)) and client-side state capture (see [references/aspnetcore-export.md](references/aspnetcore-export.md) → **Blazor**).
+
+> **Blazor circuit mode (v26.2+, detected in Step 1):** `HttpContext`, request headers, and session state are not available. Before writing server-side code, fetch `devexpress_docs_get_content(url="https://docs.devexpress.com/Dashboard/406269/web-dashboard/integrate-dashboard-component/dashboard-component-for-blazor/process-requests-in-blazor-circuit")` (without the docs MCP, open this URL directly). For custom export, call `AspNetCoreDashboardExporter` from a Razor component, not a controller.
 
 ## Export Formats
 

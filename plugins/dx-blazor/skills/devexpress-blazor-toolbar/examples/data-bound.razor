@@ -25,10 +25,12 @@
             Text      — item label
             Key       — unique identifier for each item
             ParentKey — links child items to their parent (creates drop-down menus)
+            Name      — unique value returned in ItemClick as e.ItemName (null if not mapped)
         -->
         <DxToolbarDataMapping Text="@nameof(MenuItem.Label)"
                               Key="@nameof(MenuItem.Id)"
-                              ParentKey="@nameof(MenuItem.ParentId)" />
+                              ParentKey="@nameof(MenuItem.ParentId)"
+                              Name="@nameof(MenuItem.Code)" />
     </DataMappings>
 </DxToolbar>
 
@@ -39,41 +41,41 @@
 @code {
     string lastClicked = "—";
 
-    record MenuItem(int Id, int? ParentId, string Label);
+    record MenuItem(int Id, int? ParentId, string Code, string Label);
 
     List<MenuItem> menuItems = new() {
         // Root items
-        new(1,  null, "File"),
-        new(2,  null, "Edit"),
-        new(3,  null, "View"),
-        new(10, null, "Help"),
+        new(1, null, "file", "File"),
+        new(2, null, "edit", "Edit"),
+        new(3, null, "view", "View"),
+        new(10, null, "help", "Help"),
 
         // File children
-        new(11, 1, "New"),
-        new(12, 1, "Open"),
-        new(13, 1, "Save"),
-        new(14, 1, "Save As"),
-        new(15, 1, "Close"),
+        new(11, 1, "new", "New"),
+        new(12, 1, "open", "Open"),
+        new(13, 1, "save", "Save"),
+        new(14, 1, "save-as", "Save As"),
+        new(15, 1, "close", "Close"),
 
         // Edit children
-        new(21, 2, "Undo"),
-        new(22, 2, "Redo"),
-        new(23, 2, "Cut"),
-        new(24, 2, "Copy"),
-        new(25, 2, "Paste"),
+        new(21, 2, "undo", "Undo"),
+        new(22, 2, "redo", "Redo"),
+        new(23, 2, "cut", "Cut"),
+        new(24, 2, "copy", "Copy"),
+        new(25, 2, "paste", "Paste"),
 
         // View children
-        new(31, 3, "Zoom In"),
-        new(32, 3, "Zoom Out"),
-        new(33, 3, "Full Screen"),
+        new(31, 3, "zoom-in", "Zoom In"),
+        new(32, 3, "zoom-out", "Zoom Out"),
+        new(33, 3, "full-screen", "Full Screen"),
 
         // Help children
-        new(41, 10, "Documentation"),
-        new(42, 10, "About"),
+        new(41, 10, "documentation", "Documentation"),
+        new(42, 10, "about", "About"),
     };
 
     void OnItemClick(ToolbarItemClickEventArgs e) {
-        // e.ItemName corresponds to the Key field value as a string
+        // e.ItemName is the value of the field mapped to DxToolbarDataMapping.Name (not Key)
         lastClicked = e.ItemName ?? "unknown";
     }
 }

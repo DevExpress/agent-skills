@@ -1,12 +1,14 @@
 # Getting Started — Tab Control
 
-This guide walks through adding the DevExpress `DXTabControl` to a .NET 8+ WPF project. The critical step is hosting the control inside `dx:ThemedWindow` — not a plain `Window`. Without `ThemedWindow`, you'll get visual artifacts (double title bar, mismatched colors between the title bar and the tab strip, broken hit-testing for left/right control box areas).
+This guide walks through adding the DevExpress `DXTabControl` to a .NET WPF project. The critical step is hosting the control inside `dx:ThemedWindow` — not a plain `Window`. Without `ThemedWindow`, you'll get visual artifacts (double title bar, mismatched colors between the title bar and the tab strip, broken hit-testing for left/right control box areas).
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Install NuGet Packages
 
@@ -26,7 +28,7 @@ dotnet add package DevExpress.Wpf.Core
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>

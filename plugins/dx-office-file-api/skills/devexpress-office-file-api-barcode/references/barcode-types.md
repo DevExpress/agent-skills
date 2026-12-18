@@ -22,7 +22,7 @@ Use this when you need to:
 | GS1 Data Matrix | 2D / GS1 | `DataMatrixGS1Options` | GS1-compliant Data Matrix |
 | PDF417 | 2D | `PDF417Options` | Transport, ID cards, large data sets |
 | Aztec Code | 2D | `AztecCodeOptions` | Ticketing, logistics, no quiet zone needed |
-| Micro QR Code | 2D | `MicroQRCodeOptions` | Small labels (v26.1+) |
+| Micro QR Code | 2D | `MicroQRCodeOptions` | Small labels |
 | Intelligent Mail | 2D / Postal | `IntelligentMailOptions` | USPS mail sorting |
 | Code 128 | Linear | `Code128Options` | Alphanumeric; shipping, inventory |
 | Code 39 (USD-3) | Linear | `Code39Options` | Uppercase alphanumeric; general use |
@@ -97,7 +97,7 @@ using System.IO;
 
 var dmOptions = new DataMatrixOptions();
 dmOptions.ModuleSize = 5;
-dmOptions.Padding = new System.Drawing.Padding(5);
+dmOptions.Padding = new DevExpress.Docs.Padding(5);
 dmOptions.BorderWidth = 1;
 dmOptions.CompactionMode = DataMatrixCompactionMode.ASCII;
 
@@ -129,7 +129,7 @@ pdf417Options.TruncateSymbol = false;
 pdf417Options.ErrorCorrectionLevel = PDF417ErrorCorrectionLevel.Level2;
 pdf417Options.BackColor = Color.White;
 pdf417Options.ShowText = false;
-pdf417Options.Padding = new System.Drawing.Padding(5);
+pdf417Options.Padding = new DevExpress.Docs.Padding(5);
 pdf417Options.BorderWidth = 1;
 pdf417Options.BorderColor = Color.Blue;
 
@@ -174,14 +174,17 @@ GS1 QR Code is a QR Code variant conforming to the GS1 General Specification for
 
 ```csharp
 var gs1QrOptions = new QRCodeGS1Options();
-gs1QrOptions.FNC1Substitute = "#";    // FNC1 separator character
+gs1QrOptions.FNC1Substitute = "#";    // FNC1 separator character (the default)
 gs1QrOptions.ErrorCorrectionLevel = QRCodeErrorCorrectionLevel.M;
 gs1QrOptions.ModuleSize = 3f;
 
 using var stream = new FileStream("gs1qr.png", FileMode.Create, FileAccess.Write);
 using var generator = new BarcodeGenerator(gs1QrOptions);
-generator.Export("(01)00123456789012(17)250101(10)ABC123", stream, DXImageFormat.Png);
+// (01) GTIN, (17) expiry, (10) batch: no parentheses in the data
+generator.Export("0100123456789012" + "17250101" + "10ABC123", stream, DXImageFormat.Png);
 ```
+
+The data is a GS1 element string, not the human-readable `(01)…` form. See [GS1 Element Strings](#gs1-element-strings).
 
 ### EPC QR Code
 
@@ -192,18 +195,21 @@ var epcOptions = new QRCodeEPCOptions();
 epcOptions.BeneficiaryName = "Example GmbH";
 epcOptions.IBAN = "DE89370400440532013000";
 epcOptions.BIC = "COBADEFFXXX";
-epcOptions.TransferAmount = 100.00m;
+epcOptions.TransferAmount = 100.00; // Type: double? (nullable), not decimal
 epcOptions.RemittanceInformation = "Invoice 2025-001";
-epcOptions.ErrorCorrectionLevel = QRCodeErrorCorrectionLevel.M;
+// No ErrorCorrectionLevel property: the EPC standard fixes the level at M
 
 using var stream = new FileStream("epc_qr.png", FileMode.Create, FileAccess.Write);
 using var generator = new BarcodeGenerator(epcOptions);
-generator.Export(string.Empty, stream, DXImageFormat.Png);
+// The payload comes from the payment fields. An empty or other text throws ArgumentException.
+generator.Export(epcOptions.GetStringData(), stream, DXImageFormat.Png);
 ```
+
+Pass the IBAN without spaces.
 
 ### Micro QR Code
 
-> This barcode type requires DevExpress v26.1+. Reference to be added in a future update.
+See [Micro QR Code](new-barcode-api.md#micro-qr-code).
 
 ---
 
@@ -223,7 +229,7 @@ var code128Options = new Code128Options();
 code128Options.ShowText = true;
 code128Options.Charset = Code128CharacterSet.CharsetB;
 code128Options.AddLeadingZero = true;
-code128Options.Padding = new System.Drawing.Padding(5);
+code128Options.Padding = new DevExpress.Docs.Padding(5);
 code128Options.BorderWidth = 1;
 
 using var stream = new FileStream("code128.png", FileMode.Create, FileAccess.Write);
@@ -235,7 +241,7 @@ generator.Export("Code128 Sample", stream, DXImageFormat.Png);
 
 | Property | Description |
 |----------|-------------|
-| `Charset` | Character set (Auto, CharsetA, CharsetB, CharsetC) |
+| `Charset` | Character set: `Code128CharacterSet.CharsetAuto`, `CharsetA`, `CharsetB`, `CharsetC` |
 | `AddLeadingZero` | Prepend a leading zero to odd-length data |
 | `FNC1Substitute` | Placeholder character for FNC1 |
 | `FNC2Substitute` | Placeholder character for FNC2 |
@@ -248,8 +254,8 @@ generator.Export("Code128 Sample", stream, DXImageFormat.Png);
 
 GS1 barcodes encode data using standardized GS1 Application Identifiers (AIs). Use them in supply chain, retail, and healthcare workflows.
 
-- **EAN-13 / EAN-8**: Standard retail barcodes. Options classes: `EAN13Options`, `EAN8Options`. No symbology-specific options (data must be exactly 12 or 7 digits; check digit is appended automatically).
-- **EAN-128 (UCC)**: GS1-compliant serial shipping. Options class: `EAN128Options`. Supports `FNC1Substitute` for AI separation.
+- **EAN-13 / EAN-8**: Standard retail barcodes. Options classes: `EAN13Options`, `EAN8Options`. No symbology-specific options. Pass 12 or 7 digits; the check digit is calculated and appended. If you pass 13 or 8 digits, the last digit is replaced with the calculated check digit without an error, so validate the check digit yourself when a wrong one must be rejected.
+- **EAN-128 (UCC) / GS1-128**: GS1-compliant serial shipping. Options class: `EAN128Options`. Supports `FNC1Substitute` for AI separation.
 - **UPC-A**: 12-digit US retail. Options class: `UPCAOptions`.
 - **UPC-E0 / UPC-E1**: Compact 6-digit UPC. Options classes: `UPCE0Options`, `UPCE1Options`.
 - **GS1 DataBar**: Encodes 14-digit GTINs; supported variants (Omnidirectional, Stacked, Truncated, Limited, Expanded) via `DataBarOptions.DataBarType`.
@@ -269,6 +275,38 @@ using var stream = new FileStream("ean13.png", FileMode.Create, FileAccess.Write
 using var generator = new BarcodeGenerator(ean13Options);
 // Provide exactly 12 digits; check digit is added automatically
 generator.Export("590123412345", stream, DXImageFormat.Png);
+```
+
+### GS1 Element Strings
+
+`EAN128Options`, `DataMatrixGS1Options`, and `QRCodeGS1Options` encode the text exactly as given, so pass a GS1 element string:
+
+- **No parentheses.** `(01)` is the human-readable form printed under the barcode. Passed as data, the parentheses are encoded as characters and GS1 scanners reject the barcode.
+- **AI, then value.** Write each Application Identifier directly followed by its value: `01` + 14-digit GTIN.
+- **Separate variable-length values.** After a variable-length value that is not the last one, add the FNC1 separator: the `FNC1Substitute` character, `#` by default. Fixed-length values need no separator, so putting the variable-length value last avoids one.
+- **Leading FNC1 is automatic.** The GS1 options classes start the symbol with FNC1; a leading `#` is not required.
+
+| AI | Meaning | Length |
+|----|---------|--------|
+| `00` | SSCC (serial shipping container code) | Fixed, 18 digits |
+| `01` | GTIN of the trade item | Fixed, 14 digits |
+| `02` | GTIN of the trade items contained in a logistic unit | Fixed, 14 digits |
+| `11`, `13`, `15`, `17` | Production, packaging, best before, expiry date (YYMMDD) | Fixed, 6 digits |
+| `10` | Batch or lot number | Variable, up to 20 characters |
+| `21` | Serial number | Variable, up to 20 characters |
+| `37` | Count of trade items | Variable, up to 8 digits |
+| `400` | Customer purchase order number | Variable, up to 30 characters |
+
+```csharp
+// GS1-128: (01) GTIN, (10) batch, (15) best before.
+// The batch is variable-length and not last, so '#' (FNC1) ends it.
+var gs1128Options = new EAN128Options();
+gs1128Options.FNC1Substitute = "#";
+gs1128Options.ShowText = true;
+
+using var stream = new FileStream("gs1-128.png", FileMode.Create, FileAccess.Write);
+using var generator = new BarcodeGenerator(gs1128Options);
+generator.Export("01" + "00123456789012" + "10" + "B-7731" + "#" + "15" + "270630", stream, DXImageFormat.Png);
 ```
 
 ---

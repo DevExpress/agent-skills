@@ -1,15 +1,17 @@
 # Getting Started — WinForms AIChatControl (DevExpress v26.1)
 
-> **.NET Framework?** `AIChatControl` is **.NET 8+ only**. See [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md) for why and for the alternative approach.
+> **.NET Framework?** `AIChatControl` is **not available** on .NET Framework. See [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md) for why and for the alternative approach.
 
 ## Requirements
 
 | Requirement | Detail |
 |---|---|
-| Target framework | **.NET 8+** only (no .NET Framework support) |
+| Target framework | **.NET 10+** (DevExpress v26.2+; .NET 8+ for earlier versions); no .NET Framework support |
 | Project SDK | `Microsoft.NET.Sdk.Razor` |
 | Subscription | Universal, DXperience, or ASP.NET & Blazor |
 | Runtime dependency | WebView2 (built into Windows 11; must be distributed for Windows 10 / Server) |
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ---
 
@@ -336,7 +338,7 @@ aiChatControl2.ChatResponseProviderServiceKey = "ollamaAiProviderServiceKey";
 | `WebView2RuntimeNotFoundException` | WebView2 not installed on the target OS | Windows 11 ships WebView2; for Windows 10 / Server, distribute the WebView2 runtime — see [MS docs](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) |
 | "No registered service of type IChatClient" | AI client not registered, or `ChatResponseProviderServiceKey` mismatch | Verify `AIExtensionsContainerDesktop.Default.RegisterChatClient()` is called before `Application.Run()`, or that `ChatResponseProviderServiceKey` matches a registered provider key |
 | Build error: Razor components not found | Project SDK not updated | Change `.csproj` first line to `<Project Sdk="Microsoft.NET.Sdk.Razor">` |
-| Control targets .NET Framework | `AIChatControl` requires .NET 8+ | For .NET Framework, use the native chat example with `GridControl` + `HtmlContentControl` — see [GitHub example](https://github.com/DevExpress-Examples/winforms-chat-for-net-framework) |
+| Control targets .NET Framework | `AIChatControl` requires .NET, not .NET Framework | For .NET Framework, use the native chat example with `GridControl` + `HtmlContentControl` — see [GitHub example](https://github.com/DevExpress-Examples/winforms-chat-for-net-framework) |
 | Markdown not rendered | `ContentFormat` not set | Set `aiChatControl1.ContentFormat = ResponseContentFormat.Markdown` and handle `MarkdownConvert` |
 | XSS risk in Markdown output | AI content injected unsanitized | Always use `HtmlSanitizer` or equivalent before assigning `e.HtmlText` |
 

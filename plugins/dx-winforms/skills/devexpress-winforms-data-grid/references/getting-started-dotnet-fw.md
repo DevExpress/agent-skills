@@ -1,13 +1,15 @@
 # Getting Started with the DevExpress WinForms Data Grid (.NET Framework 4.6.2+)
 
-This guide is for **.NET Framework** projects. For .NET 8+, see [getting-started.md](getting-started.md). Once the project is configured, every other reference in this skill applies identically to both target frameworks.
+This guide is for **.NET Framework** projects. For .NET 10+, see [getting-started.md](getting-started.md). Once the project is configured, every other reference in this skill applies identically to both target frameworks.
 
 ## System Requirements
 
 - .NET Framework 4.6.2 or newer (Windows)
-- Visual Studio 2022+ (2019 also supported)
+- Visual Studio 2022+
 - DevExpress WinForms subscription via the [Unified Component Installer](https://www.devexpress.com/Products/Try/), or DevExpress packages from nuget.org
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new .NET Framework project, target 4.6.2+ and use DevExpress `26.2.*`.
 
 ## Install the NuGet Packages
 
@@ -24,18 +26,18 @@ Install-Package DevExpress.Win.Grid
 
 ## Setup (.NET Framework)
 
-The form is authored exactly as on .NET 8+ — see [Minimal Example](#minimal-example) below and [getting-started.md](getting-started.md).
+The form is authored exactly as on .NET 10+ — see [Minimal Example](#minimal-example) below and [getting-started.md](getting-started.md).
 
 > **Typed DataSets** are available in .NET Framework projects — and *not* in .NET SDK projects. If you need a typed dataset for a .NET project, generate it in a .NET Framework project and add the files to the .NET project (see the Constraints in SKILL.md).
 
 ## Required Assemblies (Manual Reference)
 
-Prefer the NuGet packages (they pull all dependencies). If you reference assemblies directly, add (replace `26.1` with your version):
+Prefer the NuGet packages (they pull all dependencies). If you reference assemblies directly, add (replace `26.2` with your version):
 
-- `DevExpress.XtraGrid.v26.1.dll` (the control and all views)
-- `DevExpress.XtraTreeList.v26.1.dll` (only if you use the TreeList)
-- `DevExpress.XtraEditors.v26.1.dll`, `DevExpress.Utils.v26.1.dll`, `DevExpress.Data.v26.1.dll` (core dependencies)
-- `DevExpress.Printing.v26.1.Core.dll` (only for print / export)
+- `DevExpress.XtraGrid.v26.2.dll` (the control and all views)
+- `DevExpress.XtraTreeList.v26.2.dll` (only if you use the TreeList)
+- `DevExpress.XtraEditors.v26.2.dll`, `DevExpress.Utils.v26.2.dll`, `DevExpress.Data.v26.2.dll` (core dependencies)
+- `DevExpress.Printing.v26.2.Core.dll` (only for print / export)
 
 ## Minimal Example
 

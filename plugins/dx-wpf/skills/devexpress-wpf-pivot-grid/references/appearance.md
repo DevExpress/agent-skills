@@ -173,7 +173,7 @@ public class CellTemplateSelector : DataTemplateSelector {
     </local:CellTemplateSelector>
 </Window.Resources>
 
-<dxpg:PivotGridControl FieldCellTemplateSelector="{StaticResource cellTplSelector}" .../>
+<dxpg:PivotGridControl FieldCellTemplateSelector="{StaticResource cellTplSelector}" ... />
 ```
 
 ## Common Patterns

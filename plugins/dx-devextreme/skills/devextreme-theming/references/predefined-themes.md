@@ -43,6 +43,10 @@ DevExtreme ships prebuilt CSS files in `node_modules/devextreme/dist/css/`.
 
 > For Fluent themes, export the archive from ThemeBuilder — the icon assets must be placed alongside the CSS file.
 
+### Fluent Next Themes (26.2+)
+
+Fluent Next stylesheets (for example `dx.fluent-next.blue.light.css`), theme names, accent colors, light and dark modes and Design System variables are in [fluent-next.md](fluent-next.md).
+
 ---
 
 ## Applying a Theme
@@ -57,8 +61,8 @@ Add a stylesheet link in `<head>`. Use local files (npm) or CDN.
     <!-- From npm -->
     <link rel="stylesheet" href="node_modules/devextreme/dist/css/dx.light.css" />
 
-    <!-- or from CDN -->
-    <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/26.1.0/css/dx.material.blue.light.css" />
+    <!-- or from CDN; {version} = the exact devextreme version the project uses (package.json), for example 26.2.3 -->
+    <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/{version}/css/dx.material.blue.light.css" />
 </head>
 ```
 

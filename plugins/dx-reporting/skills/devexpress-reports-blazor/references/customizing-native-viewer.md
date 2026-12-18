@@ -36,6 +36,7 @@ Handle `OnCustomizeToolbar` to add new items to the toolbar. The callback receiv
 @using DevExpress.Blazor.Reporting
 @using DevExpress.Blazor.Reporting.Models
 @using DevExpress.XtraReports.UI
+@using DevExpress.Images.Blazor
 
 <div @ref="viewerContainer" style="width: 100%; height: 1000px;">
     <DxReportViewer @ref="reportViewer"
@@ -50,7 +51,8 @@ Handle `OnCustomizeToolbar` to add new items to the toolbar. The callback receiv
 
     void OnCustomizeToolbar(ToolbarModel toolbarModel) {
         toolbarModel.AllItems.Add(new ToolbarItem {
-            IconCssClass = "oi oi-fullscreen-enter",
+            // An icon from the DevExpress Icon Library (the DevExpress.Images.Blazor NuGet package)
+            IconUrl = Icons.FullScreenMaximize.PaletteNeutral,
             Text = "Full Screen",
             AdaptiveText = "Full Screen",
             AdaptivePriority = 1,
@@ -61,6 +63,11 @@ Handle `OnCustomizeToolbar` to add new items to the toolbar. The callback receiv
     }
 }
 ```
+
+Toolbar item icon properties:
+
+- `IconUrl` — an icon from the DevExpress Icon Library (install `DevExpress.Images.Blazor` and add `@using DevExpress.Images.Blazor`) or a URL to an image file.
+- `IconCssClass` — a CSS class that styles the `IconUrl` icon (for example, sets its color). Without `IconUrl`, it can reference an icon-font class; prefer `IconUrl` with the Icon Library.
 
 ### Hide a Toolbar Item by ID
 
@@ -117,7 +124,7 @@ Use `ExportModel.AvailableFormats` to restrict which formats appear in the Expor
 @code {
     DxReportViewer reportViewer;
     XtraReport Report = new SalesReport();
-    string[] formats = new string[] { "PDF", "Image" };
+    string[] formats = new string[] { "Pdf", "Image" };
 
     protected override void OnAfterRender(bool firstRender) {
         if (firstRender) {
@@ -127,7 +134,7 @@ Use `ExportModel.AvailableFormats` to restrict which formats appear in the Expor
 }
 ```
 
-**Available format names** (string): `"CSV"`, `"DOCX"`, `"HTML"`, `"Image"`, `"MHT"`, `"PDF"`, `"RTF"`, `"Text"`, `"XLS"`, `"XLSX"`.
+**Format names** (`item.Name`, case-sensitive): `"Pdf"`, `"Xls"`, `"Xlsx"`, `"Rtf"`, `"Mht"`, `"Html"`, `"Txt"`, `"Csv"`, `"Image"`, `"Docx"`.
 
 ---
 

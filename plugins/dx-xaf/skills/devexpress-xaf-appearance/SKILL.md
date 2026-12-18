@@ -1,12 +1,11 @@
 ---
-name: devexpress-xaf-appearance
-description: >-
-  XAF Conditional Appearance module for dynamic UI styling. Covers AppearanceAttribute for controlling FontColor, BackColor, FontStyle, Enabled, and Visibility on UI elements, AppearanceItemType (ViewItem, Action, LayoutItem), TargetItems, Context (ListView, DetailView, Any), Criteria-based and Method-based rules, Priority, supported UI elements matrix (grid cells, property editors in DetailView, static text, layout items, layout groups, actions), AppearanceController events (AppearanceApplied, CustomApplyAppearance, CollectAppearanceRules), IAppearanceFormat/IAppearanceEnabled/IAppearanceVisibility interfaces, and AddConditionalAppearance builder method.
-compatibility: Requires .NET 8+ (XAF v26.1). NuGet package DevExpress.ExpressApp.ConditionalAppearance.
+name: "devexpress-xaf-appearance"
+description: "XAF Conditional Appearance module for dynamic UI styling. Covers AppearanceAttribute for controlling FontColor, BackColor, FontStyle, Enabled, and Visibility on UI elements, AppearanceItemType (ViewItem, Action, LayoutItem), TargetItems, Context (ListView, DetailView, Any), Criteria-based and Method-based rules, Priority, supported UI elements matrix (grid cells, property editors in DetailView, static text, layout items, layout groups, actions), AppearanceController events (AppearanceApplied, CustomApplyAppearance, CollectAppearanceRules), IAppearanceFormat/IAppearanceEnabled/IAppearanceVisibility interfaces, and AddConditionalAppearance builder method."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet package DevExpress.ExpressApp.ConditionalAppearance."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: d3734195aab7570aa015997a2feb349e3ebb34fa
+  source-commit: "d3734195aab7570aa015997a2feb349e3ebb34fa"
 ---
 
 # DevExpress XAF — Conditional Appearance

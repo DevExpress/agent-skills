@@ -43,11 +43,11 @@ For sidebars where the menu structure is fixed, defining items in XAML is the cl
 
 `AccordionItem` is its own container — children go directly inside as elements. Use `Header` for the caption (or any `UIElement`) and `Glyph` for the icon.
 
-Add commands or events as you'd expect:
+Run an action with the item's `Command` property (`AccordionItem` has no `Click` event; to react in code-behind, handle `AccordionControl.SelectedItemChanged`):
 
 ```xaml
 <dxa:AccordionItem Header="Save" Glyph="..."
-                   Click="OnSaveClick"/>
+                   Command="{Binding SaveCommand}"/>
 ```
 
 Items are also reachable from code through `AccordionControl.Items` (root) and `AccordionItem.Items` (children).

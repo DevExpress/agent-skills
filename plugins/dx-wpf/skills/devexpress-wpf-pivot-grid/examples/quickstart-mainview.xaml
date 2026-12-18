@@ -1,6 +1,6 @@
 <!--
   Quickstart MainView for the DevExpress WPF Pivot Grid.
-  Drop this into a new WPF .NET 8 project after adding the
+  Drop this into a new WPF .NET 10 project after adding the
   DevExpress.Wpf.PivotGrid NuGet package.
 
   Note: PivotGrid uses xmlns:dxpg (not dxg). The control is configured

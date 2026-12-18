@@ -1,15 +1,18 @@
 ---
-name: devexpress-office-file-api-pdf
-description: Build .NET applications with the DevExpress PDF Document API for creating, reading, editing, merging, signing, and extracting content from PDF files programmatically. Use when working with PDF documents, PDF generation, PDF graphics API, interactive PDF forms, digital signatures, PDF/A compliance, text extraction, image extraction, PDF merging/splitting, bookmarks, hyperlinks, annotations, or XMP metadata. Also use when someone mentions "DevExpress PDF", "PdfDocumentProcessor", "PdfGraphics", "DevExpress.Pdf", "create PDF in C#", "merge PDF .NET", "sign PDF", "extract text from PDF", or asks about any PDF automation with DevExpress. Covers both .NET and .NET Framework.
+name: "devexpress-office-file-api-pdf"
+description: "Build .NET applications with the DevExpress PDF Document API (PdfDocumentProcessor) for creating, reading, editing, merging, splitting, signing, and extracting content from PDF files programmatically. Use when working with PDF generation, the PDF graphics API, filling or flattening PDF forms, password protection and permissions, digital and certifying signatures, redaction, watermarks and stamps, PDF/A conversion, ZUGFeRD/Factur-X e-invoices, rendering PDF pages to images or thumbnails, bookmarks and splitting by chapters, text and image extraction, annotations, or XMP metadata. Also use when someone mentions \"DevExpress PDF\", \"PdfDocumentProcessor\", \"PdfGraphics\", \"DevExpress.Pdf\", \"create PDF in C#\", \"merge PDF .NET\", \"sign PDF\", \"extract text from PDF\", or asks about any PDF automation with DevExpress. Covers both .NET and .NET Framework."
+compatibility: "Requires .NET 10+ or .NET Framework 4.6.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: ed145afcf2b6422fb9b2dd475324ed80ed62ee4d
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "ed145afcf2b6422fb9b2dd475324ed80ed62ee4d"
 ---
 
 # DevExpress PDF Document API
 
 The PDF Document API is a non-visual .NET library for creating, loading, editing, merging, splitting, signing, and extracting content from PDF documents — without requiring Adobe Acrobat. It supports both new document generation via a graphics API and processing of existing PDFs through `PdfDocumentProcessor`. Features include interactive AcroForm fields, digital signatures (PKCS#7, PAdES), password protection, annotations, bookmarks, hyperlinks, content extraction, and XMP metadata management.
+
+> **Stay on the project's API.** When the project already uses `PdfDocumentProcessor`, implement the task with this API: PDF/A conversion, ZUGFeRD, rendering, signing, certification, redaction and bookmarks are all covered here. Add `DevExpress.Docs.Pdf` only when the developer asks for the new API.
 
 ## When to Use This Skill
 
@@ -28,7 +31,11 @@ Use this skill when you need to:
 - Add annotations (highlight, underline, sticky notes, redaction) to pages
 - Add bookmarks, hyperlinks, and file attachments
 - Extract text (with word coordinates), search text, or extract images from PDF pages
-- Convert PDFs to PDF/A-1b, PDF/A-2b, PDF/A-3b compliance
+- Convert existing PDFs to PDF/A-1b, PDF/A-2b, PDF/A-3b (`PdfDocumentConverter`)
+- Attach a ZUGFeRD / Factur-X invoice XML (`PdfDocument.AttachZugferdInvoice`)
+- Render pages to images (PNG thumbnails, previews) at a given DPI
+- Read bookmarks and split a document by chapters
+- Certify a document with a signature that allows no further changes
 - Read and write XMP metadata packets
 - Print PDFs with custom printer settings
 
@@ -39,13 +46,13 @@ Use this skill when you need to:
 | Package | Purpose |
 |---------|---------|
 | `DevExpress.Document.Processor` | Core PDF processing: create, load, edit, merge, sign, extract |
-| `DevExpress.Pdf.SkiaRenderer` | Cross-platform rendering and image export (.NET 8+) |
+| `DevExpress.Pdf.SkiaRenderer` | Cross-platform rendering and image export (.NET 10+) |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Document.Processor
-dotnet add package DevExpress.Pdf.SkiaRenderer  # For rendering/export on .NET 8+
+dotnet add package DevExpress.Pdf.SkiaRenderer  # For rendering/export on .NET 10+
 ```
 
 ### .NET Framework (4.6.2+)
@@ -71,7 +78,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Creating new or adding to existing?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, WinForms, WPF, or something else?
 
@@ -125,7 +132,7 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 Refer to [references/getting-started.md](references/getting-started.md)
 
 When you need to:
-- Set up the PDF Document API for the first time (.NET 8+)
+- Set up the PDF Document API for the first time (.NET 10+)
 - Install NuGet packages and configure your project
 - Create your first PDF document
 - Load, modify, and save an existing PDF
@@ -167,7 +174,9 @@ When you need to:
 - Add, insert, copy, or delete pages
 - Rotate or resize pages
 - Scale, rotate, or offset page content
-- Convert to PDF/A-2b or PDF/A-3b
+- Convert an existing PDF to PDF/A (`PdfDocumentConverter`)
+- Read bookmarks, get their page numbers, and split a document by chapters
+- Attach a ZUGFeRD / Factur-X invoice
 - Optimize file size with object streams
 
 ### Interactive Forms
@@ -175,7 +184,7 @@ Refer to [references/interactive-forms.md](references/interactive-forms.md)
 
 When you need to:
 - Create text boxes, check boxes, combo boxes, list boxes, radio groups, or signature fields
-- Read or write field values in an existing form
+- Read or write field values in an existing form (pick the facade that matches each field type)
 - Change form field appearance properties
 - Flatten a form (bake fields into page content)
 - Import/export AcroForm data
@@ -188,6 +197,7 @@ When you need to:
 - Protect a PDF with an owner password and restrict permissions (printing, copying, editing)
 - Apply a PKCS#7 or PAdES digital signature using a PFX certificate
 - Apply signatures with timestamps (TSA)
+- Certify a document (`PdfSignatureBuilder.CertificationLevel`)
 - Validate or verify existing signatures
 - Use deferred or external signing (Azure Key Vault, hardware tokens)
 
@@ -199,6 +209,7 @@ When you need to:
 - Search for a text string and get word/character coordinates
 - Extract embedded images from pages
 - Get word bounding boxes in page coordinates
+- Render a page to an image (`CreateDXBitmap`) at a given DPI
 
 ### Annotations
 Refer to [references/annotations.md](references/annotations.md)
@@ -210,11 +221,9 @@ When you need to:
 - Edit, flatten, or remove annotations
 - Add comments or reviews to annotations
 
-### New PDF Document API (CTP — v26.1+)
+### New PDF Document API
 
-> **CTP Warning**: The new `DevExpress.Docs.Pdf` namespace is a Community Technology Preview. Do not use in mission-critical production applications.
-
-A separate, object-oriented PDF API (`PdfDocument`, `Page`, fragment-based content model) is available as a CTP alongside this legacy API. Both can coexist in one project. Use the **devexpress-pdf-new** skill for the new API.
+A separate, object-oriented PDF API (`DevExpress.Docs.Pdf`: `PdfDocument`, `Page`, fragment-based content model) is production-ready and can coexist with this legacy API in one project. Use the **devexpress-office-file-api-pdf-new** skill for the new API.
 
 ## Quick Start Example
 
@@ -238,19 +247,15 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
             new RectangleF(30, 30, 540, 60));
 
         // Draw title text in white
-        using (DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold))
-        {
-            graph.DrawString("DevExpress PDF Report", titleFont,
-                new DXSolidBrush(Color.White), 40, 45);
-        }
+        DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold);
+        graph.DrawString("DevExpress PDF Report", titleFont,
+            new DXSolidBrush(Color.White), 40, 45);
 
         // Draw body text in black
-        using (DXFont bodyFont = new DXFont("Arial", 11))
-        {
-            graph.DrawString(
-                "This document was generated programmatically with the DevExpress PDF Document API.",
-                bodyFont, new DXSolidBrush(Color.Black), 30, 120);
-        }
+        DXFont bodyFont = new DXFont("Arial", 11);
+        graph.DrawString(
+            "This document was generated programmatically with the DevExpress PDF Document API.",
+            bodyFont, new DXSolidBrush(Color.Black), 30, 120);
 
         // Render the page (Letter size = 612 x 792 points)
         processor.RenderNewPage(PdfPaperSize.Letter, graph);
@@ -282,9 +287,9 @@ Creates a single-page Letter-size PDF with a blue banner, white title text, and 
 | `CreateGraphicsWorldSystem()` | `PdfGraphics` | Create graphics in world coordinate system |
 | `Document` | `PdfDocument` | Access raw document model (pages, metadata) |
 | `DocumentFacade` | `PdfDocumentFacade` | High-level facade for annotations, forms, layers |
-| `FindText(textToFind)` | `PdfTextSearchResults` | Search text across all pages |
-| `GetText(pageNumber)` | `IList<PdfWord>` | Get words from a page with coordinates |
-| `GetDXImages(pageNumber)` | `IList<DXImage>` | Extract images from a page |
+| `FindText(text, parameters)` | `PdfTextSearchResults` | Find the next match; repeat while `Status == Found` |
+| `GetPageText(pageNumber)` / `NextWord()` | `string` / `PdfPageWord` | Get page text / walk words with coordinates |
+| `GetDXImages(PdfDocumentArea)` | `IList<DXBitmap>` | Extract images from a page area |
 | `Print(printerSettings)` | `void` | Print the document |
 
 ### PdfGraphics
@@ -348,9 +353,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     PdfPage firstPage = processor.Document.Pages[0];
     using (PdfGraphics graphics = processor.CreateGraphicsPageSystem())
     {
-        using (DXFont font = new DXFont("Arial", 14))
-            graphics.DrawString("CONFIDENTIAL", font,
-                new DXSolidBrush(Color.Red), 200, 400);
+        DXFont font = new DXFont("Arial", 14);
+        graphics.DrawString("CONFIDENTIAL", font,
+            new DXSolidBrush(Color.Red), 200, 400);
         graphics.AddToPageForeground(firstPage);
     }
     processor.SaveDocument("output.pdf");
@@ -361,11 +366,13 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
 | Symptom | Cause | Solution |
 |---------|-------|----------|
-| `FileNotFoundException` for SkiaSharp | Missing renderer package on .NET 8+ | Add `DevExpress.Pdf.SkiaRenderer` NuGet package |
+| `FileNotFoundException` for SkiaSharp | Missing renderer package on Linux or macOS | Add `DevExpress.Pdf.SkiaRenderer` NuGet package |
 | PDF opens but shows blank pages | Graphics rendered but `RenderNewPage` not called | Always call `RenderNewPage` after drawing into a `PdfGraphics` from `CreateGraphicsPageSystem` |
 | `No usable version of ICU` on Linux | Missing ICU library | Set env variable: `export DXEXPORT_ICU_VERSION_OVERRIDE=65.1` (or current version) |
-| Page origin confusion | Wrong coordinate system selected | Page system: origin bottom-left, Y up. World system: origin top-left, Y down (96 DPI). Choose the correct `CreateGraphics*System` method. |
-| Version mismatch build error | Mixed DevExpress package versions | Ensure all DX NuGet packages use the exact same version (e.g., all 25.2.x) |
+| Page origin confusion | Wrong coordinate system selected | Page system: origin bottom-left, Y up. World system: origin top-left, Y down. Both measure in points (1/72 in). Choose the correct `CreateGraphics*System` method. |
+| Form field keeps its old value, no error | `GetTextFormField` (or another typed getter) returned `null` because the field has a different type | Get the field with `GetFormField(name)` and switch on its facade type (`PdfTextFormFieldFacade`, `PdfComboBoxFormFieldFacade`, ...), or check `field.Type`. Treat a `null` result as an error. |
+| Preview image is tiny | `CreateDXBitmap(page, 150)` treats 150 as the largest edge in pixels | For a DPI, pass `PdfPageRenderingParameters.CreateWithResolution(150)` |
+| Version mismatch build error | Mixed DevExpress package versions | Ensure all DX NuGet packages use the exact same version (e.g., all 26.2.x) |
 | License error at runtime | Missing DevExpress license | Register license key per the DevExpress installation guide |
 | PDF/A save fails | Transparency or non-embedded fonts in PDF/A-1b | Remove transparency; PDF/A-1b forbids transparency. Use PDF/A-2b for transparency support. |
 | Signature validation fails | Certificate not trusted | Add the certificate to the trusted store or pass it via `CertificateStoreProvider` |
@@ -376,15 +383,17 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 Follow these rules in every interaction:
 
 1. **Build verification**: After making changes, verify with `dotnet build`. Check for errors before reporting success.
-2. **NuGet packages**: Use `DevExpress.Document.Processor` for core processing, `DevExpress.Pdf.SkiaRenderer` for rendering on .NET 8+. Do not guess other package names.
+2. **NuGet packages**: Use `DevExpress.Document.Processor` for core processing, `DevExpress.Pdf.SkiaRenderer` for rendering on .NET 10+. Do not guess other package names.
 3. **Namespace imports**: Always include `using DevExpress.Pdf;` and `using DevExpress.Drawing;` when using `PdfGraphics`. Never assume they exist.
 4. **Version consistency**: All DevExpress packages must use the same version. Do not mix versions.
 5. **License**: DevExpress requires a valid license. Remind the developer if they encounter license errors.
 6. **No destructive changes**: Preserve existing code. Only add or modify what is necessary.
-7. **Framework detection**: Check .csproj for target framework. .NET Framework uses GDI+ (no SkiaRenderer). .NET 8+ requires SkiaRenderer for rendering/export.
-8. **Coordinate systems**: `CreateGraphicsPageSystem` uses page coordinates (origin bottom-left, Y increases upward). `CreateGraphicsWorldSystem` uses world coordinates (origin top-left, Y increases downward, 96 DPI default). Pick the right system and document the choice.
-9. **Dispose pattern**: Always use `using` blocks for `PdfDocumentProcessor`, `PdfGraphics`, `DXFont`, and `DXSolidBrush`. These objects hold unmanaged resources.
+7. **Framework detection**: Check .csproj for target framework. .NET Framework uses GDI+ (no SkiaRenderer). On .NET 10+, page rendering on Linux and macOS needs `DevExpress.Pdf.SkiaRenderer`; on Windows it renders without it.
+8. **Coordinate systems**: `CreateGraphicsPageSystem` uses page coordinates (origin bottom-left, Y increases upward). `CreateGraphicsWorldSystem` uses world coordinates (origin top-left, Y increases downward). Both measure in points (72 per inch). Pick the right system and document the choice.
+9. **Dispose pattern**: Always use `using` blocks for `PdfDocumentProcessor`, `PdfGraphics`, `DXSolidBrush`, and `DXPen`. These objects hold unmanaged resources. `DXFont` is not `IDisposable`: create it without `using`.
 10. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
+11. **Stay on `PdfDocumentProcessor`**: If the project uses this API, finish the task with it; do not switch to `DevExpress.Docs.Pdf` or add a second PDF library. See [New PDF Document API](#new-pdf-document-api).
+12. **Form fields by type**: Typed getters (`GetTextFormField`, `GetComboBoxFormField`, ...) return `null` when the field has another type. List fields with `GetFields()` (each has `FullName` and `Type`), use the getter that matches, and treat a `null` result as an error instead of skipping the value. An unknown name throws `KeyNotFoundException`.
 
 ## Using DevExpress Documentation MCP
 

@@ -1,6 +1,20 @@
 # Appointments — Blazor Scheduler
 
-Use this reference for appointment CRUD, recurring appointments, labels, and statuses.
+Use this reference for how users create and edit appointments, appointment CRUD events and code API, recurring appointments, labels, statuses, the compact form, and form layout items.
+
+## How Users Create and Edit Appointments
+
+Users create and edit appointments with **single clicks**. Describe the interaction like this:
+
+| User goal | Gesture |
+|---|---|
+| Create an appointment | **Click** an empty cell (drag across cells to span a longer interval) and release the mouse button — the compact form opens. The expand-arrows button opens the pop-up (detailed) form. |
+| See appointment details | **Click** the appointment — its tooltip opens. |
+| Edit an appointment | Click the appointment, then click **Edit** in the tooltip — the compact form opens. |
+| Delete an appointment | Click the appointment, then click **Delete** in the tooltip. |
+| Reschedule / resize | Drag the appointment, or (Day, Week, Work Week views) drag its top or bottom border. |
+
+Restrict these gestures with `AllowCreateAppointment`, `AllowEditAppointment`, `AllowDeleteAppointment` (all default to `true`). `AppointmentFormMode` (`SchedulerAppointmentFormMode`: `Both` (default), `CompactEditForm`, `EditForm`) selects which appointment form users get. `ShowAppointmentTooltip="false"` removes the tooltip.
 
 ## Appointment CRUD Events
 
@@ -21,7 +35,7 @@ Use this reference for appointment CRUD, recurring appointments, labels, and sta
 
 @code {
     List<AppointmentData> Appointments = new();
-    DxSchedulerDataStorage DataStorage;
+    DxSchedulerDataStorage DataStorage = null!;
 
     protected override void OnInitialized() {
         DataStorage = new DxSchedulerDataStorage {
@@ -44,8 +58,9 @@ Use this reference for appointment CRUD, recurring appointments, labels, and sta
 
     async Task OnInsert(SchedulerAppointmentOperationEventArgs e) {
         var appt = (AppointmentData)e.Appointment.SourceObject;
+        // In-memory sample only. With a database or service, use the key it returns: Max + 1 duplicates keys on concurrent inserts.
         appt.Id = Appointments.Count > 0 ? Appointments.Max(a => a.Id) + 1 : 1;
-        Appointments.Add(appt);
+        // The Scheduler adds the object to AppointmentsSource after this handler (unless e.Cancel is set).
     }
 
     async Task OnUpdate(SchedulerAppointmentOperationEventArgs e) {
@@ -54,10 +69,15 @@ Use this reference for appointment CRUD, recurring appointments, labels, and sta
     }
 
     async Task OnRemove(SchedulerAppointmentOperationEventArgs e) {
-        Appointments.Remove((AppointmentData)e.Appointment.SourceObject);
+        // The Scheduler removes the object from AppointmentsSource after this handler (unless e.Cancel is set).
+        // Delete the record in your database here, if you use one.
     }
 }
 ```
+
+The `*ing` events fire **before** the Scheduler changes `AppointmentsSource`; the matching `*ed` events (`AppointmentInserted`, `AppointmentUpdated`, `AppointmentRemoved`) fire after. Unless the operation is canceled, the Scheduler itself adds the new object to `AppointmentsSource`, applies the update, or removes the deleted object, so use the `*ing` handlers to validate, check that the current user may change the appointment, assign keys, call your service, and set `e.Cancel = true` on failure. A manual `Add` in a handler leaves the same object in the collection twice.
+
+In WebAssembly and Auto render modes, these handlers can run in the browser, so the server API they call must repeat the data and permission checks: see "Bind to a Web API Service" in [Bind Blazor Scheduler to Data](https://docs.devexpress.com/Blazor/404771) and [Validate User Input](https://docs.devexpress.com/Blazor/404263).
 
 ## SchedulerAppointmentOperationEventArgs Members
 
@@ -66,6 +86,15 @@ Use this reference for appointment CRUD, recurring appointments, labels, and sta
 | `Appointment` | `DxSchedulerAppointmentItem` | The appointment being operated on |
 | `Appointment.SourceObject` | `object` | The underlying data object — cast to your type |
 | `Cancel` | `bool` | Set to `true` to prevent the operation |
+
+## Managing Appointments in Code
+
+| Operation | Methods and properties | Events |
+|---|---|---|
+| Create | `DxSchedulerDataStorage.CreateAppointmentItem(bool)`, `DxScheduler.CreateAppointmentAsync(DateTime, DateTime, bool, object)`, `DxScheduler.SaveAppointmentAsync(DxSchedulerAppointmentItem)` | `AppointmentCreating`, `AppointmentCreated`, `AppointmentInserting`, `AppointmentInserted` |
+| Get and edit | `DxSchedulerDataStorage.GetAppointmentItemById(object)` | `AppointmentUpdating`, `AppointmentUpdated` |
+| Select | `DxScheduler.SelectedAppointment` | `SelectedAppointmentChanged` |
+| Remove | `DxSchedulerDataStorage.RemoveAppointment(DxSchedulerAppointmentItem)`, `DxScheduler.DeleteAppointmentAsync(DxSchedulerAppointmentItem)` | `AppointmentRemoving`, `AppointmentRemoved` |
 
 ## Recurring Appointments
 
@@ -169,46 +198,94 @@ If recurring appointments use time zones, map the source field with `DxScheduler
 
 ## Labels
 
-Add named labels with colors to appointments:
+Add named labels with colors to appointments: supply your own label objects through `AppointmentLabelsSource` and map their fields with `AppointmentLabelMappings`:
 
 ```csharp
+public class LabelData {
+    public int Id { get; set; }
+    public string? Caption { get; set; }
+    public System.Drawing.Color Color { get; set; }
+}
+
 DataStorage = new DxSchedulerDataStorage {
     // ...
-    AppointmentLabels = {
-        new DxSchedulerAppointmentLabelItem { Id = 1, Caption = "Important",  Color = System.Drawing.Color.Red },
-        new DxSchedulerAppointmentLabelItem { Id = 2, Caption = "Meeting",    Color = System.Drawing.Color.Blue },
-        new DxSchedulerAppointmentLabelItem { Id = 3, Caption = "Personal",   Color = System.Drawing.Color.Green },
+    AppointmentLabelsSource = new List<LabelData> {
+        new LabelData { Id = 1, Caption = "Important", Color = System.Drawing.Color.Red },
+        new LabelData { Id = 2, Caption = "Meeting",   Color = System.Drawing.Color.Blue },
+        new LabelData { Id = 3, Caption = "Personal",  Color = System.Drawing.Color.Green },
+    },
+    AppointmentLabelMappings = new DxSchedulerAppointmentLabelMappings {
+        Id = nameof(LabelData.Id),
+        Caption = nameof(LabelData.Caption),
+        Color = nameof(LabelData.Color)
+        // Or map CSS classes instead: BackgroundCssClass, TextCssClass
     }
 };
 ```
 
-Set the label on an appointment: set the `Label` field (mapped via `LabelId`) to the corresponding label `Id`.
+Set the label on an appointment: set the `Label` field (mapped via `LabelId`) to the corresponding label `Id`. If you do not specify a label source and mappings, the Scheduler uses its built-in labels.
 
 ## Statuses
 
-Add status indicators (free/busy/tentative):
+Add status indicators (free/busy/tentative) through `AppointmentStatusSource` and `AppointmentStatusMappings`:
 
 ```csharp
+public class StatusData {
+    public int Id { get; set; }
+    public string? Caption { get; set; }
+    public System.Drawing.Color Color { get; set; }
+}
+
 DataStorage = new DxSchedulerDataStorage {
     // ...
-    AppointmentStatuses = {
-        new DxSchedulerAppointmentStatusItem { Id = 0, Caption = "Free",      Color = System.Drawing.Color.LightGray },
-        new DxSchedulerAppointmentStatusItem { Id = 1, Caption = "Busy",      Color = System.Drawing.Color.DodgerBlue },
-        new DxSchedulerAppointmentStatusItem { Id = 2, Caption = "Tentative", Color = System.Drawing.Color.Gold },
+    AppointmentStatusSource = new List<StatusData> {
+        new StatusData { Id = 0, Caption = "Free",      Color = System.Drawing.Color.LightGray },
+        new StatusData { Id = 1, Caption = "Busy",      Color = System.Drawing.Color.DodgerBlue },
+        new StatusData { Id = 2, Caption = "Tentative", Color = System.Drawing.Color.Gold },
+    },
+    AppointmentStatusMappings = new DxSchedulerAppointmentStatusMappings {
+        Id = nameof(StatusData.Id),
+        Caption = nameof(StatusData.Caption),
+        Color = nameof(StatusData.Color)
+        // Or map a CSS class instead: CssClass
     }
 };
 ```
 
 ## Compact Form Settings
 
-Control the inline popup form behavior:
+`DxSchedulerCompactFormSettings` only configures the size and style of the compact form popup (`Width`, `Height`, `MinWidth`, `MinHeight`, `MaxWidth`, `MaxHeight`, `CssClass`). Place it inside `PopupSettings`:
 
 ```razor
 <DxScheduler DataStorage="@DataStorage">
-    <DxSchedulerWeekView />
-    <DxSchedulerCompactFormSettings ShowDescription="true"
-                                    ShowLocation="true"
-                                    ShowStatus="true"
-                                    ShowLabel="true" />
+    <Views>
+        <DxSchedulerWeekView />
+    </Views>
+    <PopupSettings>
+        <DxSchedulerCompactFormSettings Width="600px" MinHeight="350px" />
+    </PopupSettings>
 </DxScheduler>
 ```
+
+To choose which fields the compact form shows, declare `AppointmentCompactFormLayout` with the form layout items you need:
+
+```razor
+<DxScheduler DataStorage="@DataStorage">
+    <Views>
+        <DxSchedulerWeekView />
+    </Views>
+    <AppointmentCompactFormLayout Context="formInfo">
+        <DxSchedulerSubjectFormLayoutItem />
+        <DxSchedulerDescriptionFormLayoutItem />
+        <DxSchedulerLabelFormLayoutItem />
+    </AppointmentCompactFormLayout>
+</DxScheduler>
+```
+
+## Form Layout Items
+
+`AppointmentCompactFormLayout` and `AppointmentFormLayout` accept predefined layout items (`DxSchedulerSubjectFormLayoutItem`, `DxSchedulerStartDateFormLayoutItem`, `DxSchedulerDescriptionFormLayoutItem`, ...) and `DxSchedulerCustomFormLayoutItem` (content in its `Template`). All of them share these properties:
+
+`Caption`, `CaptionCssClass`, `CssClass`, `IconCssClass`, `ShowIcon`, `Visible`, `BeginRow`, `ColSpanXs` / `ColSpanSm` / `ColSpanMd` / `ColSpanLg` / `ColSpanXl`.
+
+Captions render above the editors in both the compact form and the pop-up form. To place captions beside the editors, use custom CSS through `CssClass` / `CaptionCssClass`, or a `DxSchedulerCustomFormLayoutItem` whose `Template` renders its own label and editor. To widen the form, set `Width` on `DxSchedulerFormSettings` / `DxSchedulerCompactFormSettings` inside `PopupSettings`.

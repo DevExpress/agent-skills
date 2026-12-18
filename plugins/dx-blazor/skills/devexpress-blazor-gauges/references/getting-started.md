@@ -13,10 +13,10 @@ dotnet add package DevExpress.Blazor
 Alternatively, add to your `.csproj`:
 
 ```xml
-<PackageReference Include="DevExpress.Blazor" Version="26.1.*" />
+<PackageReference Include="DevExpress.Blazor" Version="26.2.*" />
 ```
 
-The package is available on NuGet.org.
+The package is available on NuGet.org. In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
 
 ## 2. Register Services
 
@@ -66,12 +66,14 @@ See the [interactive render mode guide](https://docs.devexpress.com/Blazor/40372
 
 > **Note:** Bing Maps is deprecated and no longer supported.
 
-Pass the key when you declare the map:
+Pass the key when you declare the map, read from configuration (see [map.md](map.md) for the setup in each render mode):
 
 ```razor
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
 <DxMap Provider="MapProvider.Azure"
        Zoom="10">
-    <DxMapApiKeys Azure="YOUR-AZURE-MAPS-KEY" />
+    <DxMapApiKeys Azure="@Configuration["AzureMaps:Key"]" />
 </DxMap>
 ```
 

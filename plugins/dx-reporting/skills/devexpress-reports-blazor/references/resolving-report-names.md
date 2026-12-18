@@ -244,17 +244,17 @@ The storage's `GetData` method should check both the file directory and `ReportF
 >
 > **Scope of this issue**:
 > - **Designer components** (`DxReportDesigner`, `DxWasmReportDesigner`) — Deserialize when saving/loading/previewing reports with custom data sources
-> - **Viewer components** (`DxDocumentViewer`, `DxWasmDocumentViewer`) — Deserialize when loading reports from storage via `ReportStorageWebExtension` or `IReportProvider` that returns REPX files
+> - **JS-based viewer components** (`DxDocumentViewer`, `DxWasmDocumentViewer`) — Deserialize every report they open, including report instances built in C# and returned by `IReportProvider`
 > - **Subreports** — Also require registration if they use custom data sources
 
 #### When Trust Registration Is Required
 
 - ✅ **Always for designer components**: If you have `DxReportDesigner` or `DxWasmReportDesigner` and reports use custom data sources
-- ✅ **Always for viewer + storage**: If you have `DxDocumentViewer` or `DxWasmDocumentViewer` with `ReportStorageWebExtension` or `IReportProvider` that loads REPX files containing custom data sources
+- ✅ **Always for JS-based viewers**: `DxDocumentViewer` or `DxWasmDocumentViewer` showing a report with a custom data source — from storage, a REPX file, or a C# report instance
 - ✅ **Always for custom object data sources**: If your `ObjectDataSource` uses a custom class like `SalesData` or `CustomerDto`
 - ✅ **For subreports with custom data sources**: If subreports bind to custom types
 - ❌ **Not needed for SQL/JSON**: Built-in `SqlDataSource` and `JsonDataSource` do not require registration
-- ❌ **Not needed for viewer-only with in-memory reports**: If `DxReportViewer` (native) or `DxDocumentViewer` loads report instances created in C# (not deserialized from storage), no registration is needed
+- ❌ **Not needed for the native `DxReportViewer` showing a report instance built in C#** (a REPX layout loaded with `XtraReport.FromXmlStream` still needs registration)
 
 #### Step-by-Step Registration
 
@@ -567,7 +567,7 @@ See **Antipattern A6** for details about why `FromXmlStream()` is required.
 
 2. **Use `XtraReport.FromXmlStream()` not `LoadLayoutFromXml()`**: When restoring a report instance from XML bytes or a stream, always use the static factory `XtraReport.FromXmlStream(stream)`. The static method preserves the concrete report subclass stored in the XML; the instance method always returns a base `XtraReport` and loses custom properties.
 
-3. **Register trusted types for custom data source classes**: When a report's `DataSource` is a custom class, you must register it as trusted **before** any deserialization occurs. Add `DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(MyDataRecord));` in Program.cs **before** `WebApplication.CreateBuilder(args)` for each custom class. This prevents `XtraSerializationSecurityTrace+NonTrustedTypeDeserializationException` when the designer loads or reloads the report. Prefer `RegisterTrustedClass()` over `RegisterTrustedAssembly()` — the latter trusts every type in the assembly, which is overly permissive.
+3. **Register trusted types for custom data source classes**: When a report's `DataSource` is a custom class, you must register it as trusted **before** any deserialization occurs. Add `DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(MyDataRecord));` in Program.cs **before** `WebApplication.CreateBuilder(args)` for each custom class. This prevents `XtraSerializationSecurityTrace+NonTrustedTypeDeserializationException` (designer) or "Error when trying to populate the datasource" (JS-based viewer). Prefer `RegisterTrustedClass()` over `RegisterTrustedAssembly()` — the latter trusts every type in the assembly, which is overly permissive.
 
 ### Server-Side Constraints
 

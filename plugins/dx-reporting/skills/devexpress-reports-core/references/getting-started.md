@@ -1,8 +1,10 @@
-# Getting Started — XtraReports Core (.NET 8+)
+# Getting Started — XtraReports Core (.NET)
 
 ## When to Use This Reference
 
 Use when setting up a new project for XtraReports runtime use: installing NuGet packages, creating a first report, and running a basic export.
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## NuGet Installation
 

@@ -1,5 +1,7 @@
 # Runtime Theme Switching
 
+> **Fluent Next (26.2+):** switch light and dark with the mode classes, not with `themes.current()` or a second stylesheet, and change the accent with `customAccentColor(color)`. See [fluent-next.md](fluent-next.md). The recipes below (`rel="dx-theme"` registration and `themes.current()`) apply to the other theme families, and to Fluent Next only for switching between stylesheets such as standard and compact.
+
 ## Two Approaches
 
 | Approach | Constraint | Mechanism |

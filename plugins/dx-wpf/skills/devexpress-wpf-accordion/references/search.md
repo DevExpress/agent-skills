@@ -23,6 +23,8 @@ Use this when you need to:
 
 `ShowSearchControl` defaults to `false`; setting it to `true` adds a search field at the top of the panel. End users can type to filter items live.
 
+In `NavigationRail` view mode (v26.2+), the expanded pane shows the search box, and the compact rail shows a **search button** instead: a click (or Ctrl+F while focus is in the pane) opens the pane and focuses the box. Search filters items but does not change the selection.
+
 > Tip: a smart AI-powered search is also available as an extension — see DevExpress Smart Search documentation (https://docs.devexpress.com/content/WPF/405385?md=true).
 
 ## What's Searched
@@ -97,16 +99,15 @@ By default, the search uses **Contains** matching (substring, case-insensitive).
                       SearchControlFilterCondition="StartsWith"/>
 ```
 
-Available `SearchControlFilterCondition` values:
+Available `SearchControlFilterCondition` values (`DevExpress.Data.Filtering.FilterCondition`):
 
 - `Contains` (default)
+- `StartsWith`
 - `Equals`
 - `Like`
-- `StartsWith`
-- `DoesNotEqual`
-- `DoesNotContain`
-- `EndsWith`
-- ... and other standard filter operators
+- `Default`
+
+There are no `EndsWith`, `DoesNotContain`, or `DoesNotEqual` values — use `CustomItemFilter` for such logic.
 
 ## Customize Search Box Hint Text
 

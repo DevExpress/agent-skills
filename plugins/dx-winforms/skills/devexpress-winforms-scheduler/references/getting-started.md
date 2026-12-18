@@ -13,13 +13,15 @@ The `SchedulerControl` is a calendar/appointment management control from the `De
 - Pairing with `DateNavigator` for calendar-based navigation
 - Adding a Ribbon UI with scheduler commands
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 ```
 DevExpress.Win.Scheduler
 ```
 
-This ships `DevExpress.XtraScheduler.v26.1.dll` (the main control) and associated assemblies.
+This ships `DevExpress.XtraScheduler.v26.2.dll` (the main control) and associated assemblies.
 
 > **Install the package:**
 > ```powershell

@@ -11,6 +11,7 @@ Use this when you need to:
 - Assign a custom editor / format per property or per type
 - Add a row header, description, or mark a property read-only
 - Show subproperties of a nested object explicitly
+- Display `DateTimeOffset` properties in one time zone (v26.2+)
 
 ## `ShowProperties` — Show All vs. Only Defined
 
@@ -134,6 +135,41 @@ Inside a `CollectionDefinition`, `*` matches each item; `*.Name` matches the `Na
     </dxprg:PropertyDefinition.EditSettings>
 </dxprg:PropertyDefinition>
 ```
+
+## `DateTimeOffset` Properties and Time Zones (v26.2+)
+
+In v26.2+, the grid generates a `DateEdit` in-place editor with a `DateTimeOffset` mask for `DateTimeOffset` and `DateTimeOffset?` properties. By default, `PropertyGridControl.TimeZone` is `null` and each value is displayed as stored, with its own UTC offset.
+
+Set `PropertyGridControl.TimeZone` to display and edit all `DateTimeOffset` values in one time zone (for example, the user's zone). In XAML, specify a Windows time zone ID. In code or bindings, assign a `TimeZoneInfo` object:
+
+```xaml
+<dxprg:PropertyGridControl SelectedObject="{Binding Flight}"
+                           TimeZone="Tokyo Standard Time"/>
+```
+
+```csharp
+propertyGrid.TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Tokyo Standard Time");
+// Or follow the machine's time zone:
+propertyGrid.TimeZone = TimeZoneInfo.Local;
+```
+
+With `TimeZone="Tokyo Standard Time"`, a value stored as `10/16/2026 3:00 PM +05:30` appears as `10/16/2026 6:30 PM +09:00`.
+
+- `TimeZone` does not modify property values and does not affect `DateTime` properties.
+- `TimeZone` also applies when you assign your own `DateEditSettings` to a `DateTimeOffset` property. Set `MaskType="DateTimeOffset"` on custom settings:
+
+  ```xaml
+  <dxprg:PropertyDefinition Path="Departure">
+      <dxprg:PropertyDefinition.EditSettings>
+          <dxe:DateEditSettings MaskType="DateTimeOffset"
+                                Mask="M/d/yyyy h:mm tt zzz"
+                                MaskUseAsDisplayFormat="True"/>
+      </dxprg:PropertyDefinition.EditSettings>
+  </dxprg:PropertyDefinition>
+  ```
+
+- A XAML ID that `TimeZoneInfo.FindSystemTimeZoneById` cannot resolve throws when the XAML loads.
+- `PropertyGridControl.TimeZone` does not exist in v26.1 and earlier.
 
 ## Header, Description, Read-Only
 
@@ -281,3 +317,4 @@ This pattern is in the docs page "Binding to a collection of PropertyDefinitions
 - creating-property-definitions: https://docs.devexpress.com/content/WPF/15610?md=true
 - binding-to-a-collection-of-propertydefinitions: https://docs.devexpress.com/content/WPF/115668?md=true
 - displaying-multiple-properties-in-a-single-cell: https://docs.devexpress.com/content/WPF/118197?md=true
+- property-grid-time-zone (v26.2+): https://docs.devexpress.com/WPF/DevExpress.Xpf.PropertyGrid.PropertyGridControl.TimeZone

@@ -25,13 +25,13 @@
 
 <h3>Discontinued Products</h3>
 
-@* Target grid: AllowedDropTarget.All = rows can be reordered internally
-   AND dropped from this grid to other components.
+@* Target grid: accepts rows from InStockGrid and allows internal row reordering.
    ItemsDropped fires when rows arrive from InStockGrid OR from itself (reorder). *@
 <DxGrid Data="@DiscontinuedItems"
         KeyFieldName="Id"
         AllowDragRows="true"
         AllowedDropTarget="GridAllowedDropTarget.All"
+        AllowSort="false"
         ItemsDropped="OnItemsDropped">
     <Columns>
         <DxGridDataColumn FieldName="Name" />

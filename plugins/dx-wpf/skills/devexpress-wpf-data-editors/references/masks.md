@@ -10,6 +10,7 @@ Use this when you need to:
 
 - Restrict input to numeric, currency, or percentage values
 - Enforce a date / time / timespan format with caret navigation between sections
+- Edit `DateTimeOffset` values in `TextEdit` / `DateEdit` and display them in a specific time zone (`TimeZone`, v26.2+)
 - Accept fixed-format strings (phone, ZIP, SSN, license plate) via a literal mask
 - Accept a free-form pattern using regular expressions, optionally with autocomplete
 - Implement a custom mask via the `CustomMask` event
@@ -39,7 +40,7 @@ Set `TextEdit.MaskType` (or `TextEditSettings.MaskType` for in-place editors), t
 | `DateTime` / `DateTimeAdvancingCaret` | Date and time values | .NET date format strings (`d`, `g`, `MM/dd/yyyy`, etc.) |
 | `DateOnly` | `System.DateOnly` values | .NET date format strings |
 | `TimeOnly` | `System.TimeOnly` values | .NET time format strings |
-| `DateTimeOffset` | `System.DateTimeOffset` (with timezone offset) | .NET date format + offset |
+| `DateTimeOffset` / `DateTimeOffsetAdvancingCaret` | `System.DateTimeOffset` (with timezone offset); `DateEdit` support is v26.2+ | .NET date format + offset (`zzz`) |
 | `TimeSpan` | `System.TimeSpan` (duration) | .NET timespan format strings |
 | `Simple` | Fixed-format short strings (phone, ZIP, license) | Metacharacters (`0`, `9`, `L`, `A`, `#`, etc.) + literals |
 | `Regular` / `RegEx` | Free-form patterns | POSIX-style Extended Regular Expressions |
@@ -80,9 +81,63 @@ Predefined: `d` (short date), `D` (long date), `t` (short time), `T` (long time)
               MaskType="DateTimeAdvancingCaret" Mask="yyyy-MM-dd"/>
 ```
 
-`DateEdit` defaults to `MaskType.DateTime` internally — you can switch it to `DateTimeAdvancingCaret` to auto-advance the caret across sections.
+`DateEdit` defaults to `MaskType.DateTime` internally — you can switch it to `DateTimeAdvancingCaret` to auto-advance the caret across sections. In v26.2+, `DateEdit` also accepts `DateTimeOffset` / `DateTimeOffsetAdvancingCaret` (see the next section).
 
 End users can navigate sections with arrow keys and increment/decrement them with the mouse wheel or up/down arrows.
+
+### DateTimeOffset Values and Time Zones
+
+`MaskType="DateTimeOffset"` (manual caret navigation) or `MaskType="DateTimeOffsetAdvancingCaret"` (caret auto-advances) edits `System.DateTimeOffset` values. Use the same specifiers as date-time masks; `z` / `zz` / `zzz` show the UTC offset (`zzz` = `-05:00`).
+
+- **`TextEdit`** — supports `DateTimeOffset` masks in v26.1 and earlier as well. Bind `EditValue` to a `DateTimeOffset` property. The default mask (when `Mask` is empty) already includes the offset.
+- **`DateEdit` (v26.2+)** — set `MaskType="DateTimeOffset"` and bind the new `DateEdit.DateTimeOffset` property (two-way by default; `EditValue` holds the same `DateTimeOffset` value in this mode). The default `DateEdit` mask is `d` (short date, no offset) — add `zzz` to `Mask` and set `MaskUseAsDisplayFormat="True"` to show the offset. All `DateEdit` style settings (calendar, navigator, date-time picker, time picker) accept these mask types. On v26.1 and earlier, `DateEdit` works with `DateTime` only; use `TextEdit` for `DateTimeOffset` values.
+
+**`TextEdit.TimeZone` (v26.2+)** — a `TimeZoneInfo` (default `null`) that `DateEdit` inherits. In XAML, set it to a system time zone ID (for example, `"Pacific Standard Time"`); in code, assign `TimeZoneInfo.FindSystemTimeZoneById(...)`. It takes effect only with the `DateTimeOffset` / `DateTimeOffsetAdvancingCaret` mask types:
+
+- **`TimeZone` set** — the editor shows values converted to that zone and computes the UTC offset for user input from the zone (daylight-saving aware). The offset section is read-only. Displaying a value in the zone does not change the bound value.
+- **`TimeZone` not set** — values are shown with their original offsets.
+
+**`DateEdit.ActualDateTime` (v26.2+, read-only `DateTime`)** — returns the editor value converted to `TimeZone` (`Kind` = `Unspecified`); with no `TimeZone`, it returns the value's own clock time. Bind to it to show the converted time elsewhere.
+
+`DateEdit.MinValue` / `MaxValue` / `DefaultDateTime` stay `DateTime?` in this mode. The `Kind` of each value decides how the editor reads it: `Utc` = a UTC instant, `Local` = local machine time, `Unspecified` = a clock time in `TimeZone` (local zone if `TimeZone` is `null`).
+
+```xaml
+<!-- v26.2+: DateEdit bound to DateTimeOffset, displayed in Pacific time -->
+<dxe:DateEdit MaskType="DateTimeOffset"
+              DateTimeOffset="{Binding DepartureTime}"
+              TimeZone="Pacific Standard Time"/>
+
+<!-- v26.2+: no TimeZone - show each value with its original offset -->
+<dxe:DateEdit MaskType="DateTimeOffset"
+              DateTimeOffset="{Binding DepartureTime}"
+              Mask="M/d/yyyy h:mm tt zzz"
+              MaskUseAsDisplayFormat="True"/>
+
+<!-- v26.2+: show the converted clock time in another element -->
+<dxe:DateEdit x:Name="arrivalEdit"
+              MaskType="DateTimeOffset"
+              DateTimeOffset="{Binding ArrivalTime}"
+              TimeZone="Tokyo Standard Time"/>
+<TextBlock Text="{Binding ActualDateTime, ElementName=arrivalEdit, StringFormat=f}"/>
+
+<!-- TextEdit (all versions; TimeZone requires v26.2+) -->
+<dxe:TextEdit EditValue="{Binding OrderDate}"
+              MaskType="DateTimeOffset"
+              TimeZone="Central European Standard Time"/>
+```
+
+```csharp
+public class FlightViewModel : ViewModelBase {
+    public DateTimeOffset DepartureTime {
+        get => GetValue<DateTimeOffset>();
+        set => SetValue(value);
+    }
+}
+```
+
+**In-place editors (v26.2+)**: in a `GridControl` / `TreeListControl` column, use `<dxe:DateEditSettings MaskType="DateTimeOffset" ... />` and set the time zone on the data control (`DataControlBase.TimeZone`, for example `<dxg:GridControl TimeZone="Central European Standard Time">`) — it applies to all `DateTimeOffset` columns and their in-place editors. `PropertyGridControl` has its own `TimeZone` property. The data control passes its `TimeZone` to the column's edit settings (`TextEditSettings.TimeZone` is hidden from IntelliSense), so set the zone on the control, not on `*EditSettings`.
+
+> The *Mask Type: Date-Time Offset* help topic may still say that `DateEdit` does not support `DateTimeOffset` masks. That is true only for v26.1 and earlier.
 
 ### Simple Mask — Fixed-Format Strings
 
@@ -182,6 +237,7 @@ Use this only when the standard mask types genuinely don't fit — most "custom"
 | Integer with thousand separators | `Numeric` `n0` | Thousand separators per current culture |
 | Fixed-length date in current culture | `DateTime` `d` | Predefined, culture-aware |
 | Custom date layout (yyyy-MM-dd) | `DateTime` `yyyy-MM-dd` | .NET format string |
+| Date/time with UTC offset, shown in the user's time zone | `DateTimeOffset` + `TimeZone` (v26.2+) | Converts for display; the zone supplies the offset for new input |
 | Phone with literal parens/dashes | `Simple` | Metacharacters + literals |
 | ZIP / SSN / license plate / SKU | `Simple` | Metacharacters keep it simple |
 | Email / variable-length identifier | `RegEx` | Free-form pattern + autocomplete |
@@ -231,7 +287,7 @@ Without `AllowNullInput`, masked editors enforce that the field is always filled
 
 ## Design-Time Mask Editor
 
-Visual Studio includes a **Mask Editor** wizard accessible from the editor's smart tag at design time. It scaffolds masks for common patterns (phone, currency, regex variants).
+Visual Studio includes a **Mask Editor** wizard at design time: select the editor, open its **Quick Actions** menu (the light-bulb icon), and click the ellipsis button next to the **Mask** property. It scaffolds masks for common patterns (phone, currency, regex variants).
 
 ## Common Issues
 
@@ -242,6 +298,9 @@ Visual Studio includes a **Mask Editor** wizard accessible from the editor's sma
 - **Mask `c` shows wrong currency symbol** — depends on current culture. Override with `MaskCulture` or system regional settings.
 - **RegEx autocomplete doesn't trigger** — `MaskAutoComplete` defaults to `None` for explicit safety. Set to `Strong` or `Optimistic`.
 - **Combobox doesn't accept masked input** — `ComboBoxEdit`, `LookUpEdit`, etc. don't support masks. Use a `TextEdit` with `RegEx` mode if you need a typed selector.
+- **`TimeZone` has no effect** — `MaskType` is not `DateTimeOffset` / `DateTimeOffsetAdvancingCaret`. `TimeZone` applies only to those mask types (v26.2+).
+- **`DateEdit` shows a `DateTimeOffset` value without its offset** — the default `DateEdit` mask is `d`. Add `zzz` to `Mask` and set `MaskUseAsDisplayFormat="True"` (v26.2+).
+- **XAML parse error on `TimeZone="..."`** — the string must be a valid system time zone ID (for example, `"Pacific Standard Time"`). An unknown ID throws; it does not fall back to the local zone.
 
 ## Source Material
 
@@ -254,4 +313,7 @@ Visual Studio includes a **Mask Editor** wizard accessible from the editor's sma
 - mask-type-date-only: https://docs.devexpress.com/content/WPF/404171?md=true
 - mask-type-time-only: https://docs.devexpress.com/content/WPF/404172?md=true
 - mask-type-date-time-offset: https://docs.devexpress.com/content/WPF/404169?md=true
+- dateedit-datetimeoffset (v26.2+): https://docs.devexpress.com/WPF/DevExpress.Xpf.Editors.DateEdit.DateTimeOffset
+- dateedit-actualdatetime (v26.2+): https://docs.devexpress.com/WPF/DevExpress.Xpf.Editors.DateEdit.ActualDateTime
+- textedit-timezone (v26.2+): https://docs.devexpress.com/WPF/DevExpress.Xpf.Editors.TextEdit.TimeZone
 - mask-type-timespan: https://docs.devexpress.com/content/WPF/400699?md=true

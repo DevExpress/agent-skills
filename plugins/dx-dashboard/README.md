@@ -6,7 +6,7 @@ This plugin contains AI agent skills for [DevExpress BI Dashboard](https://www.d
 
 ## Prerequisites
 
-- .NET 8+ (or .NET Framework 4.6.2+ for WinForms/WPF)
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+ for WinForms/WPF
 - DevExpress NuGet packages v26.1+
 - [DevExpress Universal subscription license](https://www.devexpress.com/subscriptions/universal.xml)
 

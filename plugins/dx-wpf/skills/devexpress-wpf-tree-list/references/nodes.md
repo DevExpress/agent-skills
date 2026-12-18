@@ -7,6 +7,7 @@ In `TreeListControl`, each data record renders as a **`TreeListNode`**. The tree
 Use this when you need to:
 
 - Understand what makes up a node visually (data cells, indents, expand button, checkbox, image)
+- Paint row backgrounds into the tree indent area or recolor row/cell separators (v26.2+)
 - Find a specific node by key, content, cell value, row handle, or visible index
 - Expand / collapse nodes programmatically or in response to UI
 - Bind a node's expand state to a ViewModel property
@@ -24,12 +25,30 @@ A node renders 5 visual elements (some optional):
 | Element | Purpose | Controlled by |
 |---|---|---|
 | **Data Cell(s)** | One cell per visible column | `TreeListView.VisibleColumns` |
-| **Indent(s)** | Horizontal offset showing nesting level | `TreeListView.RowIndent` (pixels), nesting depth, expand button presence |
+| **Indent(s)** | Horizontal offset showing nesting level | `TreeListView.RowIndent` (pixels), nesting depth, expand button presence; background via `ShowRowBackgroundInTreeIndent` (v26.2+) |
 | **Expand Button** | Toggles child visibility | Auto when node has children; force via `TreeListNode.IsExpandButtonVisible` |
 | **Checkbox** | User can check/uncheck the node | `TreeListView.ShowCheckboxes`, `CheckBoxFieldName` |
 | **Image** | Icon shown left of the data | `TreeListView.ShowNodeImages`, `ImageFieldName`, or `TreeListNode.Image` |
 
 In **bound mode** (with `KeyFieldName` / `ParentFieldName` or `ChildNodesPath`), nodes are auto-created per data record. In **unbound mode**, you create `TreeListNode` instances and add them to `Nodes` collections. See [data-binding.md](data-binding.md) for the binding strategies.
+
+### Node Appearance: Indent Background and Separators (v26.2+)
+
+By default, the tree indent area (expand buttons, checkboxes, node images) keeps the view background. Set `TreeListView.ShowRowBackgroundInTreeIndent="True"` (default `False`) to extend row backgrounds — focused, selected, alternate, and `RowStyle` colors — into that area:
+
+```xaml
+<dxg:TreeListControl ItemsSource="{Binding Employees}" AutoGenerateColumns="AddNew">
+    <dxg:TreeListControl.View>
+        <dxg:TreeListView KeyFieldName="ID" ParentFieldName="ParentID"
+                          ShowRowBackgroundInTreeIndent="True"
+                          AlternationCount="2" AlternateRowBackground="LightGray"
+                          RowSeparatorBrush="Blue" RowSeparatorThickness="0,0,0,2"
+                          CellSeparatorBrush="LightBlue" CellSeparatorThickness="1"/>
+    </dxg:TreeListControl.View>
+</dxg:TreeListControl>
+```
+
+`RowSeparatorBrush` / `RowSeparatorThickness` (`Thickness?`) and `CellSeparatorBrush` / `CellSeparatorThickness` (`double?`) recolor row and column separators; `RowControl.RowSeparatorBrush` / `RowSeparatorThickness` in a `RowStyle` override them per row. `TreeListControl` also accepts `CornerRadius` and `Padding` for rounded corners. Full details (theme limits, per-row example): [data-grid views.md](../../devexpress-wpf-data-grid/references/views.md) § "Rounded Corners and Padding" and § "Row and Cell Separators".
 
 ## Root Nodes
 

@@ -2,13 +2,13 @@
 
 This plugin contains AI agent skills for [DevExpress Reports](https://www.devexpress.com/products/net/reporting/) (a feature-complete reporting platform that ships with an intuitive IDE-integrated Report Designer and runtime Report Designers/Viewers for ASP.NET, JavaScript, Blazor, WPF, and WinForms).
 
-All released skills target DevExpress Reports v26.1.
+All released skills target DevExpress Reports v26.2.
 
 ---
 
 ## Prerequisites
 
-- .NET 8+ or .NET Framework 4.6.2+ application
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ application
 - DevExpress Reports NuGet package v26.1+ (`DevExpress.XtraReports`)
 - [DevExpress subscription license](https://www.devexpress.com/buy/winforms-wpf-blazor-asp-net-maui/) (Reporting, ASP.NET and Blazor, WinForms, WPF, DXperience, Universal)
 - Static assets and middleware registration in the host application (for web designer/viewer tasks)

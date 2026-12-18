@@ -390,7 +390,7 @@ Appointments with `LabelId = 1` show with a coral background.
 ## Common Issues
 
 - **Custom template doesn't apply** — assigned to the wrong view property. Each view has its own `AppointmentContentTemplate`. The Modern Timeline view uses a separate template surface than the Legacy timeline.
-- **Style setters don't change presenters** — wrong property names, or the `Style` `TargetType` isn't the appointment control. The `Show*` members are regular instance dependency properties on `AppointmentControlBase`; in a `Style` targeting `dxschv:AppointmentControl`, set them with bare names (`<Setter Property="ShowDescription" .../>`), not the type-qualified attached-property form.
+- **Style setters don't change presenters** — wrong property names, or the `Style` `TargetType` isn't the appointment control. The `Show*` members are regular instance dependency properties on `AppointmentControlBase`; in a `Style` targeting `dxschv:AppointmentControl`, set them with bare names (`<Setter Property="ShowDescription" ... />`), not the type-qualified attached-property form.
 - **Brush has no effect** — both `Brush` and `BrushName` are set; `Brush` wins. Either clear `Brush` or remove the `BrushName` setting.
 - **Theme override isn't applied** — the `SchedulerThemeKey` `ThemeName` doesn't match the active theme. Verify the spelling and case (`Office2019Colorful`, `DXStyle`).
 - **Resource colors don't show** — `GroupType="None"` (no per-resource lanes). Set `GroupType="Resource"` to get resource-tinted lanes.

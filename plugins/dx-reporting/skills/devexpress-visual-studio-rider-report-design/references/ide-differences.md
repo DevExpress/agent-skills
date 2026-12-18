@@ -8,7 +8,7 @@ DevExpress XtraReport code-behind (`.Designer.cs`) works with both the Visual St
 |---|---|---|
 | OS | Windows only | Windows only |
 | Custom controls in toolbox | ✅ | ❌ |
-| Report Design Analyzer panel | ✅ | ❌ |
+| Report Design Analyzer| ✅ | ✅ |
 | Built-in AI assistance | ✅ | ❌ |
 | Reflects code changes without reopening | ✅ | ❌ |
 
@@ -20,9 +20,19 @@ After editing a `.Designer.cs` file, you must **close and reopen the report** in
 
 Custom `XRControl` subclasses cannot be rendered or placed in the Rider designer toolbox. Use standard DevExpress controls (`XRLabel`, `XRTable`, `XRPictureBox`, etc.) for designer-visible layouts. Custom controls added in code still render correctly at runtime.
 
-## JetBrains Rider: No Report Design Analyzer
+## JetBrains Rider: Report Design Analyzer
 
-The Report Design Analyzer panel — which flags layout errors, warnings, and information messages in real time — is only available in Visual Studio. When working in Rider, verify layout correctness by running the application rather than relying on the Analyzer.
+The Report Design Analyzer flags layout, creation, script, export, and accessibility issues (errors, warnings, and information messages).
+
+Recent versions of the Rider plugin display these issues on the **Report Designer** tab of the **Problems** tool window (**View** | **Tool Windows** | **Problems**, or the bell icon in the report status bar). Each message has a **Code** (the same codes as the Visual Studio Error List), a **Description** with fix recommendations, and a **Source** (the control or script). Accessibility messages are hidden by default.
+
+If the Report Designer tab does not appear in the Problems tool window when the Report Designer is open, the installed plugin version does not include the Analyzer. Run the application to verify layout correctness.
+
+Details: [Report Designer for JetBrains Rider - User Interface](https://docs.devexpress.com/XtraReports/405681).
+
+## JetBrains Rider: Setup
+
+The designer is the **DevExpress Report Designer** plugin from the JetBrains Marketplace. It also requires DevExpress components installed with the DevExpress Unified Component Installer, and runs on Windows only (it is based on the WinForms End-User Report Designer). Supported Rider versions depend on the DevExpress version: see [Report Designer for JetBrains Rider](https://docs.devexpress.com/XtraReports/405659).
 
 ## Visual Studio Report Designer Troubleshooting
 

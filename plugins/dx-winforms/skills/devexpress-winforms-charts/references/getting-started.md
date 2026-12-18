@@ -11,6 +11,8 @@ For data binding details see [data-binding.md](data-binding.md). For picking a s
 - Understanding the `ChartControl` → `Diagram` → `Series` → `View` hierarchy before configuring anything else.
 - Running the **Chart Designer** at runtime for end-user customization.
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Packages
 
 | Package | Provides | When Needed |
@@ -21,16 +23,16 @@ For data binding details see [data-binding.md](data-binding.md). For picking a s
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DevExpress.Win.Charts" Version="26.1.*" />
+  <PackageReference Include="DevExpress.Win.Charts" Version="26.2.*" />
 </ItemGroup>
 ```
 
 Assemblies brought in by `DevExpress.Win.Charts`:
 
-- `DevExpress.XtraCharts.v26.1.UI.dll` — WinForms-specific (the `ChartControl` itself).
-- `DevExpress.XtraCharts.v26.1.dll` — cross-platform core (series, diagrams, scales).
+- `DevExpress.XtraCharts.v26.2.UI.dll` — WinForms-specific (the `ChartControl` itself).
+- `DevExpress.XtraCharts.v26.2.dll` — cross-platform core (series, diagrams, scales).
 
-(The `v26.1` segment in these assembly names matches your installed DevExpress version.)
+(The `v26.2` segment in these assembly names matches your installed DevExpress version.)
 
 ## Namespaces
 
@@ -139,7 +141,7 @@ using DevExpress.XtraCharts.Designer;
 new ChartDesigner(chart).Show();
 ```
 
-The runtime designer requires `DevExpress.XtraCharts.v26.1.Design.dll` (the `v26.1` segment matches your installed DevExpress version; added automatically when the design assembly is referenced).
+The runtime designer requires `DevExpress.XtraCharts.v26.2.Design.dll` (the `v26.2` segment matches your installed DevExpress version; added automatically when the design assembly is referenced).
 
 ## Common First-Chart Pitfalls
 

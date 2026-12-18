@@ -124,11 +124,15 @@ function renderMessage(data: ChatTypes.MessageTemplateData) {
 
 Chat's built-in message fields use names such as `text`, `author`, and `timestamp`. For custom fields, use the casing emitted by the server-side serializer rather than guessing.
 
+## Tool Calls in Templated Messages (26.2+)
+
+When a message has `toolCalls` and the Chat uses a custom `messageTemplate`, the built-in tool call blocks are hidden by default. Set `toolCallOptions.showInMessageTemplate` to `true` to show them. See [ai-integration.md](ai-integration.md#tool-call-visualization-262).
+
 ## Message Content and Safety
 
 - Use the exact message-template type from the framework package when available.
 - Preserve message actions, author information, timestamps, and attachment behavior required by the application; replacing content can remove default presentation.
-- Treat message HTML as untrusted. Sanitize user- or model-generated HTML before rendering it with `innerHTML`, `v-html`, or a jQuery `.html(...)` call.
+- Treat message HTML as untrusted, whether a user or an AI model wrote it. Sanitize it before rendering it with `innerHTML`, `v-html`, `dangerouslySetInnerHTML`, or a jQuery `.html(...)` call. Angular sanitizes `[innerHTML]` by default; keep it on, as [markdown.md](markdown.md) describes.
 - For Markdown rendering, continue with [markdown.md](markdown.md).
 
 ## Official References

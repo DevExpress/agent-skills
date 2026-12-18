@@ -79,8 +79,60 @@ tool.ShowRibbonPreviewDialog()
 ```
 ***
 
-## Custom Parameter Editors
+### Keep only some export formats
 
+`ExportFile` is the **Export menu**. It holds every format, PDF included, so hiding it removes all exports. To allow only some formats, hide the other formats one by one and leave `ExportFile` and the formats you want visible. Hide the matching `Send...` commands as well, otherwise the e-mail commands still offer the hidden formats, and keep `SendPdf` for the format you keep. This example keeps only PDF:
+
+# [C#](#tab/csharp-pdf-only)
+```csharp
+using System;
+using DevExpress.XtraPrinting;
+using DevExpress.XtraReports.UI;
+
+var tool = new ReportPrintTool(report);
+
+foreach (PrintingSystemCommand command in Enum.GetValues(typeof(PrintingSystemCommand))) {
+    string name = command.ToString();
+    bool isExportOrSend = name.StartsWith("Export") || name.StartsWith("Send");
+    // Keep the Export menu (ExportFile), the Send menu (SendFile) and PDF in both.
+    bool keep = command == PrintingSystemCommand.ExportPdf
+        || command == PrintingSystemCommand.SendPdf
+        || command == PrintingSystemCommand.ExportFile
+        || command == PrintingSystemCommand.SendFile;
+    if (isExportOrSend && !keep)
+        tool.PrintingSystem.SetCommandVisibility(command, DevExpress.XtraPrinting.CommandVisibility.None);
+}
+
+tool.ShowRibbonPreviewDialog();
+```
+
+# [VB.NET](#tab/vbnet-pdf-only)
+```vb
+Imports DevExpress.XtraPrinting
+Imports DevExpress.XtraReports.UI
+
+Dim tool = New ReportPrintTool(report)
+
+For Each command As PrintingSystemCommand In [Enum].GetValues(GetType(PrintingSystemCommand))
+    Dim name As String = command.ToString()
+    Dim isExportOrSend As Boolean = name.StartsWith("Export") OrElse name.StartsWith("Send")
+    ' Keep the Export menu (ExportFile), the Send menu (SendFile) and PDF in both.
+    Dim keep As Boolean = command = PrintingSystemCommand.ExportPdf _
+        OrElse command = PrintingSystemCommand.SendPdf _
+        OrElse command = PrintingSystemCommand.ExportFile _
+        OrElse command = PrintingSystemCommand.SendFile
+    If isExportOrSend AndAlso Not keep Then
+        tool.PrintingSystem.SetCommandVisibility(command, DevExpress.XtraPrinting.CommandVisibility.None)
+    End If
+Next
+
+tool.ShowRibbonPreviewDialog()
+```
+***
+
+If you select commands by name, always exclude `ExportFile`, `SendFile` and the formats you keep: a name match such as `name.Contains("Export")` alone also hides the Export menu and every format in it.
+
+## Custom Parameter Editors
 ### Replace a Parameter Editor in Print Preview
 
 # [C#](#tab/csharp-parameter-editor)
@@ -250,7 +302,7 @@ Common `DevExpress.XtraPrinting.PrintingSystemCommand` enumeration values:
 - `Print`, `PrintDirect` - Print to printer
 - `ShowFirstPage`, `ShowPrevPage`, `ShowNextPage`, `ShowLastPage`
 - `ExportPdf`, `ExportDocx`, `ExportXlsx`, `ExportXls`, `ExportCsv`, `ExportTxt`, `ExportRtf`, `ExportMht`, `ExportHtm`, `ExportGraphic`
-- `ExportFile` - Export the document using the export command
+- `ExportFile` - The Export menu: all export formats, PDF included. Hiding it removes every export format
 - `SendFile` - Export and e-mail the document
 - `Find` - Find text in document
 - `ZoomIn`, `ZoomOut`, `ZoomToPageWidth`, `ZoomToWholePage`

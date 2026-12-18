@@ -38,28 +38,12 @@ builder.Security
     });
 ```
 
-## OAuth2 in Blazor
+## OAuth2 / Microsoft Entra ID in Blazor
 
-```csharp
-builder.Security
-    .UseIntegratedMode(options => {
-        options.RoleType = typeof(PermissionPolicyRole);
-        options.UserType = typeof(ApplicationUser);
-        options.UserLoginInfoType = typeof(ApplicationUserLoginInfo);
-    })
-    .AddPasswordAuthentication(options => options.IsSupportChangePassword = true);
+External providers need both ASP.NET Core authentication handlers and an XAF authentication provider that maps the external identity to an XAF user. Follow the XAF article step by step instead of writing this wiring from memory: `devexpress_docs_get_content(url="https://docs.devexpress.com/content/eXpressAppFramework/402197/data-security-and-safety/security-system/authentication/oauth-and-custom-authentication/active-directory-and-oauth2-authentication-providers-in-blazor-applications?md=true")`.
 
-services.AddAuthentication()
-    .AddGoogle(options => {
-        options.ClientId = Configuration["Authentication:Google:ClientId"];
-        options.ClientSecret = Configuration["Authentication:Google:ClientSecret"];
-        options.CallbackPath = "/signin-google";
-        options.Scope.Add("email");
-        options.Scope.Add("profile");
-    });
-```
-
-`ApplicationUserLoginInfo` must be registered in the EF Core `DbContext` to store external logins.
+- `ApplicationUserLoginInfo` must be registered in the EF Core `DbContext` to store external logins.
+- `ClientId` and `ClientSecret` are read from configuration sections such as `Authentication:Google` or `Authentication:AzureAd`. Store the values with Secret Manager (`dotnet user-secrets set "Authentication:Google:ClientSecret" "<value>"`, entered by the developer) in development and with environment variables or a secret vault in production. Do not write them into `appsettings*.json` or code, and do not invent placeholder values.
 
 ## Required EF Core DbContext Entities
 
@@ -72,11 +56,4 @@ public class MyDbContext : DbContext {
     public DbSet<ModelDifferenceAspect> ModelDifferenceAspects { get; set; }
     // ... your business entities
 }
-```
-
-## Middleware (Blazor)
-
-```csharp
-app.UseAuthentication();
-app.UseAuthorization();
 ```

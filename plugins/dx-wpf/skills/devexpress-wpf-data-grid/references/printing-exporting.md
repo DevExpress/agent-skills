@@ -293,7 +293,7 @@ For workflows where the preview should be part of the application UI (not a popu
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <dxg:GridControl Grid.Column="0" .../>
+        <dxg:GridControl Grid.Column="0" ... />
         <Button Grid.Column="0" Content="Print"
                 VerticalAlignment="Bottom"
                 Click="Button_Click_Print"/>

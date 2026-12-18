@@ -10,7 +10,9 @@ Setup for integrating DevExpress Document Viewer and/or End-User Report Designer
 
 ## System Requirements
 
-.NET 8.0+, Node.js LTS (LibMan copies client assets from `node_modules/`), nuget.org access, and a valid DevExpress license. IDE: Visual Studio 2022 (v17.0+), JetBrains Rider, or VS Code.
+.NET 10+ (DevExpress v26.2+; earlier versions: .NET 8+), Node.js LTS (LibMan copies client assets from `node_modules/`), nuget.org access, and a valid DevExpress license. IDE: Visual Studio 2026, JetBrains Rider, or VS Code.
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Step 1: Install NuGet Packages
 
@@ -21,9 +23,9 @@ dotnet add package DevExpress.AspNetCore.Reporting
 dotnet add package Microsoft.Web.LibraryManager.Build
 ```
 
-> Install **without** a `--version` pin so NuGet resolves the current patch. Pinning a major.minor like `26.1` emits an `NU1603` "was not found … resolved instead" warning on every build, because `26.1.0` is not a published version. Align the npm packages to the major.minor NuGet actually resolved.
+> Install **without** a `--version` pin so NuGet resolves the current patch. Pinning a major.minor like `26.2` emits an `NU1603` "was not found … resolved instead" warning on every build, because `26.2.0` is not a published version. Align the npm packages to the major.minor NuGet actually resolved.
 >
-> **Existing project with floating references?** If the `.csproj` already pins DevExpress packages as `26.1.*`, add yours the same way (`dotnet add package <name> --version "26.1.*"`) instead — a fixed pin beside a floating one builds today and fails with `NU1107` once the next patch ships.
+> **Existing project with floating references?** If the `.csproj` already pins DevExpress packages as `26.2.*`, add yours the same way (`dotnet add package <name> --version "26.2.*"`) instead — a fixed pin beside a floating one builds today and fails with `NU1107` once the next patch ships.
 > `Microsoft.Web.LibraryManager.Build` is required under **every** pattern — including Pattern B, where LibMan copies only the icon fonts. Omitting it leaves `libman.json` unprocessed and every toolbar icon a tofu box.
 
 Add `BuildBundlerMinifier` too **only if you chose Pattern B (Bundled)** — see [client-resource-integration.md](client-resource-integration.md):
@@ -63,9 +65,9 @@ Add `package.json` to the project root:
   "private": true,
   "dependencies": {
     "bootstrap": "^4.3.1",
-    "devextreme-dist": "26.1-stable",
-    "@devexpress/analytics-core": "26.1-stable",
-    "devexpress-reporting": "26.1-stable"
+    "devextreme-dist": "26.2-stable",
+    "@devexpress/analytics-core": "26.2-stable",
+    "devexpress-reporting": "26.2-stable"
   }
 }
 ```
@@ -74,14 +76,14 @@ Add `package.json` to the project root:
 
 > **Keep `bootstrap` here even if the app already has one in `wwwroot/lib`.** It is an exception to the no-duplication rule because `package.json` does not register anything on the page.
 
-Restore packages:
+Restore packages without running package scripts (none of these packages needs one):
 ```bash
-npm install
+npm install --ignore-scripts
 ```
 
-> **Important**: Run `npm install` before `dotnet build`. LibMan's `filesystem` provider reads from `node_modules/` at build time. If `node_modules/` does not exist, the build fails with a LibMan error (LIB002).
+> **Important**: Run `npm install --ignore-scripts` before `dotnet build`. LibMan's `filesystem` provider reads from `node_modules/` at build time. If `node_modules/` does not exist, the build fails with a LibMan error (LIB002).
 
-> **Optional — inline Rich Text Editor (Designer only).** For editable `XRRichText` controls, add `"devexpress-richedit": "26.1-stable"` to `dependencies`, then wire its resources in Steps 4 and 9. [Docs](https://docs.devexpress.com/XtraReports/401255).
+> **Optional — inline Rich Text Editor (Designer only).** For editable `XRRichText` controls, add `"devexpress-richedit": "26.2-stable"` to `dependencies`, then wire its resources in Steps 4 and 9. [Docs](https://docs.devexpress.com/XtraReports/401255).
 
 ## Step 3: Configure Client Resources (libman.json) - Pattern A (Direct References)
 
@@ -255,7 +257,7 @@ app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 app.Run();
 ```
 
-> If the report has a custom data source class (Designer, or storage-backed Viewer), register it as trusted **before** `var builder = WebApplication.CreateBuilder(args);`. See [report-storage.md](report-storage.md#data-source-trust-registration--custom-data-sources) for the exact calls. Omitting this throws `NonTrustedTypeDeserializationException` at runtime.
+> If the report has an `ObjectDataSource` or another custom data source class (Designer, storage-backed Viewer, or a Viewer bound to a report instance), register it as trusted **before** `var builder = WebApplication.CreateBuilder(args);`. See [report-storage.md](report-storage.md#data-source-trust-registration--custom-data-sources) for the exact calls. Omitting this throws `NonTrustedTypeDeserializationException` at runtime.
 
 ## Step 5b (Optional): Async Document Generation
 

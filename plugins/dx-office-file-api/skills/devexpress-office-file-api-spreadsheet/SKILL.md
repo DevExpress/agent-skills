@@ -1,15 +1,18 @@
 ---
-name: devexpress-office-file-api-spreadsheet
-description: Build .NET applications with the DevExpress Spreadsheet Document API for creating, reading, modifying, and exporting Excel workbooks programmatically without Microsoft Office. Use when working with .xlsx, .xls, .xlsm, .csv spreadsheet files, cell formatting, formulas, charts, pivot tables, data import/export, or workbook printing. Also use when someone mentions "DevExpress Spreadsheet", "Spreadsheet Document API", "IWorkbook", "Worksheet", "DevExpress.Spreadsheet", "create Excel file in C#", "read xlsx in .NET", "spreadsheet export to PDF", "cell formatting", or asks about any Excel/spreadsheet automation with DevExpress. Covers both .NET and .NET Framework.
+name: "devexpress-office-file-api-spreadsheet"
+description: "Build .NET applications with the DevExpress Spreadsheet Document API for creating, reading, modifying, and exporting Excel workbooks programmatically without Microsoft Office. Use when working with .xlsx, .xls, .xlsm, .csv spreadsheet files, cell formatting, formulas, charts, pivot tables, data import/export, or workbook printing. Also use when someone mentions \"DevExpress Spreadsheet\", \"Spreadsheet Document API\", \"IWorkbook\", \"Worksheet\", \"DevExpress.Spreadsheet\", \"create Excel file in C#\", \"read xlsx in .NET\", \"spreadsheet export to PDF\", \"cell formatting\", or asks about any Excel/spreadsheet automation with DevExpress. Covers both .NET and .NET Framework."
+compatibility: "Requires .NET 10+ or .NET Framework 4.6.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: 12dab7a5b121db6eefabc59e4e6982bb5d1c35da
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "12dab7a5b121db6eefabc59e4e6982bb5d1c35da"
 ---
 
 # DevExpress Spreadsheet Document API
 
 The Spreadsheet Document API is a non-visual .NET library for creating, loading, editing, and exporting spreadsheet documents (Excel workbooks) programmatically — without requiring Microsoft Office. It supports .xlsx, .xls, .xlsm, .csv, .txt formats and can export to PDF, HTML, and images.
+
+> **Stay on the project's API.** When the project already uses the `Workbook` class from `DevExpress.Spreadsheet`, implement the task with this API: CSV import, formulas, tables, charts, pivot tables, conditional formatting, data validation, comments, protection, encryption and PDF export are all covered here. Add `DevExpress.Docs.Spreadsheet` only when the developer asks for the new API.
 
 ## When to Use This Skill
 
@@ -36,7 +39,7 @@ Use this skill when you need to:
 |---------|---------|
 | `DevExpress.Document.Processor` | Core spreadsheet processing (create, load, edit, save) |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Document.Processor
@@ -54,7 +57,7 @@ Install-Package DevExpress.Document.Processor
 
 ### Package Versions
 
-Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.1 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
+Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.2 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
 
 ### Non-Windows Development (Linux, macOS, Docker, Cloud)
 
@@ -69,7 +72,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Creating new or adding to existing?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, WinForms, WPF, or something else?
 
@@ -111,7 +114,7 @@ using (Workbook workbook = new Workbook())
 📄 Refer to [references/getting-started.md](references/getting-started.md)
 
 When you need to:
-- Set up the Spreadsheet Document API for the first time (.NET 8/9/10+)
+- Set up the Spreadsheet Document API for the first time (.NET 10+)
 - Install NuGet packages and configure the DevExpress feed
 - Create your first workbook, load an existing file, or save in different formats
 - Load custom fonts at runtime using `DXFontRepository` (Linux, Docker, cloud)
@@ -156,7 +159,7 @@ When you need to:
 - Create array formulas or shared formulas
 - Register user-defined functions (UDF) via `Workbook.CustomFunctions`
 - Parse and analyze formula expression trees
-- Use dynamic array functions (XLOOKUP, XMATCH, SORT, SORTBY, FILTER, UNIQUE) — v26.1+
+- Use dynamic array functions (XLOOKUP, XMATCH, SORT, SORTBY, FILTER, UNIQUE)
 - Assign formulas that spill results into adjacent cells (`DynamicArrayFormula`)
 
 ### Data Import & Export
@@ -201,7 +204,7 @@ When you need to:
 📄 Refer to [references/export.md](references/export.md)
 
 When you need to:
-- Export a workbook or worksheet to PDF with PDF/UA-2 accessibility (v26.1+)
+- Export a workbook or worksheet to PDF with PDF/UA-2 accessibility
 - Configure PDF page size, margins, orientation, headers/footers
 - Export to HTML or render worksheets as images
 - Configure print settings (print area, page breaks, print titles)
@@ -221,7 +224,7 @@ When you need to:
 - Apply auto-filter criteria to a range (`AutoFilter.Apply`, `ApplyCustomFilter`, `ApplyFilterCriteria`)
 - Group rows or columns into collapsible outlines (`Rows.Group`, `Columns.Group`)
 
-### Safe Spreadsheet Processing (v26.1+)
+### Safe Spreadsheet Processing
 📄 Refer to [references/safe-spreadsheet-processing.md](references/safe-spreadsheet-processing.md)
 
 When you need to:
@@ -229,9 +232,13 @@ When you need to:
 - Strip macros, OLE objects, ActiveX, external connections, and pivot caches on load
 - Remove personal metadata, comments, and hidden rows/columns/sheets before sharing (GDPR, HIPAA, SOX)
 
-### Sign Excel Files (v26.1+)
+### Sign Excel Files
 
-> ⚠️ This feature requires DevExpress v26.1+. Reference to be added in a future update.
+> ⚠️ Reference to be added in a future update.
+
+### New Spreadsheet Document API
+
+A separate, object-oriented Spreadsheet API (`DevExpress.Docs.Spreadsheet`: `Workbook`, `Worksheet`, `CellRange`) is available as a Community Technology Preview (CTP) and can coexist with this legacy API in one project. Use the **devexpress-office-file-api-spreadsheet-new** skill for the new API.
 
 ## Quick Start Example
 
@@ -408,7 +415,7 @@ range.EndUpdateFormatting(fmt);
 | Formula shows as text | Used `Value` instead of formula property | Use `cell.FormulaInvariant = "=SUM(A1:A10)"` |
 | Exported PDF is blank | No print area or data off-screen | Check `sheet.GetUsedRange()` is not empty |
 | Formula returns wrong locale | Used `Formula` (localized) instead of `FormulaInvariant` | Always use `FormulaInvariant` for portable code |
-| Version mismatch error | Mixed DevExpress package versions | All DX packages must use the same version (e.g., all 26.1.x) |
+| Version mismatch error | Mixed DevExpress package versions | All DX packages must use the same version (e.g., all 26.2.x) |
 | License error at runtime | Missing DevExpress license | Register license per installation guide |
 | `NullReferenceException` on Cells | Worksheet name does not exist | Use `workbook.Worksheets[0]` or check `Worksheets.Contains()` |
 | Import does not add headers | Missing `addHeader: true` parameter | Pass `addHeader: true` to `sheet.Import(...)` |
@@ -421,7 +428,7 @@ Follow these rules in every interaction:
 1. **Build verification**: After making changes, verify the project builds with `dotnet build`. Check for errors before reporting success.
 2. **NuGet packages**: Use only `DevExpress.Document.Processor`. Do not guess other package names.
 3. **Namespace imports**: Always include `using DevExpress.Spreadsheet;` and other necessary directives.
-4. **Version consistency**: All DevExpress packages must use the same version (e.g., 26.1.x).
+4. **Version consistency**: All DevExpress packages must use the same version (e.g., 26.2.x).
 5. **License**: DevExpress requires a valid license. Remind the developer if they hit license errors.
 6. **No destructive changes**: Preserve existing code structure. Only add or modify what is necessary.
 7. **Framework detection**: Check .csproj for target framework. Use `Workbook` for both .NET and .NET Framework.

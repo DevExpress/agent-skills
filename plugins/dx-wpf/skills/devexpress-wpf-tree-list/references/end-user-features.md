@@ -95,25 +95,34 @@ treeListView1.CollapseNode(rowHandle);
 
 ## Multiple Node / Cell Selection
 
+`SelectionMode` is a property of the control (`DataControlBase`), not of `TreeListView`:
+
 ```xaml
-<dxg:TreeListView SelectionMode="Row" MultiSelectMode="Row"/>
+<dxg:TreeListControl SelectionMode="Row">
+    <dxg:TreeListControl.View>
+        <dxg:TreeListView/>
+    </dxg:TreeListControl.View>
+</dxg:TreeListControl>
 ```
 
 For cell-level selection:
 
 ```xaml
-<dxg:TreeListView NavigationStyle="Cell" SelectionMode="Cell"/>
+<dxg:TreeListControl SelectionMode="Cell">
+    <dxg:TreeListControl.View>
+        <dxg:TreeListView NavigationStyle="Cell"/>
+    </dxg:TreeListControl.View>
+</dxg:TreeListControl>
 ```
 
-| Mode | Effect |
+| `MultiSelectMode` value | Effect |
 |---|---|
-| `Row` | One row at a time |
-| `MultipleRow` | Ctrl-click / Shift-click select multiple rows |
-| `Cell` | Individual cell selection |
-| `MultipleCell` | Drag-select / Ctrl-click multiple cells |
+| `None` (default) | Multi-selection disabled — only the focused node is selected |
+| `Row` | Multiple nodes: Ctrl-click toggles, Shift-click selects a range |
+| `MultipleRow` | Multiple nodes: a plain click (or Space) toggles a node's selection |
+| `Cell` | Multiple cell selection (requires `NavigationStyle="Cell"`, the default) |
 
-> Verify the exact enum values via DxDocs MCP if the names differ in your version:
-> `devexpress_docs_search(technology="WPF TreeList", query="multi-row selection mode")`
+> There is no `MultipleCell` value. `TreeListView.MultiSelectMode` is `[Obsolete]` — use `TreeListControl.SelectionMode`.
 
 ## Column Chooser, Reordering, Resizing
 

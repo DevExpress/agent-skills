@@ -173,7 +173,7 @@ DevExpress provides several drop-down filter styles per column (`ColumnBase.Allo
 - **Regular** — checkbox list of unique values
 - **Checked** — same as Regular with built-in "(Select All)"
 - **Excel-style** — Excel-mimicking filter dropdown with search, sort, and value list
-- **Date-Time** — calendar + relative date ranges ("Last 7 days", "This Year")
+- **Date-Time** — calendar + relative date ranges ("Last 7 days", "This Year"). v26.2+: also available for `DateTimeOffset` columns; date intervals are calculated in `DataControlBase.TimeZone` (the local time zone if it is `null`)
 - **Custom** — your own drop-down content
 
 ### Filter by Display Text (`ColumnFilterMode`)
@@ -474,6 +474,8 @@ Group rows by **interval** instead of by raw value — e.g., group dates by mont
 | `Alphabetical` | Group strings by first letter |
 
 > Verify exact enum names with `devexpress_docs_search` if your version differs — the values listed are standard.
+
+For `DateTimeOffset` columns (v26.2+), group rows and date intervals use `DataControlBase.TimeZone` (the local time zone if it is `null`). See [columns.md § DateTimeOffset Columns and Time Zones](columns.md).
 
 Multi-level date grouping (Year → Month):
 

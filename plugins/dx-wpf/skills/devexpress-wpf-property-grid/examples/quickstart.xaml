@@ -4,50 +4,42 @@
         xmlns:dxprg="http://schemas.devexpress.com/winfx/2008/xaml/propertygrid"
         xmlns:local="clr-namespace:MyApp"
         Title="DevExpress Property Grid Quickstart" Width="450" Height="500">
-    <Window.DataContext>
-        <local:Customer/>
-    </Window.DataContext>
+    <!-- DataContext is set in code-behind (MainWindow exposes the Customer property) -->
 
     <!-- 1. Auto-generate editors for all public properties -->
-    <dxprg:PropertyGridControl SelectedObject="{Binding}"
-                               PropertyValueChanged="OnPropertyValueChanged"/>
+    <dxprg:PropertyGridControl SelectedObject="{Binding Customer}"
+                               CellValueChanged="OnCellValueChanged"/>
 
 </Window>
 
 <!-- ============================================================
      2. Selective property definitions
      ============================================================
-<dxprg:PropertyGridControl SelectedObject="{Binding Customer}">
-    <dxprg:PropertyGridControl.PropertyDefinitions>
-        <dxprg:PropertyDefinition Name="Id"        IsReadOnly="True"/>
-        <dxprg:PropertyDefinition Name="FirstName" ShowName="True"/>
-        <dxprg:PropertyDefinition Name="LastName"  ShowName="True"/>
-        <dxprg:PropertyDefinition Name="BirthDate" ShowName="True"/>
-    </dxprg:PropertyGridControl.PropertyDefinitions>
+<dxprg:PropertyGridControl SelectedObject="{Binding Customer}"
+                           ShowProperties="WithPropertyDefinitions">
+    <dxprg:PropertyDefinition Path="Id"        IsReadOnly="True"/>
+    <dxprg:PropertyDefinition Path="FirstName" Header="First Name"/>
+    <dxprg:PropertyDefinition Path="LastName"  Header="Last Name"/>
+    <dxprg:PropertyDefinition Path="BirthDate" Header="Birth Date"/>
 </dxprg:PropertyGridControl>
 
      ============================================================
      3. Category grouping
      ============================================================
 <dxprg:PropertyGridControl SelectedObject="{Binding Customer}"
-                           ShowCategories="True">
-    <dxprg:PropertyGridControl.CategoryDefinitions>
-        <dxprg:CategoryDefinition Name="Personal" DisplayName="Personal Info" IsExpanded="True"/>
-        <dxprg:CategoryDefinition Name="Contact"  DisplayName="Contact Details"/>
-    </dxprg:PropertyGridControl.CategoryDefinitions>
+                           ShowCategories="Visible"
+                           ExpandCategoriesWhenSelectedObjectChanged="True">
+    <dxprg:CategoryDefinition Path="Personal" Header="Personal Info"/>
+    <dxprg:CategoryDefinition Path="Contact"  Header="Contact Details"/>
 </dxprg:PropertyGridControl>
 
      ============================================================
-     4. Collection editor — nested list property
+     4. Collection editor (assumes an Addresses list property)
      ============================================================
 <dxprg:PropertyGridControl SelectedObject="{Binding Customer}">
-    <dxprg:PropertyGridControl.PropertyDefinitions>
-        <dxprg:CollectionDefinition Name="Addresses">
-            <dxprg:CollectionDefinition.ItemPropertyDefinitions>
-                <dxprg:PropertyDefinition Name="Street"/>
-                <dxprg:PropertyDefinition Name="City"/>
-            </dxprg:CollectionDefinition.ItemPropertyDefinitions>
-        </dxprg:CollectionDefinition>
-    </dxprg:PropertyGridControl.PropertyDefinitions>
+    <dxprg:CollectionDefinition Path="Addresses">
+        <dxprg:PropertyDefinition Path="*.Street"/>
+        <dxprg:PropertyDefinition Path="*.City"/>
+    </dxprg:CollectionDefinition>
 </dxprg:PropertyGridControl>
 -->

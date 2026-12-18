@@ -39,8 +39,8 @@ object Form1: TForm1
       DisplayName = 'Northwind'
       ConnectionString =
         'XpoProvider=MSSqlServer;Data Source=(localdb)\MSSQLLocalDB;Initia' +
-        'l Catalog=Northwind;Integrated Security=True;TrustServerCertifica' +
-        'te=True;Persist Security Info=False;Encrypt=True;'
+        'l Catalog=Northwind;User ID=YOUR_USER;Password=YOUR_PASSWORD;Trus' +
+        'tServerCertificate=True;Persist Security Info=False;Encrypt=True;'
     end
   end
   object dxReport1: TdxReport

@@ -1,11 +1,11 @@
 ---
-name: devexpress-dashboard-parameters
-description: Create and use DevExpress Dashboard parameters — DashboardParameter, look-up settings (StaticListLookUpSettings, DynamicListLookUpSettings), pass parameters to SQL queries or stored procedures (QueryParameter, Expression, [Parameters.name], JOIN), filter based on parameters (DataSource.Filter, item FilterString, ?parameterName), calculated fields and format rules, multi-select (AllowMultiselect), server-side injection (CustomParameters, HTTP headers, user claims), suppressing the Parameters dialog (RequestParameters), setting values at runtime (DashboardViewer.Parameters, BeginUpdateParameters, SelectedValue, SetDashboardState, SetInitialDashboardState, DashboardParameterState, client-side setValue), and exporting with parameter state. Also triggers on CustomParametersWebEventArgs, DashboardParameterDescriptor, parameter injection, parameter state, hidden parameter, getParameterByName, dashboardParameterDialog, pass parameter from HTTP header.
-compatibility: Requires DevExpress v26.1+ (.NET 8+ or .NET Framework 4.6.2+). Supports WinForms (DevExpress.Win.Dashboard), WPF (DevExpress.Wpf.Dashboard), ASP.NET Core (DevExpress.AspNetCore.Dashboard), Blazor (DevExpress.Blazor.Dashboard — hosts the same ASP.NET Core backend, the web path applies), and the JavaScript client. All DevExpress packages must share one version number. A valid DevExpress license is required.
+name: "devexpress-dashboard-parameters"
+description: "Create and use DevExpress Dashboard parameters — DashboardParameter, look-up settings (StaticListLookUpSettings, DynamicListLookUpSettings), pass parameters to SQL queries or stored procedures (QueryParameter, Expression, [Parameters.name], JOIN), filter based on parameters (DataSource.Filter, item FilterString, ?parameterName), calculated fields and format rules, multi-select (AllowMultiselect), server-side injection (CustomParameters, HTTP headers, user claims), suppressing the Parameters dialog (RequestParameters), setting values at runtime (DashboardViewer.Parameters, BeginUpdateParameters, SelectedValue, SetDashboardState, SetInitialDashboardState, DashboardParameterState, client-side setValue), and exporting with parameter state. Also triggers on CustomParametersWebEventArgs, DashboardParameterDescriptor, parameter injection, parameter state, hidden parameter, getParameterByName, dashboardParameterDialog, pass parameter from HTTP header."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+. Skill covers DevExpress v26.1+. Supports WinForms (DevExpress.Win.Dashboard), WPF (DevExpress.Wpf.Dashboard), ASP.NET Core (DevExpress.AspNetCore.Dashboard), Blazor (DevExpress.Blazor.Dashboard — hosts the same ASP.NET Core backend, the web path applies), and the JavaScript client. All DevExpress packages must share one version number. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: e81fb044f902bb5b2460b38250584804ad1cd66f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "ef459e469f441707f8f1e97caa663cf820b61816"
 ---
 
 # DevExpress Dashboard Parameters
@@ -59,7 +59,7 @@ Use this skill when you need to:
 | The `.csproj` contains | Platform |
 |---|---|
 | `Microsoft.NET.Sdk.Web` SDK or the `DevExpress.AspNetCore.Dashboard` package | ASP.NET Core (web) |
-| The `DevExpress.Blazor.Dashboard` package | Blazor — counts as web: `DxDashboard` wraps the JavaScript control over the same ASP.NET Core backend. The ASP.NET Core approach is used. |
+| The `DevExpress.Blazor.Dashboard` package | Blazor — counts as web: `DxDashboard` wraps the JavaScript control over the same ASP.NET Core backend. The ASP.NET Core approach is used. Then open *Program.cs*: `AddDevExpressBlazorDashboard()` without `UseAspNetCoreControllers()` means Blazor circuit mode (v26.2+, Interactive Server pages only). In that mode, see the circuit-mode note under "Pattern: Pass a Value from the Host App (Web)". |
 | `<UseWindowsForms>` / `<UseWPF>` properties, or the `DevExpress.Win.Dashboard` / `DevExpress.Wpf.Dashboard` package | WinForms / WPF (desktop) |
 | An old-style .NET Framework 4.x project (no SDK attribute): references to `System.Windows.Forms`, `PresentationFramework`, or versioned `DevExpress.Dashboard.v*.Win` / `.Wpf` assemblies | WinForms / WPF (desktop) |
 
@@ -229,6 +229,8 @@ builder.Services.AddScoped<DashboardConfigurator>((IServiceProvider serviceProvi
 
 Queries reference `[Parameters.productIdParameter]` either way. The browser half (`fetchRemoteService.headers` in `onBeforeRender`), the `Program.cs` wiring, and the storage class that suppresses the dialog are in [references/web-parameters.md](references/web-parameters.md).
 
+> **Blazor circuit mode (v26.2+, detected in Step 1):** `HttpContext`, request headers, and session state are not available, so this pattern and Rule 11 do not apply. Before writing server-side code, fetch `devexpress_docs_get_content(url="https://docs.devexpress.com/Dashboard/406269/web-dashboard/integrate-dashboard-component/dashboard-component-for-blazor/process-requests-in-blazor-circuit")` (without the docs MCP, open this URL directly). Read the user and the page value from a scoped service inside the `CustomParameters` handler, not when the configurator is created.
+
 ---
 
 ## Troubleshooting
@@ -258,7 +260,7 @@ Queries reference `[Parameters.productIdParameter]` either way. The browser half
 Check your available tools for `devexpress_docs_search` / `devexpress_docs_get_content` — installing this skill as a full plugin registers the `dxdocs` MCP server automatically, but skills copied in directly may not have it connected, and the tool name may carry a host-specific prefix. If present (match on any tool whose name contains `devexpress_docs_search`/`devexpress_docs_get_content`), use it to verify API details before writing code; if not, rely on this skill's own reference files.
 
 - **Search**: `devexpress_docs_search(technologies=["Dashboard"], question="dashboard parameter look-up settings")` — both arguments are required.
-- **Fetch a topic**: `devexpress_docs_get_content(url="<url-from-search>")` — never construct the URL yourself.
+- **Fetch a topic**: `devexpress_docs_get_content(url="<url>")` — use a URL from search results or one this skill gives; never construct a URL yourself.
 
 Use MCP for detail beyond these references — exact method signatures, event args, enum values, `DateTime` parameter formatting, window calculations (`Measure.Expression` + `Measure.WindowDefinition`), or passing master-filter values into a parameter.
 

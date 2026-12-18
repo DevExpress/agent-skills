@@ -10,13 +10,15 @@ Use this when you need to:
 - Configure PDF export on .NET Framework (uses Windows GDI)
 - Understand differences between .NET and .NET Framework setup
 
-For .NET 8/9/10+ projects, see [getting-started.md](getting-started.md).
+For .NET 10+ projects, see [getting-started.md](getting-started.md).
 
 ## System Requirements
 
 - .NET Framework 4.6.2+
-- Visual Studio 2019+ (recommended)
+- Visual Studio 2026+ (recommended)
 - Windows OS (PDF rendering uses Windows GDI — not cross-platform)
+
+In an existing project, keep its target framework and DevExpress version. A new .NET Framework project targets .NET Framework 4.6.2+ and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -31,7 +33,7 @@ Install-Package DevExpress.Document.Processor
 
 ### Option B: Manual Assembly References
 
-If you have the DevExpress Unified Component Installer, add references to these DLLs (substitute `xx.x` with your version, e.g., `25.2`):
+If you have the DevExpress Unified Component Installer, add references to these DLLs (substitute `xx.x` with your version, e.g., `26.2`):
 
 ```
 DevExpress.Charts.vxx.x.Core.dll
@@ -158,9 +160,9 @@ Module Module1
 End Module
 ```
 
-## Key Differences from .NET (8/9/10+)
+## Key Differences from .NET (10+)
 
-| Aspect | .NET Framework | .NET (8/9/10+) |
+| Aspect | .NET Framework | .NET (10+) |
 |--------|---------------|----------------|
 | PDF rendering | Windows GDI (built-in) | Cross-platform (built-in) |
 | Cross-platform | No (Windows only) | Yes (Linux/macOS/Windows) |
@@ -176,7 +178,7 @@ DevExpress validates your license automatically if the DevExpress Unified Compon
 
 - **Missing type errors**: Ensure all required DLL references are added. The most common omission is `DevExpress.Docs.vxx.x.dll`.
 - **PDF export fails silently**: Verify that GDI+ is available (it is on all standard Windows installs). Check that `DevExpress.Pdf.vxx.x.Core.dll` is referenced.
-- **Version mismatch**: All DevExpress DLLs must be the same version. Mixing 25.1 and 25.2 DLLs will cause `FileLoadException`.
+- **Version mismatch**: All DevExpress DLLs must be the same version. Mixing 26.1 and 26.2 DLLs will cause `FileLoadException`.
 
 ## What to Learn Next
 

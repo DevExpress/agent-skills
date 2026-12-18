@@ -1,10 +1,11 @@
 ---
-name: devexpress-office-file-api-zip
-description: Build .NET applications with the DevExpress Zip Compression and Archive API for creating, reading, and extracting ZIP archives programmatically. Use when creating zip files, extracting archives, compressing files or streams, adding password protection to archives, compressing byte arrays or .NET streams, or handling file conflicts during extraction. Also use when someone mentions "DevExpress Zip", "DevExpress Compression", "ZipArchive", "DevExpress.Compression", "create zip C#", "extract zip .NET", "compress stream", or asks about ZIP/archive operations with DevExpress. Covers both .NET and .NET Framework.
+name: "devexpress-office-file-api-zip"
+description: "Build .NET applications with the DevExpress Zip Compression and Archive API for creating, reading, and extracting ZIP archives programmatically. Use when creating zip files, extracting archives, compressing files or streams, adding password protection to archives, compressing byte arrays or .NET streams, or handling file conflicts during extraction. Also use when someone mentions \"DevExpress Zip\", \"DevExpress Compression\", \"ZipArchive\", \"DevExpress.Compression\", \"create zip C#\", \"extract zip .NET\", \"compress stream\", or asks about ZIP/archive operations with DevExpress. Covers both .NET and .NET Framework."
+compatibility: "Requires .NET 10+ or .NET Framework 4.6.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: ed145afcf2b6422fb9b2dd475324ed80ed62ee4d
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "ed145afcf2b6422fb9b2dd475324ed80ed62ee4d"
 ---
 
 # DevExpress Zip Compression and Archive API
@@ -36,7 +37,7 @@ Use this skill when you need to:
 |---------|---------|
 | `DevExpress.Document.Processor` | Core ZIP compression and archive functionality |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Document.Processor
@@ -48,13 +49,13 @@ dotnet add package DevExpress.Document.Processor
 Install-Package DevExpress.Document.Processor
 ```
 
-Or add a reference to `DevExpress.Docs.v26.1.dll` directly.
+Or add a reference to `DevExpress.Docs.v26.2.dll` directly.
 
 **Important**: All DevExpress packages in a project must share the same version number. A valid DevExpress license is required.
 
 ### Package Versions
 
-Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.1 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
+Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.2 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
 
 ## Before You Start — Ask the Developer
 
@@ -63,7 +64,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Creating new or adding to existing?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, or something else?
 
@@ -114,7 +115,7 @@ When you need to:
 - Create your first ZIP archive from a directory
 - Extract an archive to a folder
 - See complete compilable examples for both operations
-- Apply `SecureZipPolicy.ResourceLimits` to protect against untrusted ZIP files (v26.1+)
+- Apply `SecureZipPolicy.ResourceLimits` to protect against untrusted ZIP files
 
 ## Quick Start Example
 
@@ -408,7 +409,7 @@ using (ZipArchive archive = new ZipArchive())
 | Archiving stops before completion | `Progress` handler sets `CanContinue = false` | Check that `stopProgress` / cancellation flag is not set prematurely |
 | Build error: `DevExpress.Compression` namespace not found | NuGet package not installed | Run `dotnet add package DevExpress.Document.Processor` |
 | License error at runtime | Missing or invalid DevExpress license | Register your license key per the DevExpress installation guide |
-| Version mismatch build error | Mixed DevExpress package versions in the project | Ensure all DX packages use the exact same version (e.g., all 26.1.x) |
+| Version mismatch build error | Mixed DevExpress package versions in the project | Ensure all DX packages use the exact same version (e.g., all 26.2.x) |
 
 ## Constraints & Rules
 

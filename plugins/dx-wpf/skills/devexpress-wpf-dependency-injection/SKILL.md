@@ -1,10 +1,10 @@
 ---
-name: devexpress-wpf-dependency-injection
-description: Adds dependency injection (Microsoft.Extensions.DependencyInjection, optionally the .NET Generic Host) to an existing DevExpress WPF application and moves its view models and services onto the container — composition root, registrations and lifetimes, {dxmvvm:Ioc} in XAML, IocServiceProvider, DialogService/WindowService views, child UserControls, POCO view models. Use when the user asks to add DI or an IoC container, register services, get rid of singletons or a service locator, inject services into view models, or wire DevExpress MVVM to a ServiceCollection or Host — even if they only say "no DI in this project" or "set up DI for DevExpress".
-compatibility: DevExpress WPF on .NET 8+ or .NET Framework 4.6.2+. Built-in XAML resolution needs DevExpress 26.1+. Works best with the DevExpress Documentation MCP server configured.
+name: "devexpress-wpf-dependency-injection"
+description: "Adds dependency injection (Microsoft.Extensions.DependencyInjection, optionally the .NET Generic Host) to an existing DevExpress WPF application and moves its view models and services onto the container — composition root, registrations and lifetimes, {dxmvvm:Ioc} in XAML, IocServiceProvider, DialogService/WindowService views, child UserControls, POCO view models. Use when the user asks to add DI or an IoC container, register services, get rid of singletons or a service locator, inject services into view models, or wire DevExpress MVVM to a ServiceCollection or Host — even if they only say \"no DI in this project\" or \"set up DI for DevExpress\"."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+. Built-in XAML resolution needs DevExpress 26.1+. Works best with the DevExpress Documentation MCP server configured."
 metadata:
-  author: DevExpress
-  version: "26.1"
+  author: "DevExpress"
+  version: "26.2"
 ---
 
 Read this file to the end before acting: the order of the steps is what makes the migration safe, and skipped steps are the ones that break the app at startup.

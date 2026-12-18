@@ -1,13 +1,14 @@
 {
   "name": "dx-blazor",
   "description": "DevExpress Blazor skills: AI Chat, charts, gauges, Grid, Treelist, Pivot Table, Scheduler, Combo Box, Ribbon, and Toolbar.",
-  "version": "1.8.0",
+  "version": "2.1.0",
   "license": "MIT",
   "author": {
     "name": "DevExpress",
     "email": "clientservices@devexpress.com",
     "url": "https://www.devexpress.com"
   },
+  "privacyPolicyUrl": "https://www.devexpress.com/aboutus/privacy-policy.xml",
   "skills": "./skills/",
   "keywords": [
     "devexpress",

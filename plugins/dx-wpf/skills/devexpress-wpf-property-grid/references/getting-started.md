@@ -1,12 +1,14 @@
 # Getting Started — Property Grid
 
-This guide walks through adding the DevExpress `PropertyGridControl` to a .NET 8+ WPF project. Property Grid is a data-bound control: set `SelectedObject` to any CLR object, and the control automatically renders an appropriate editor for each public property.
+This guide walks through adding the DevExpress `PropertyGridControl` to a .NET WPF project. Property Grid is a data-bound control: set `SelectedObject` to any CLR object, and the control automatically renders an appropriate editor for each public property.
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Install NuGet Packages
 
@@ -28,7 +30,7 @@ All DevExpress packages in a project must share the same version.
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -128,9 +130,9 @@ Properties common to all selected objects show their shared value; properties wh
 For .NET Framework projects, install the same NuGet package (or add an assembly reference to `DevExpress.Xpf.PropertyGrid.v<version>.dll` from the Unified Component Installer). The XAML is identical. The csproj uses the classic format:
 
 ```xml
-<Reference Include="DevExpress.Xpf.PropertyGrid.v26.1"/>
-<Reference Include="DevExpress.Xpf.Core.v26.1"/>
-<Reference Include="DevExpress.Xpf.Grid.Core.v26.1"/>
+<Reference Include="DevExpress.Xpf.PropertyGrid.v26.2"/>
+<Reference Include="DevExpress.Xpf.Core.v26.2"/>
+<Reference Include="DevExpress.Xpf.Grid.Core.v26.2"/>
 ```
 
 ## What to Learn Next

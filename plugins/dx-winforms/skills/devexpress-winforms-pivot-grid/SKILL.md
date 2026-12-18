@@ -1,16 +1,11 @@
 ---
-name: devexpress-winforms-pivot-grid
-description: >
-  AI agent skill for the DevExpress WinForms PivotGridControl. Covers NuGet setup,
-  data binding (DataSourceColumnBinding, ExpressionDataBinding, OLAP), field areas and
-  layout, summaries, grouping, sorting, filtering, conditional formatting
-  (FormatRules), and appearance customization. Use for any DevExpress WinForms
-  PivotGridControl cross-tabular analysis scenario.
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. NuGet package `DevExpress.Win.PivotGrid` (ships `DevExpress.XtraPivotGrid.v26.1.dll`). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+name: "devexpress-winforms-pivot-grid"
+description: "AI agent skill for the DevExpress WinForms PivotGridControl. Covers NuGet setup, data binding (DataSourceColumnBinding, ExpressionDataBinding, OLAP), field areas and layout, summaries, grouping, sorting, filtering, conditional formatting (FormatRules), and appearance customization. Use for any DevExpress WinForms PivotGridControl cross-tabular analysis scenario."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Win.PivotGrid` (ships `DevExpress.XtraPivotGrid.v26.2.dll`). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Pivot Grid (PivotGridControl)
@@ -46,7 +41,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 
 ```csharp
 // NuGet: DevExpress.Win.PivotGrid
-// Assembly: DevExpress.XtraPivotGrid.v26.1.dll
+// Assembly: DevExpress.XtraPivotGrid.v26.2.dll
 using DevExpress.XtraEditors;
 using DevExpress.XtraPivotGrid;
 
@@ -196,7 +191,7 @@ Follow these rules in every interaction:
 
 1. **Verify builds**: after code changes, run `dotnet build` and fix every error before you claim success. If the build cannot be executed in this environment, say so explicitly and report the change as unverified — never report success on an unverified build.
 2. **Do not mix DevExpress package versions**: reference the control through the `DevExpress.Win.PivotGrid` NuGet package — never assembly DLLs by path — and keep every DevExpress package in the project on the same version.
-3. **Target Windows**: `PivotGridControl` is WinForms-only. Target .NET Framework 4.6.2+ or .NET 8+ with the `-windows` TFM suffix for SDK-style projects.
+3. **Target Windows**: `PivotGridControl` is WinForms-only. Target .NET Framework 4.6.2+ or .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) with the `-windows` TFM suffix for SDK-style projects.
 4. **Batch field changes**: wrap bulk field/layout changes in `BeginUpdate()` / `EndUpdate()`, and put `EndUpdate()` in a `finally` block so the control is never left update-locked if setup throws. Use `UseAsyncMode` + `EndUpdateAsync()` for large data.
 5. **Bindings are required**: a field only shows data when its `DataBinding` is set — use `Fields.AddDataSourceColumn(...)` or assign a `*Binding` object. For expression/window calculations set `OptionsData.DataProcessingEngine = PivotDataProcessingEngine.Optimized`.
 6. **`CustomDrawCell` must set `e.Handled = true`** when you take over rendering, or the default cell still paints over your drawing.

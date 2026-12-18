@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-tab-control
-description: Expert skill for the DevExpress WinForms XtraTabControl (DevExpress.XtraTab, DevExpress.Win.Navigation NuGet). Build tabbed UIs that organize controls into pages — add/remove XtraTabPage pages via the TabPages collection, populate pages, position and orient headers (HeaderLocation, HeaderOrientation), wrap headers into rows (MultiLine), show Prev/Next/Close header buttons (HeaderButtons) and per-page Close buttons (ClosePageButtonShowMode), respond to selection (SelectedPageChanged/SelectedPageChanging) and close (CloseButtonClick) events, hide headers for wizard-style navigation (ShowTabHeader), add header icons (XtraTabPage.ImageOptions), and add custom header buttons (CustomHeaderButtons). Use when a user asks about WinForms tab control, tabbed pages, XtraTabControl, XtraTabPage, tab headers, closable tabs, tab navigation, or organizing controls into pages on a form. For MDI/document interfaces use DocumentManager or XtraTabbedMdiManager instead.
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. NuGet package `DevExpress.Win.Navigation` (XtraTabControl ships in `DevExpress.XtraEditors.v26.1.dll`). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+name: "devexpress-winforms-tab-control"
+description: "Expert skill for the DevExpress WinForms XtraTabControl (DevExpress.XtraTab, DevExpress.Win.Navigation NuGet). Build tabbed UIs that organize controls into pages — add/remove XtraTabPage pages via the TabPages collection, populate pages, position and orient headers (HeaderLocation, HeaderOrientation), wrap headers into rows (MultiLine), show Prev/Next/Close header buttons (HeaderButtons) and per-page Close buttons (ClosePageButtonShowMode), respond to selection (SelectedPageChanged/SelectedPageChanging) and close (CloseButtonClick) events, hide headers for wizard-style navigation (ShowTabHeader), add header icons (XtraTabPage.ImageOptions), and add custom header buttons (CustomHeaderButtons). Use when a user asks about WinForms tab control, tabbed pages, XtraTabControl, XtraTabPage, tab headers, closable tabs, tab navigation, or organizing controls into pages on a form. For MDI/document interfaces use DocumentManager or XtraTabbedMdiManager instead."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Win.Navigation` (XtraTabControl ships in `DevExpress.XtraEditors.v26.2.dll`). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Tab Control
@@ -40,7 +40,7 @@ DevExpress.Win.Navigation
 Install-Package DevExpress.Win.Navigation
 ```
 
-This package ships `DevExpress.XtraEditors.v26.1.dll`, which contains the `DevExpress.XtraTab` namespace.
+This package ships `DevExpress.XtraEditors.v26.2.dll`, which contains the `DevExpress.XtraTab` namespace.
 
 ### Required Namespace Imports
 
@@ -69,7 +69,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started — Setup and First Tab Control
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to:
 - Add `XtraTabControl` to a project for the first time (designer or code)
 - Pick the host form and enable skins
@@ -263,7 +263,7 @@ void buttonNext_Click(object sender, EventArgs e) {
 Follow these rules in every interaction:
 
 1. After any code changes, run `dotnet build` and report errors before claiming success.
-2. Target .NET Framework 4.6.2+ or .NET 8+ (Windows only). Use the `-windows` TFM suffix for SDK-style .NET projects.
+2. Target .NET Framework 4.6.2+ or .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions), Windows only. Use the `-windows` TFM suffix for SDK-style .NET projects.
 3. Reference the `DevExpress.Win.Navigation` NuGet package — never reference assembly DLLs by path. All DevExpress packages in a project must share the same version.
 4. Pages are `XtraTabPage` objects in `XtraTabControl.TabPages` — there is no `DataSource`/`ItemsSource`. Add pages via `TabPages.Add(...)`.
 5. Add page content to `page.Controls`, not to the form or the tab control directly.

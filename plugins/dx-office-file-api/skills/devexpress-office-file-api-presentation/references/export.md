@@ -6,7 +6,7 @@ This reference covers exporting presentations to PDF (with options), merging mul
 
 Use this when you need to:
 - Export a .pptx presentation to a PDF file or stream
-- Configure PDF export options (password security, image optimization, digital signatures, attachments)
+- Configure PDF export options (hidden slides, password security, image optimization, digital signatures, attachments)
 - Merge slides from multiple presentations into a single .pptx
 - Split a presentation into separate files by extracting slide subsets
 - Print a presentation to the default or a specified printer
@@ -31,12 +31,21 @@ Use this when you need to:
 ```csharp
 using DevExpress.Docs.Presentation;
 
-// Export to a file path
-presentation.ExportToPdf("output.pdf");
-
-// Export to a stream
+// ExportToPdf takes a Stream (there is no file-path overload)
 using FileStream pdfStream = new FileStream("output.pdf", FileMode.Create, FileAccess.ReadWrite);
 presentation.ExportToPdf(pdfStream);
+```
+
+### Skip Hidden Slides
+
+`ExportToPdf` exports hidden slides (`Slide.Visible = false`) by default. Set `ExportHiddenSlides` to `false` to leave them out:
+
+```csharp
+using DevExpress.Docs.Presentation;
+using DevExpress.Docs.Presentation.Export;
+
+using FileStream pdfStream = new FileStream("handout.pdf", FileMode.Create, FileAccess.ReadWrite);
+presentation.ExportToPdf(pdfStream, new PdfExportOptions { ExportHiddenSlides = false });
 ```
 
 ### Export with Options
@@ -68,18 +77,23 @@ var options = new PdfExportOptions();
 
 // User password restricts opening the document
 // Owner password restricts operations (modification, printing, etc.)
+// The constructor order is (ownerPassword, userPassword): use named arguments
 options.EncryptionOptions = new EncryptionOptions(
     userPassword: "view123",
     ownerPassword: "admin456"
 );
 
-// Optionally restrict permissions
-options.EncryptionOptions.PrintPermissions = PdfDocumentPrintPermissions.NotAllowed;
-options.EncryptionOptions.ModificationPermissions = PdfDocumentModificationPermissions.NotAllowed;
+// Optionally restrict permissions and choose the algorithm
+options.EncryptionOptions.PrintPermissions = DocumentPrintPermissions.NotAllowed;
+options.EncryptionOptions.ModificationPermissions = DocumentModificationPermissions.NotAllowed;
+options.EncryptionOptions.DataExtractionPermissions = DocumentDataExtractionPermissions.NotAllowed; // no copying text or images
+options.EncryptionOptions.Algorithm = EncryptionAlgorithm.AES256;
 
 using FileStream pdfStream = new FileStream("secured.pdf", FileMode.Create, FileAccess.ReadWrite);
 presentation.ExportToPdf(pdfStream, options);
 ```
+
+`EncryptionOptions` settings (all in `DevExpress.Docs.Pdf`): `Algorithm` — `AES128` (default), `AES256`; `PrintPermissions` — `NotAllowed`, `LowQuality`, `Allowed` (default); `ModificationPermissions` — `NotAllowed`, `DocumentAssembling`, `Allowed` (default); `DataExtractionPermissions` — `NotAllowed`, `Accessibility`, `Allowed` (default); `InteractivityPermissions` — `NotAllowed`, `FormFillAndSign`, `Allowed` (default).
 
 ### PDF Attachments
 
@@ -88,11 +102,9 @@ using DevExpress.Docs.Presentation.Export;
 using DevExpress.Docs.Pdf;
 
 var options = new PdfExportOptions();
-options.Attachments.Add(new Attachment(
-    File.ReadAllBytes("data.xlsx"),
-    "data.xlsx",
-    "Source data spreadsheet"
-));
+options.Attachments.Add(new Attachment("data.xlsx", File.ReadAllBytes("data.xlsx")) {
+    Description = "Source data spreadsheet"
+});
 
 using FileStream pdfStream = new FileStream("with-attachment.pdf", FileMode.Create, FileAccess.ReadWrite);
 presentation.ExportToPdf(pdfStream, options);
@@ -122,7 +134,7 @@ Be aware of the following known limitations:
 - PDF/A compliance mode is not available.
 - Certain combinations of `ModificationPermissions` and `InteractivityPermissions` are not supported.
 
-## Export Slides to Images (v26.1+)
+## Export Slides to Images
 
 Export all slides or a specific subset to raster or vector images with full visual fidelity (themes, backgrounds, shapes).
 
@@ -187,7 +199,7 @@ foreach (Slide slide in source.Slides) {
 
 // Save the merged result
 using FileStream outStream = new FileStream("merged.pptx", FileMode.Create);
-target.SaveDocument(outStream);
+target.Save(outStream);
 ```
 
 **Notes on merging:**
@@ -208,7 +220,7 @@ Slide slideToInsert = source.Slides[0].Clone();
 target.Slides.Insert(0, slideToInsert);
 
 using FileStream outStream = new FileStream("result.pptx", FileMode.Create);
-target.SaveDocument(outStream);
+target.Save(outStream);
 ```
 
 ### Merge Multiple Presentations
@@ -228,7 +240,7 @@ foreach (string file in files) {
 }
 
 using FileStream outStream = new FileStream("final-merged.pptx", FileMode.Create);
-merged.SaveDocument(outStream);
+merged.Save(outStream);
 ```
 
 ## Splitting Presentations
@@ -258,7 +270,7 @@ foreach (Slide s in slidesToMove) {
 
 // Save both parts
 using FileStream f1 = new FileStream("part1.pptx", FileMode.Create);
-part1.SaveDocument(f1);
+part1.Save(f1);
 
 // Remove those slides from the original if desired
 for (int i = Math.Min(3, original.Slides.Count) - 1; i >= 0; i--) {
@@ -266,7 +278,7 @@ for (int i = Math.Min(3, original.Slides.Count) - 1; i >= 0; i--) {
 }
 
 using FileStream f2 = new FileStream("remaining.pptx", FileMode.Create);
-original.SaveDocument(f2);
+original.Save(f2);
 ```
 
 ## Printing
@@ -303,11 +315,12 @@ presentation.Print(options);
 
 | Option | Class | Description |
 |--------|-------|-------------|
+| `ExportHiddenSlides` | `PdfExportOptions` | Export hidden slides (default: `true`) |
 | `ConvertImagesToJpeg` | `PdfExportOptions` | Convert bitmaps to JPEG to reduce file size |
 | `ImageQuality` | `PdfExportOptions` | Quality level for JPEG conversion (`Low`, `Medium`, `High`) |
 | `RasterizeImages` | `PdfExportOptions` | Rasterize vector images |
 | `RasterizationResolution` | `PdfExportOptions` | DPI for rasterization (default: 96) |
-| `EncryptionOptions` | `PdfExportOptions` | Password and permission settings |
+| `EncryptionOptions` | `PdfExportOptions` | Password, permission and algorithm settings (`DevExpress.Docs.Pdf.EncryptionOptions`, not the `DevExpress.Docs.Office` type used by `Presentation.Encrypt`) |
 | `SignatureOptions` | `PdfExportOptions` | Digital signature settings |
 | `Attachments` | `PdfExportOptions` | List of files to attach to the PDF |
 | `DocumentOptions` | `PdfExportOptions` | PDF metadata (title, author, subject, keywords) |
@@ -317,6 +330,7 @@ presentation.Print(options);
 
 ## Troubleshooting
 
+- **Hidden slides appear in the PDF**: `ExportToPdf` exports hidden slides by default. Pass `new PdfExportOptions { ExportHiddenSlides = false }`.
 - **Charts and SmartArt missing in PDF**: Known limitation — these elements are not exported. Use screenshots or pre-rendered images as a workaround.
 - **Merged slide shapes are off-screen**: Target presentation slide size is different from source. Set `target.SlideSize` to match the source before merging.
 - **Printing fails on Linux/macOS**: Install `libcups2` and ensure a CUPS printer is configured.

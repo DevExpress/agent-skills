@@ -36,9 +36,9 @@ Start with the most specific string. If it returns no results, try a broader one
 grep -rl "<identifying string>" "{XPF root}\DevExpress.Xpf.Themes\{ThemeName}\" --glob "*.xaml"
 ```
 
-Example (default install, Office2019Colorful, v25.2):
+Example (default install, Office2019Colorful, v26.2):
 ```
-grep -rl "TokenEditor" "C:\Program Files\DevExpress 25.2\Components\Sources\XPF\DevExpress.Xpf.Themes\Office2019Colorful\" --glob "*.xaml"
+grep -rl "TokenEditor" "C:\Program Files\DevExpress 26.2\Components\Sources\XPF\DevExpress.Xpf.Themes\Office2019Colorful\" --glob "*.xaml"
 ```
 
 Returns file paths only — cheap.

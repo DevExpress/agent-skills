@@ -4,9 +4,11 @@ All three loading indicators (`SplashScreenManager`, `LoadingDecorator`, `WaitIn
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Install the NuGet Package
 
@@ -24,7 +26,7 @@ All DevExpress packages in a project must share the same version.
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>

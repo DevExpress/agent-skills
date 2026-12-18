@@ -1,15 +1,18 @@
 ---
-name: devexpress-office-file-api-word-processing
-description: Build .NET applications with the DevExpress Word Processing Document API for creating, reading, modifying, and exporting Word documents programmatically without Microsoft Office. Use when working with .docx, .doc, .rtf, .odt, .txt documents, paragraphs, tables, styles, mail merge, headers/footers, fields, track changes, or document conversion. Also use when someone mentions "DevExpress Word", "Word Processing Document API", "RichEditDocumentServer", "DevExpress.XtraRichEdit", "create Word document in C#", "docx automation", "mail merge .NET", or asks about any Word/document processing with DevExpress. Covers both .NET and .NET Framework.
+name: "devexpress-office-file-api-word-processing"
+description: "Create, read, edit, merge, and export Word documents with the DevExpress Word Processing Document API (RichEditDocumentServer, DevExpress.XtraRichEdit) in .NET and .NET Framework. Use for any Word document task in a project that references DevExpress.Document.Processor or uses RichEditDocumentServer, even when the request does not mention DevExpress. Load it before searching the docs or writing code: DOCX, DOC, RTF, ODT, HTML, paragraphs, styles, lists, tables, sections, headers and footers, page numbers, fields, table of contents, bookmarks, hyperlinks, pictures, charts, watermarks, comments, tracked changes, document comparison, find and replace placeholders, mail merge, combine documents, export to PDF or PDF/A, passwords, encryption, editable ranges, removing personal information or hidden content. Also use when someone mentions \"DevExpress Word\" or \"Word Processing Document API\". For code that uses WordDocument (DevExpress.Docs.Word), use the devexpress-office-file-api-word-new skill instead."
+compatibility: "Requires .NET 10+ or .NET Framework 4.6.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: de4c9434f41968f6d85176d94f25a48a94f53c0a
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "de4c9434f41968f6d85176d94f25a48a94f53c0a"
 ---
 
 # DevExpress Word Processing Document API
 
 The Word Processing Document API is a non-visual .NET library for creating, loading, editing, and exporting Word processing documents programmatically — without requiring Microsoft Office. It supports .docx, .doc, .rtf, .odt, .txt, .html, .mht, and WordML formats and can export to PDF, HTML, and image series. The primary entry point is `RichEditDocumentServer`, a server-side class suitable for console apps, ASP.NET Core, Blazor, MAUI, and background services.
+
+> **Stay on the project's API.** When the project already uses `RichEditDocumentServer` from `DevExpress.XtraRichEdit`, implement the task with this API: mail merge, fields, tracked changes, comments, document comparison, protection, encryption, watermarks, charts, bookmarks and PDF export are all covered here. Add `DevExpress.Docs.Word` only when the developer asks for the new API. In a project that references both packages, follow the API the code you change already uses.
 
 ## When to Use This Skill
 
@@ -37,7 +40,7 @@ Use this skill when you need to:
 |---------|---------|
 | `DevExpress.Document.Processor` | Core Word processing (create, load, edit, save, mail merge) |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Document.Processor
@@ -56,7 +59,7 @@ Alternatively, reference these assemblies from the DevExpress Unified Installer:
 
 ### Package Versions
 
-Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.1 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
+In an existing project, keep its DevExpress version: add packages with `--version` set to the version the project already uses (`dotnet add package <PackageName> --version <x.y.z>`). Without `--version`, `dotnet add package` installs the latest release and mixes versions in an older project. Upgrade only when the user asks. For a new project, use the latest DevExpress release. All `DevExpress.*` packages in a project must share the same version.
 
 ### Non-Windows Development (Linux, macOS, Docker, Cloud)
 
@@ -71,7 +74,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Are you creating a new project or adding to an existing one?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, WinForms, WPF, or something else?
 
@@ -182,7 +185,7 @@ When you need to:
 - Print a document with the default or custom printer settings
 - Configure print options (page background, comment display)
 
-### Safer Document Processing (v26.1+)
+### Safer Document Processing
 Refer to [references/safe-document-processing.md](references/safe-document-processing.md)
 
 When you need to:
@@ -236,8 +239,9 @@ When you need to:
 - Set up a multi-column layout
 - Add page breaks within a section
 
-### Digital Signing
-> ⚠️ This feature requires DevExpress v26.1+. Reference to be added in a future update.
+### New Word Processing Document API
+
+A separate, object-oriented Word API (`DevExpress.Docs.Word`: `WordDocument`, `Paragraph`, `Table`) is available as a Community Technology Preview (CTP) and can coexist with this legacy API in one project. Use the **devexpress-office-file-api-word-new** skill for the new API.
 
 ## Quick Start Example
 
@@ -299,7 +303,7 @@ Creates a `QuickStart.docx` with a centered dark-blue bold heading and a body pa
 | `BeforeExport` | event | Customize export options per format |
 | `CalculateDocumentVariable` | event | Supply values for DOCVARIABLE fields |
 
-### Document (ISubDocument)
+### Document (implements SubDocument)
 
 | Property/Method | Type | Description |
 |----------------|------|-------------|
@@ -361,11 +365,9 @@ using (var server = new RichEditDocumentServer())
 {
     server.LoadDocument("template.docx", DocumentFormat.Docx);
 
-    // Assign data source (DataTable, DataSet, or object collection)
-    server.Document.MailMergeDataSource = myDataTable;
-
     // Configure and execute
     MailMergeOptions options = server.CreateMailMergeOptions();
+    options.DataSource = myDataTable; // DataTable, DataSet, or object collection
     options.MergeMode = MergeMode.NewSection;
     server.MailMerge(options, "output.docx", DocumentFormat.Docx);
 }
@@ -376,7 +378,7 @@ using (var server = new RichEditDocumentServer())
 ### Export to PDF
 
 ```csharp
-using DevExpress.XtraPrinting;
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;
 
 using (var server = new RichEditDocumentServer())
 {
@@ -393,7 +395,18 @@ using (var server = new RichEditDocumentServer())
 |---------|-------|----------|
 | `No usable version of ICU libraries` on Linux | Missing ICU library for PDF export | Set env var `DXEXPORT_ICU_VERSION_OVERRIDE=65.1` or install `libicu` |
 | Document saves with wrong format | `DocumentFormat.Undefined` passed to `SaveDocument` | Always specify an explicit `DocumentFormat` enum value |
-| Styles not available in new document | `RichEditDocumentServer` has no predefined styles | Create styles via `ParagraphStyles.CreateNew()` or load a template with styles |
+| Styles not available in new document | A new document has only the "Normal" paragraph style | Create styles via `ParagraphStyles.CreateNew()` or load a template with styles |
+| Body text after a heading is also a heading | A new paragraph takes the style of the paragraph before it | Set `paragraph.Style = doc.ParagraphStyles["Normal"]` ([text-and-paragraphs.md](references/text-and-paragraphs.md)) |
+| A style set on a saved `Paragraph` lands on the last paragraph | A `Paragraph` taken from the last paragraph moves to the new last paragraph after `Paragraphs.Append()` | Set the style before appending, or get the paragraph again by index: `doc.Paragraphs[0].Style = heading1` ([text-and-paragraphs.md](references/text-and-paragraphs.md)) |
+| A paragraph inserted with `Paragraphs.Insert` is a heading, starts a new page, or is not where expected; a chart or picture ends up inside a heading | `Insert` splits the paragraph at the position and copies its style and properties; the returned `Paragraph` can be the next one | Get the new paragraph by index (`Paragraphs[k]` before paragraph `k`, `Paragraphs[k + 1]` after it), then set `Style` and `PageBreakBefore = false` ([text-and-paragraphs.md](references/text-and-paragraphs.md); chart after a heading: [shapes-and-images.md](references/shapes-and-images.md)) |
+| Every merged record's header shows the first record | `MergeMode.NewSection` keeps headers linked to the first section | `mergeOptions.HeaderFooterLinkToPrevious = false` ([mail-merge.md](references/mail-merge.md)) |
+| PDF shows comments, stale field values, or has no bookmarks pane | Comments are printed by default; fields keep their stored results; the outline is off by default | `Options.Comments.Visibility = RichEditCommentVisibility.Hidden`, `Document.UpdateAllFields()`, `Options.Bookmarks.DisplayBookmarksInPdfNavigationPane = PdfBookmarkDisplayMode.All`; the outline lists only bookmarks that a hyperlink points to ([export.md](references/export.md)) |
+| Hyperlinks cover the wrong text, or field code shows in the text | `Hyperlinks.Create` inserts a field code, so later offsets and ranges move | Create links from the last range to the first, or find each range again ([text-and-paragraphs.md](references/text-and-paragraphs.md)) |
+| A new TOC or other field is empty | A field created in code has no result until it is updated | `Field.Update()`, `Fields.Update()` or `UpdateAllFields()` before saving and exporting |
+| `Sanitize()` removed the edits that should stay | `TrackedChanges` defaults to `Reject` | `new WordProcessingSanitizeOptions { TrackedChanges = TrackedChangesSanitizeMode.Accept }` |
+| Watermark missing on some pages | Added to one header only | `Document.WatermarkManager.SetText(...)` covers every header of every section ([advanced-features.md](references/advanced-features.md)) |
+| `InsertChart` returns null | Charts are not activated | Call `OfficeCharts.Instance.ActivateCrossPlatformCharts()` first ([shapes-and-images.md](references/shapes-and-images.md)) |
+| CS0104: `Document` is ambiguous | `using DevExpress.XtraPrinting;` also has a `Document` type | Alias the printing types: `using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions;` |
 | Mail merge produces blank fields | Field names don't match data source column names | Verify `MERGEFIELD` names match column names exactly (case-sensitive) |
 | `Compare` throws exception on input documents | Input documents contain existing revisions | Accept or reject all revisions in both documents before calling `Compare` |
 | Version mismatch build error | Mixed DevExpress NuGet package versions | Ensure all DX packages in the project use the exact same version |
@@ -409,7 +422,7 @@ Follow these rules in every interaction:
 2. **Build verification**: After making changes, verify the project builds with `dotnet build`. Check for errors before reporting success.
 3. **NuGet packages**: Use `DevExpress.Document.Processor`. Do not guess other package names.
 4. **Namespace imports**: Always include `using DevExpress.XtraRichEdit;` and `using DevExpress.XtraRichEdit.API.Native;` plus others as needed.
-5. **Version consistency**: All DevExpress packages must use the same version (e.g., all 26.1.x). Do not mix.
+5. **Version consistency**: All DevExpress packages must use the same version (e.g., all 26.2.x). Do not mix.
 6. **License**: DevExpress requires a valid license. Remind the developer if they hit license-related errors.
 7. **No destructive changes**: Preserve existing code structure. Only add or modify what is necessary.
 8. **Framework detection**: Check the `.csproj` for target framework before writing code. Adapt for .NET vs .NET Framework.

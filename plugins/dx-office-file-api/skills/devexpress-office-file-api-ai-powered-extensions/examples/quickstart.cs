@@ -8,7 +8,7 @@
 //   dotnet add package Azure.AI.OpenAI --version 2.2.0-beta.5
 //   dotnet add package Microsoft.Extensions.AI.OpenAI --version 9.7.1-preview.1.25365.4
 //
-// Required: .NET 8+ or .NET Framework 4.7.2
+// Required: .NET 10+ or .NET Framework 4.7.2+
 // Required: Active DevExpress Universal or Office File API Subscription
 
 using DevExpress.AIIntegration;

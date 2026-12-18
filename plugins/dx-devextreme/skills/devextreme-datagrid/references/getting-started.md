@@ -1,5 +1,7 @@
 # Getting Started with DataGrid
 
+> **ASP.NET Core Controls:** In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
+
 ## Minimal Setup (all frameworks)
 
 Set `height` on the container when using virtual or infinite scrolling — without it the grid renders all rows at once and virtualization has no effect. For standard paging, height is optional.
@@ -164,34 +166,39 @@ const dataSource = new DataSource({
 });
 ```
 
-Pass this `dataSource` to the grid and set `remoteOperations: true` so the grid delegates sort/filter/paging to the server:
+Pass this `dataSource` to the grid and set `remoteOperations: true` so the grid delegates sort/filter/paging to the server. The store's `key` is the row key, so leave `keyExpr` unset; DataGrid ignores `keyExpr` for non-array data and logs `W1011`:
 
 ```js
 // jQuery
-$('#data-grid').dxDataGrid({ dataSource, keyExpr: 'ID', remoteOperations: true });
+$('#data-grid').dxDataGrid({ dataSource, remoteOperations: true });
 ```
 
 ```html
 <!-- Angular -->
-<dx-data-grid [dataSource]="dataSource" keyExpr="ID" [remoteOperations]="true"></dx-data-grid>
+<dx-data-grid [dataSource]="dataSource" [remoteOperations]="true"></dx-data-grid>
 ```
 
 ```vue
 <!-- Vue -->
-<DxDataGrid :data-source="dataSource" key-expr="ID" :remote-operations="true" />
+<DxDataGrid :data-source="dataSource" :remote-operations="true" />
 ```
 
 ```tsx
 // React
-<DataGrid dataSource={dataSource} keyExpr="ID" remoteOperations={true} />
+<DataGrid dataSource={dataSource} remoteOperations={true} />
 ```
+
+In ASP.NET Core Controls, set the key in the data source builder with `.Key(...)`, not `.KeyExpr(...)`:
 
 ```cshtml
 <!-- ASP.NET Core Controls -->
 @(Html.DevExtreme().DataGrid()
     .ID("data-grid")
-    .DataSource(dataSource)
-    .KeyExpr("ID")
+    .DataSource(d => d.Mvc()
+        .Controller("Employees")
+        .LoadAction("Get")
+        .Key("ID")
+    )
     .RemoteOperations(true)
 )
 ```

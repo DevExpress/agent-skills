@@ -12,6 +12,8 @@ This reference covers the prerequisites, NuGet packages, and minimal code needed
 - The grid renders but appears unskinned or behaves like a blank `Form`.
 - You need a minimal end-to-end sample to start customizing from.
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Packages
 
 | Package | Contents |
@@ -30,9 +32,9 @@ Atomic packages give 15–20% faster designer load over the umbrella package. In
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DevExpress.Win.Grid" Version="25.2.3" />
-  <PackageReference Include="DevExpress.Win.TreeList" Version="25.2.3" />
-  <PackageReference Include="DevExpress.Win.Printing" Version="25.2.3" />
+  <PackageReference Include="DevExpress.Win.Grid" Version="26.2.*" />
+  <PackageReference Include="DevExpress.Win.TreeList" Version="26.2.*" />
+  <PackageReference Include="DevExpress.Win.Printing" Version="26.2.*" />
 </ItemGroup>
 ```
 

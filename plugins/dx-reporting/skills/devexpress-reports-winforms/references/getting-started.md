@@ -1,6 +1,8 @@
 # Getting Started — WinForms Reporting
 
-## NuGet Setup (.NET 8+ / .NET Framework)
+## NuGet Setup (.NET / .NET Framework)
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ```bash
 dotnet add package DevExpress.Win.Reporting 
@@ -8,8 +10,8 @@ dotnet add package DevExpress.Win.Reporting
 
 ## Assembly References (.NET Framework)
 
-The examples use version `v26.1`; replace it with your installed version. Assemblies are located in
-`C:\Program Files\DevExpress 26.1\Components\Bin\Framework` by default.
+The examples use version `v26.2`; replace it with your installed version. Assemblies are located in
+`C:\Program Files\DevExpress 26.2\Components\Bin\Framework` by default.
 
 If this folder does not exist (NuGet-only machine), ask the developer to choose one of two options:
 
@@ -17,38 +19,38 @@ If this folder does not exist (NuGet-only machine), ask the developer to choose 
 2. Use NuGet packages instead.
 
 **Print preview (`ReportPrintTool`):**
-- `DevExpress.Data.v26.1.dll`
-- `DevExpress.Data.Desktop.v26.1.dll`
-- `DevExpress.Drawing.v26.1.dll`
-- `DevExpress.Printing.v26.1.Core.dll`
-- `DevExpress.Utils.v26.1.dll`
-- `DevExpress.XtraBars.v26.1.dll`
-- `DevExpress.XtraEditors.v26.1.dll`
-- `DevExpress.XtraLayout.v26.1.dll`
-- `DevExpress.XtraTreeList.v26.1.dll`
-- `DevExpress.XtraPrinting.v26.1.dll`
-- `DevExpress.XtraReports.v26.1.dll`
+- `DevExpress.Data.v26.2.dll`
+- `DevExpress.Data.Desktop.v26.2.dll`
+- `DevExpress.Drawing.v26.2.dll`
+- `DevExpress.Printing.v26.2.Core.dll`
+- `DevExpress.Utils.v26.2.dll`
+- `DevExpress.XtraBars.v26.2.dll`
+- `DevExpress.XtraEditors.v26.2.dll`
+- `DevExpress.XtraLayout.v26.2.dll`
+- `DevExpress.XtraTreeList.v26.2.dll`
+- `DevExpress.XtraPrinting.v26.2.dll`
+- `DevExpress.XtraReports.v26.2.dll`
 
 **End-User Designer (`ReportDesignTool`)**
-- `DevExpress.CodeParser.v26.1.dll`
-- `DevExpress.DataAccess.v26.1.dll`
-- `DevExpress.DataAccess.v26.1.UI.dll`
-- `DevExpress.Diagram.v26.1.Core.dll`
-- `DevExpress.Images.v26.1.dll`
-- `DevExpress.Utils.v26.1.UI.dll`
-- `DevExpress.XtraDiagram.v26.1.dll`
-- `DevExpress.XtraGrid.v26.1.dll`
-- `DevExpress.XtraReports.v26.1.CodeCompletion.dll`
-- `DevExpress.XtraReports.v26.1.Extensions.dll`
+- `DevExpress.CodeParser.v26.2.dll`
+- `DevExpress.DataAccess.v26.2.dll`
+- `DevExpress.DataAccess.v26.2.UI.dll`
+- `DevExpress.Diagram.v26.2.Core.dll`
+- `DevExpress.Images.v26.2.dll`
+- `DevExpress.Utils.v26.2.UI.dll`
+- `DevExpress.XtraDiagram.v26.2.dll`
+- `DevExpress.XtraGrid.v26.2.dll`
+- `DevExpress.XtraReports.v26.2.CodeCompletion.dll`
+- `DevExpress.XtraReports.v26.2.Extensions.dll`
 
 **Optional — depending on report content and export targets:**
-- `DevExpress.Pdf.v26.1.Core.dll`, `DevExpress.Pdf.v26.1.Drawing.dll` — export to PDF / `XRPdfContent`
-- `DevExpress.Office.v26.1.Core.dll`, `DevExpress.RichEdit.v26.1.Core.dll`, `DevExpress.RichEdit.v26.1.Export.dll` — export to DOCX / `XRRichText`
-- `DevExpress.Charts.v26.1.Core.dll`, `DevExpress.XtraCharts.v26.1.dll` — `XRChart`
-- `DevExpress.PivotGrid.v26.1.Core.dll`, `DevExpress.XtraPivotGrid.v26.1.dll` — `XRPivotGrid`
-- `DevExpress.Sparkline.v26.1.Core.dll` — `XRSparkline`
-- `DevExpress.XtraGauges.v26.1.Core.dll` — `XRGauge`
-- `DevExpress.Xpo.v26.1.dll` — SQL / Entity Framework data sources
+- `DevExpress.Pdf.v26.2.Core.dll`, `DevExpress.Pdf.v26.2.Drawing.dll` — export to PDF / `XRPdfContent`
+- `DevExpress.Office.v26.2.Core.dll`, `DevExpress.RichEdit.v26.2.Core.dll`, `DevExpress.RichEdit.v26.2.Export.dll` — export to DOCX / `XRRichText`
+- `DevExpress.Charts.v26.2.Core.dll`, `DevExpress.XtraCharts.v26.2.dll` — `XRChart`
+- `DevExpress.PivotGrid.v26.2.Core.dll`, `DevExpress.XtraPivotGrid.v26.2.dll` — `XRPivotGrid`
+- `DevExpress.Sparkline.v26.2.Core.dll` — `XRSparkline`
+- `DevExpress.XtraGauges.v26.2.Core.dll` — `XRGauge`
+- `DevExpress.Xpo.v26.2.dll` — SQL / Entity Framework data sources
 
 ## Quick Start Patterns
 

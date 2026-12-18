@@ -373,14 +373,14 @@ XAML:
 
 **Symptom**: Runtime errors like "Could not load type 'DevExpress.Xpf.Printing...'".
 
-**Root cause**: Different DevExpress package versions installed (e.g., 26.1.3 + 26.1.5).
+**Root cause**: Different DevExpress package versions installed (e.g., 26.2.3 + 26.2.5).
 
 **Solution**: Pin all packages to same version in `.csproj`:
 
 ```xml
-<PackageReference Include="DevExpress.Wpf.Reporting" Version="26.1.5" />
-<PackageReference Include="DevExpress.Wpf.Core" Version="26.1.5" />
-<PackageReference Include="DevExpress.Mvvm" Version="26.1.5" />
+<PackageReference Include="DevExpress.Wpf.Reporting" Version="26.2.5" />
+<PackageReference Include="DevExpress.Wpf.Core" Version="26.2.5" />
+<PackageReference Include="DevExpress.Mvvm" Version="26.2.5" />
 ```
 
 Verify all installed:
@@ -389,7 +389,7 @@ Verify all installed:
 dotnet list package
 ```
 
-Output should show all DevExpress packages at 26.1.5 (or your chosen version).
+Output should show all DevExpress packages at 26.2.5 (or your chosen version).
 
 ### MVVM ViewModelSource Not Resolving
 
@@ -414,7 +414,7 @@ xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
 
 ### Before reporting issue, verify:
 
-- [ ] All DevExpress NuGet packages same version (e.g., 26.1.5)
+- [ ] All DevExpress NuGet packages same version (e.g., 26.2.5)
 - [ ] All XAML namespaces declared (dx:, dxp:, dxrud:, dxmvvm:)
 - [ ] Report has DetailBand or other visible band
 - [ ] ViewModel property raises PropertyChanged

@@ -1,12 +1,14 @@
 # Getting Started — DevExpress WPF Scheduler
 
-This guide walks through setting up `SchedulerControl` in a .NET 8+ WPF project. The end result: a calendar that shows medical appointments grouped by doctor, bound to a ViewModel.
+This guide walks through setting up `SchedulerControl` in a .NET WPF project. The end result: a calendar that shows medical appointments grouped by doctor, bound to a ViewModel.
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Install the NuGet Package
 
@@ -29,7 +31,7 @@ All DevExpress packages in a project must share the same version.
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>

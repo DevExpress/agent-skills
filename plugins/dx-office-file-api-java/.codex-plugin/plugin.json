@@ -1,0 +1,39 @@
+{
+  "name": "dx-office-file-api-java",
+  "description": "DevExpress Office & PDF File API for Java (CTP) skills: create, edit, merge, sign, secure, optimize, and convert PDF documents (PDF/A, PDF/UA) with the PDF Document API for Java (com.devexpress:devexpress-docs-pdf); create, edit, merge, protect, and export PowerPoint presentations to PDF and images with the Presentation API for Java (com.devexpress:devexpress-docs-presentation); create, edit, calculate, format, protect, and export Excel workbooks (XLSX, XLS, CSV) to PDF with the Spreadsheet Document API for Java (com.devexpress:devexpress-docs-spreadsheet); generate 1D and 2D barcodes (QR, Data Matrix, Code 128, EAN/UPC, GS1, EPC payment QR) as PNG, SVG, or PDF with the Barcode Generation API for Java (com.devexpress:devexpress-docs-barcode).",
+  "version": "2.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "DevExpress",
+    "email": "clientservices@devexpress.com",
+    "url": "https://www.devexpress.com"
+  },
+  "privacyPolicyUrl": "https://www.devexpress.com/aboutus/privacy-policy.xml",
+  "skills": "./skills/",
+  "keywords": [
+    "devexpress",
+    "office-file-api",
+    "java",
+    "maven",
+    "gradle",
+    "pdf",
+    "pdf-a",
+    "digital-signature",
+    "presentation",
+    "powerpoint",
+    "pptx",
+    "spreadsheet",
+    "excel",
+    "xlsx",
+    "barcode",
+    "qr-code",
+    "gs1",
+    "skills"
+  ],
+  "mcpServers": {
+    "dxdocs": {
+      "url": "https://api.devexpress.com/mcp/docs",
+      "type": "http"
+    }
+  }
+}

@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-data-editors
-description: Build WPF applications with the DevExpress Data Editors library — text, numeric, date/time, lookup, combo/listbox, image, color, visualization and utility editors. Use when adding TextEdit, ButtonEdit, ComboBoxEdit, DateEdit, SpinEdit, LookUpEdit, MemoEdit, PasswordBoxEdit, ListBoxEdit, CheckEdit, ToggleSwitchEdit, BrowsePathEdit, ImageEdit, ColorEdit/PopupColorEdit, TrackBarEdit, ProgressBarEdit, RatingEdit, SparklineEdit, BarCodeEdit, HyperlinkEdit, AutoSuggestEdit, PopupCalcEdit, or simple controls (SimpleButton, DropDownButton, SplitButton, FlyoutControl, RangeControl, Calculator, DateNavigator, DateRangeControl, TimePicker). Also use when someone mentions "BaseEdit", "EditValue", "DevExpress.Xpf.Editors", "dxe:", "StyleSettings", "operation modes", "editor masks", "ButtonInfo", "GlyphKind", or asks about input validation, masked input, in-place editors for GridControl/PropertyGrid, password fields, calendar pickers, or token combos. Covers both .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires Windows-targeted .NET 8+ applications (for example, `net8.0-windows`) or .NET Framework 4.6.2+ applications. A valid DevExpress license is required.
+name: "devexpress-wpf-data-editors"
+description: "Build WPF applications with the DevExpress Data Editors library — text, numeric, date/time, lookup, combo/listbox, image, color, visualization and utility editors. Use when adding TextEdit, ButtonEdit, ComboBoxEdit, DateEdit, SpinEdit, LookUpEdit, MemoEdit, PasswordBoxEdit, ListBoxEdit, CheckEdit, ToggleSwitchEdit, BrowsePathEdit, ImageEdit, ColorEdit/PopupColorEdit, TrackBarEdit, ProgressBarEdit, RatingEdit, SparklineEdit, BarCodeEdit, HyperlinkEdit, AutoSuggestEdit, PopupCalcEdit, or simple controls (SimpleButton, DropDownButton, SplitButton, FlyoutControl, RangeControl, Calculator, DateNavigator, DateRangeControl, TimePicker). Also use when someone mentions \"BaseEdit\", \"EditValue\", \"DevExpress.Xpf.Editors\", \"dxe:\", \"StyleSettings\", \"operation modes\", \"editor masks\", \"ButtonInfo\", \"GlyphKind\", \"DateTimeOffset\", or asks about input validation, masked input, in-place editors for GridControl/PropertyGrid, password fields, calendar pickers, or token combos. Covers both .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (for example, `net10.0-windows`). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Data Editors
@@ -40,7 +40,7 @@ Use this skill when you need to:
 
 The Data Editors themselves (`TextEdit`, `DateEdit`, etc.) are part of `DevExpress.Wpf.Core`. There is no separate "Editors" NuGet — installing `DevExpress.Wpf.Core` brings them in.
 
-### .NET 8+
+### .NET
 
 ```bash
 dotnet add package DevExpress.Wpf.Core
@@ -52,7 +52,7 @@ For lookups:
 dotnet add package DevExpress.Wpf.Grid.Core
 ```
 
-Add `<TargetFramework>net8.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to `.csproj`.
+For a new project, add `<TargetFramework>net10.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to `.csproj`. In an existing project, keep its `-windows` target framework.
 
 ### .NET Framework (4.6.2+)
 
@@ -66,7 +66,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 
 Before generating code, confirm:
 
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **Standalone or in-place**: Will the editor sit on a form, or be embedded inside `GridControl` / `PropertyGrid` (which uses the `*EditSettings` variant)?
 3. **Editor type**: Which editor fits the data? See [editor-varieties.md](references/editor-varieties.md) for the full inventory.
 4. **Operation mode**: For editors that support `StyleSettings` (ComboBoxEdit, LookUpEdit, ListBoxEdit, DateEdit, TrackBarEdit, ProgressBarEdit, SparklineEdit) — which sub-mode? (e.g., `Checked` vs `Token` vs `Radio` ComboBox.)
@@ -121,7 +121,7 @@ xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
 Refer to [references/getting-started.md](references/getting-started.md)
 
 When you need to:
-- Set up a new .NET 8+ WPF project with Data Editors
+- Set up a new .NET 10 WPF project with Data Editors
 - Add the right NuGet packages
 - Place the first `TextEdit` / `DateEdit` / `ComboBoxEdit` on a window
 - Bind `EditValue` two-way to a ViewModel property
@@ -152,6 +152,7 @@ Refer to [references/masks.md](references/masks.md)
 When you need to:
 - Restrict input to numeric, currency, or percentage values
 - Enforce a date/time format with caret navigation
+- Edit `DateTimeOffset` values in `DateEdit` / `TextEdit` and show them in a user's time zone (`TimeZone`, v26.2+)
 - Match a fixed pattern like a phone number, zip code, or SSN (Simple masks)
 - Apply a regex pattern with autocomplete
 - Implement a custom mask via `CustomMask` event
@@ -244,6 +245,7 @@ public class MainViewModel : ViewModelBase {
 | `MaskAutoComplete` | `AutoCompleteType` | `None`, `Strong`, `Optimistic`, `Default` (RegEx mode). |
 | `MaskSaveLiteral` | `bool` | Include literal characters in `EditValue` (Simple/Regular mode). |
 | `MaskCulture` | `CultureInfo` | Override the culture used by the mask. |
+| `TimeZone` | `TimeZoneInfo` | v26.2+. Time zone for displaying `DateTimeOffset` values and computing offsets of user input (only with `DateTimeOffset` mask types; inherited by `DateEdit`). XAML accepts a system time zone ID, e.g., `"Pacific Standard Time"`. |
 
 ### `ButtonEdit` (Base for All Editors with Buttons)
 
@@ -338,6 +340,7 @@ Switch `LookUpEdit` to search mode with token output:
 | `Buttons` collection ignores items | `AllowDefaultButton="True"` keeps the default button visible; only descendants of `ButtonEdit` have `Buttons` | Set `AllowDefaultButton="False"` to hide the default; verify the control inherits from `ButtonEdit`. |
 | Mask not applied in `GridControl` cell | Editor settings ignored — used `TextEdit` instead of `TextEditSettings` in `EditSettings` | Use `*EditSettings` (e.g., `<dxe:TextEditSettings/>`) inside `<dxg:GridColumn.EditSettings>`. |
 | `EditValue` is always `string` from a masked numeric editor | Bound to `Text` instead of `EditValue`, or `EditValue` type isn't numeric | Bind `EditValue` to a `decimal` / `double` / `int` property. |
+| `DateEdit` can't edit a `DateTimeOffset` property, or shows it without the offset | Default `DateEdit` mask type is `DateTime`; default `DateTimeOffset` mask is `d` (no offset) | v26.2+: set `MaskType="DateTimeOffset"`, bind `DateEdit.DateTimeOffset`, add `zzz` to `Mask` with `MaskUseAsDisplayFormat="True"`. v26.1 and earlier: use `TextEdit` with `MaskType="DateTimeOffset"`. See [masks.md](references/masks.md#datetimeoffset-values-and-time-zones). |
 | Operation mode doesn't change anything | Set `Style` property by mistake; or assigned wrong settings type | Assign to `StyleSettings` (e.g., `<dxe:ComboBoxEdit.StyleSettings>`); match the settings class to the editor (`ComboBoxStyleSettings`, `CheckedComboBoxStyleSettings`, etc.). |
 
 ## Constraints & Rules
@@ -347,7 +350,7 @@ Follow these rules in every interaction:
 1. **Build verification**: After any changes, run `dotnet build` and report errors before claiming success.
 2. **Target framework**: Editors are Windows-only. `.csproj` must target `net{X}-windows` with `<UseWPF>true</UseWPF>`.
 3. **NuGet packages**: `DevExpress.Wpf.Core` for most editors; add `DevExpress.Wpf.Grid.Core` for `LookUpEdit` family.
-4. **Version consistency**: All DevExpress packages share the same version (e.g., 26.1.x).
+4. **Version consistency**: All DevExpress packages share the same version (e.g., 26.2.x).
 5. **XAML namespaces**: `dxe:` for editors, `dxg:` for `LookUpEdit`, `dx:` for simple buttons and themes. Don't mix them up.
 6. **Bind `EditValue`, not `Text`**: `EditValue` is the canonical bindable property on `BaseEdit`. `Text` is a string view and bypasses type-aware mask handling.
 7. **`StyleSettings` is NOT WPF `Style`**: it's a DevExpress-specific operation-mode switch. Don't confuse the two.

@@ -17,7 +17,7 @@ Use this when you need to:
 | Strategy | Boilerplate level | Recommended for |
 |---|---|---|
 | **`[GenerateViewModel]`** — compile-time source generator | Minimal | New projects, C# 9+ |
-| **`ViewModelSource.Create<T>()`** — runtime POCO | Minimal | Older runtimes, VB.NET |
+| **`ViewModelSource.Create<T>()`** — runtime POCO | Minimal | VB.NET, C# below 9 |
 | **`ViewModelBase`** — direct inheritance | Moderate | Existing codebases using it; design-time helpers |
 | **`BindableBase`** — direct inheritance | Substantial | Minimal lib; no command auto-discovery |
 
@@ -26,8 +26,8 @@ Use this when you need to:
 |   | Compile-time | Runtime POCO | ViewModelBase | BindableBase |
 |---|---|---|---|---|
 | Min C# | 9 | 6 | 6 | 6 |
-| Min .NET Framework | 4.6.1 | 4.5.2 | 4.5.2 | 4.5.2 |
-| Min .NET Core | 3.0 | 3.0 | 3.0 | 3.0 |
+| Min .NET Framework (DevExpress v26.2) | 4.6.2 | 4.6.2 | 4.6.2 | 4.6.2 |
+| Min .NET (DevExpress v26.2) | 10 | 10 | 10 | 10 |
 | VB.NET supported | No | Yes | Yes | Yes |
 | Generated code debuggable | Yes | No (Reflection.Emit) | n/a | n/a |
 | Inheritance required | No (partial class) | No (POCO) | Yes | Yes |
@@ -85,7 +85,7 @@ partial class ViewModel : INotifyPropertyChanged {
 | `IsVirtual` | Mark the generated property `virtual` |
 | `OnChangedMethod` | Method to invoke after value changes (default name: `On[PropertyName]Changed`) |
 | `OnChangingMethod` | Method to invoke before value changes (default: `On[PropertyName]Changing`) |
-| `SetterAccessModifier` | Restrict the setter (`Private`, `Protected`, `Internal`, `ProtectedInternal`) |
+| `SetterAccessModifier` | Restrict the setter (`Private`, `Protected`, `Internal`, `ProtectedInternal`, `PrivateProtected`; default: the property's own modifier) |
 
 ```csharp
 [GenerateProperty]
@@ -202,7 +202,7 @@ public class ViewModel {
 ### When to Pick POCO
 
 - VB.NET project (compile-time generator is C#-only)
-- Older runtimes where compile-time generator isn't available
+- Projects that cannot use C# 9 or later
 - Existing codebase already using POCO
 
 ### Trade-offs

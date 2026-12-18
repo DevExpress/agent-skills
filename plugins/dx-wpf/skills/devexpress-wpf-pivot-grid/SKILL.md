@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-pivot-grid
-description: Build WPF applications with the DevExpress Pivot Grid (PivotGridControl) — a control for multi-dimensional data analysis displaying data in a cross-tabular pivot table. Use when adding PivotGridControl to a WPF project, binding to DataSet/DataTable, Entity Framework, OLAP cubes, server-mode sources, or in-memory data; creating PivotGridField objects and positioning them in Row/Column/Data/Filter areas; configuring aggregation, grouping intervals, filtering, sorting, drill-down, KPI, conditional formatting, chart integration, printing, and exporting. Also use when someone mentions "DevExpress WPF pivot", "PivotGridControl", "dxpg:PivotGridControl", "DevExpress.Xpf.PivotGrid", "OLAP", "cube", "FieldArea RowArea ColumnArea DataArea", "PivotGridField", "DataSourceColumnBinding", or asks about cross-tab reports, drill-down analytics, multi-dimensional data, or pivot tables in WPF. Covers both .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). OLAP connectivity requires the appropriate provider (e.g., Microsoft OLE DB Provider for Analysis Services); MDB data sources require the Microsoft Access Database Engine Redistributable. A valid DevExpress license is required.
+name: "devexpress-wpf-pivot-grid"
+description: "Build WPF applications with the DevExpress Pivot Grid (PivotGridControl) — a control for multi-dimensional data analysis displaying data in a cross-tabular pivot table. Use when adding PivotGridControl to a WPF project, binding to DataSet/DataTable, Entity Framework, OLAP cubes, server-mode sources, or in-memory data; creating PivotGridField objects and positioning them in Row/Column/Data/Filter areas; configuring aggregation, grouping intervals, filtering, sorting, drill-down, KPI, conditional formatting, chart integration, printing, and exporting. Also use when someone mentions \"DevExpress WPF pivot\", \"PivotGridControl\", \"dxpg:PivotGridControl\", \"DevExpress.Xpf.PivotGrid\", \"OLAP\", \"cube\", \"FieldArea RowArea ColumnArea DataArea\", \"PivotGridField\", \"DataSourceColumnBinding\", or asks about cross-tab reports, drill-down analytics, multi-dimensional data, or pivot tables in WPF. Covers both .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). OLAP connectivity requires the appropriate provider (e.g., Microsoft OLE DB Provider for Analysis Services); MDB data sources require the Microsoft Access Database Engine Redistributable. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Pivot Grid (PivotGridControl)
@@ -45,13 +45,13 @@ Use this skill when you need to:
 
 All DevExpress packages in a project must share the same version.
 
-### .NET 8+
+### .NET
 
 ```bash
 dotnet add package DevExpress.Wpf.PivotGrid
 ```
 
-Add `<TargetFramework>net8.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to `.csproj`. Pivot Grid is Windows-only.
+For a new project, add `<TargetFramework>net10.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to `.csproj`. In an existing project, keep its `-windows` target framework. Pivot Grid is Windows-only.
 
 ### .NET Framework (4.6.2+)
 
@@ -66,9 +66,9 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **New or existing project**: Creating a new WPF app, or adding `PivotGridControl` to an existing one?
-3. **DevExpress version**: Which version (e.g., 24.2, 25.1, 26.1)? All DX packages must use the same version.
+3. **DevExpress version**: Which version (e.g., 25.2, 26.1, 26.2)? All DX packages must use the same version.
 
 ### WPF and Setup
 4. **Designer or code**: Visual Studio designer + toolbox, or code-only / MVVM?
@@ -140,7 +140,7 @@ void AddField(string caption, FieldArea area, string columnName, int index) {
 }
 ```
 
-`DataProcessingEngine="Optimized"` enables the new high-performance engine (default in modern versions). `BeginUpdate` / `EndUpdate` batch field changes to avoid intermediate layout recalculations.
+`DataProcessingEngine="Optimized"` enables the high-performance engine. The Visual Studio toolbox sets it automatically, but the property's runtime default (`Default`) resolves to `PivotGridControl.DefaultDataProcessingEngine` (`LegacyOptimized` unless changed), so set `Optimized` explicitly in code-created controls. `BeginUpdate` / `EndUpdate` batch field changes to avoid intermediate layout recalculations.
 
 ## Documentation & Navigation Guide
 
@@ -148,7 +148,7 @@ void AddField(string caption, FieldArea area, string columnName, int index) {
 Refer to [references/getting-started.md](references/getting-started.md)
 
 When you need to:
-- Set up `PivotGridControl` in a new .NET 8+ WPF project
+- Set up `PivotGridControl` in a new .NET 10 WPF project
 - Bind to a `DataTable` from MDB or any ADO.NET source
 - Bind to a `List<T>` of POCOs
 - Create the first four fields and see a working pivot table
@@ -165,7 +165,7 @@ When you need to:
 - Bind to Microsoft Analysis Services (OLAP cubes)
 - Use Server Mode for large data sets
 - Use Asynchronous Mode for background-thread aggregation
-- Use the Items Source Configuration Wizard
+- Check design-time binding options (Quick Actions do not include the Items Source Configuration Wizard)
 
 ### Data Shaping (Aggregation, Grouping, Sorting, Filtering)
 Refer to [references/data-shaping.md](references/data-shaping.md)
@@ -316,7 +316,7 @@ Builds a pivot table where each row is a country, each column is a year, and eac
 | Property/Method | Type | Description |
 |---|---|---|
 | `DataSource` | `object` | The bound data source (`DataTable`, `IEnumerable`, `IListSource`, server-mode source, OLAP source). **Not** `ItemsSource`. |
-| `DataProcessingEngine` | `DataProcessingEngine` | `Optimized` (default, recommended) or `Legacy`. |
+| `DataProcessingEngine` | `DataProcessingEngine` | `Optimized` (recommended), `Legacy`, `LegacyOptimized`, or `Default` (initial value; resolves to the static `PivotGridControl.DefaultDataProcessingEngine`, which is `LegacyOptimized` unless changed). |
 | `Fields` | `PivotGridFieldCollection` | Collection of `PivotGridField` definitions. |
 | `BeginUpdate()` / `EndUpdate()` | `void` | Batch field changes to avoid intermediate layout recalcs. |
 | `EndUpdateAsync()` | `Task` | Async variant of `EndUpdate`. |
@@ -423,11 +423,11 @@ Follow these rules in every interaction:
 1. **Build verification**: After any changes, run `dotnet build` and report errors before claiming success.
 2. **Target framework**: PivotGrid is Windows-only. The `.csproj` must target `net{X}-windows` with `<UseWPF>true</UseWPF>`.
 3. **NuGet packages**: Use only packages from Prerequisites. Do not invent package names.
-4. **Version consistency**: All DevExpress packages must share the same version (e.g., all 26.1.x).
+4. **Version consistency**: All DevExpress packages must share the same version (e.g., all 26.2.x).
 5. **Namespace imports**: XAML needs `xmlns:dxpg="http://schemas.devexpress.com/winfx/2008/xaml/pivotgrid"` — **`dxpg:`, not `dxg:`**. C# needs `using DevExpress.Xpf.PivotGrid;`.
 6. **License**: DevExpress requires a valid license. Remind the developer on license-related errors.
 7. **Bind before adding fields**: Set `DataSource` first, then call `BeginUpdate` → add fields → `EndUpdate`. Adding fields before `DataSource` is set has no effect on the visible pivot.
-8. **`DataProcessingEngine = "Optimized"`** is the modern default. Do not set `Legacy` unless the developer is maintaining a legacy project that depends on its behavior.
+8. **`DataProcessingEngine = "Optimized"`** is the recommended engine — set it explicitly, because the runtime default resolves to `LegacyOptimized`. Do not set `Legacy` unless the developer is maintaining a legacy project that depends on its behavior.
 9. **Application ambiguity**: When generating `App.xaml.cs` on .NET 6+, qualify `System.Windows.Application` explicitly (see Troubleshooting).
 10. **Areas are imperative**: Field configuration (`Area`, `AreaIndex`, `DataBinding`) is typically done in code-behind or a ViewModel, not declaratively in XAML — unlike `GridControl` where columns are usually XAML-declared.
 11. **Adding assembly references (.NET Framework):** Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.

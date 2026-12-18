@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-ribbon-and-bars
+name: "devexpress-winforms-ribbon-and-bars"
 description: "DevExpress WinForms Ribbon (RibbonControl) and traditional Bars (BarManager + Bar) — Office-style ribbon UIs or classic main-menu/toolbar/status-bar UIs. Covers the RibbonForm host requirement, the items/links architecture (BarItem and BarItemLink: BarButtonItem, BarCheckItem, BarToggleSwitchItem, BarSubItem, BarEditItem, BarStaticItem, BarLargeButtonItem, RibbonGalleryBarItem), item properties (Caption, ImageOptions.SvgImage, RibbonStyle, ButtonStyle, GroupIndex, ItemShortcut), per-link overrides (UserCaption, BeginGroup, MostRecentlyUsed), appearance (RibbonControl.RibbonStyle Office2007 through OfficeUniversal, SkinManager), MDI ribbon and bars merging (MdiMergeStyle, MergeRibbon, Bar.Merge, MergeType/MergeOrder), bar layout (DockStyle, DockRow, MainMenu, StatusBar), and ribbon structure (RibbonPageCategory, RibbonPage, RibbonPageGroup, Toolbar/QAT, ApplicationMenu or BackstageViewControl, galleries). Use for any WinForms ribbon or bars/toolbar/menu scenario."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. Primary NuGet package — `DevExpress.Win.Navigation` (ships `DevExpress.XtraBars.v*.dll`, `RibbonControl`, `BarManager`, all `BarItem*` and `Ribbon*` classes, `RibbonForm`). For Backstage View hardware acceleration ensure DirectX is available. DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. Primary NuGet package — `DevExpress.Win.Navigation` (ships `DevExpress.XtraBars.v*.dll`, `RibbonControl`, `BarManager`, all `BarItem*` and `Ribbon*` classes, `RibbonForm`). For Backstage View hardware acceleration ensure DirectX is available. Packages come from nuget.org or the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Ribbon and Bars
@@ -78,7 +78,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to: install NuGet, inherit from `RibbonForm`, add a `RibbonControl` (or `BarManager`) to the form, author the `.Designer.cs` file (ribbon, pages, groups, items, links in `InitializeComponent`) so the form stays designer-editable, create a first page/group/item, hook `ItemClick`.
 
 ### Items and Settings

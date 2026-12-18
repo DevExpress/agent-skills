@@ -11,7 +11,7 @@ The `.dfm` blocks, published fields and unit lists are in [design-time-dfm.md](d
 | A JSON URL or string | `TdxBackendInMemoryJSONConnection` ([block](design-time-dfm.md#remote-or-inline-json)) | The backend downloads the URI at run time, so it needs network access |
 
 - **SQL Server / LocalDB connection string:**
-  `XpoProvider=MSSqlServer;Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=Northwind;Integrated Security=True;TrustServerCertificate=True;Persist Security Info=False;Encrypt=True;`
+  `XpoProvider=MSSqlServer;Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=Northwind;User ID=YOUR_USER;Password=YOUR_PASSWORD;TrustServerCertificate=True;Persist Security Info=False;Encrypt=True;`
 - **In-memory data defined in code.** Use a `TdxMemData` on the form with persistent fields, and fill it with `Append` +
   `FieldByName(...).Value` + `Post` in `FormCreate` (`troubleshooting.md` #17a, #17b). This works because serialization
   happens at preparation time, not at load time.

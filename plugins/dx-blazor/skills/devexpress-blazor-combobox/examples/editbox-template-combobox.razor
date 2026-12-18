@@ -2,9 +2,9 @@
    DevExpress Blazor ComboBox — EditBoxDisplayTemplate with DxInputBox
    Demonstrates: custom prefix text in the edit box + search/filter + Clear button
    
-   IMPORTANT: When using EditBoxDisplayTemplate with search mode or Clear button,
-   you MUST include a <DxInputBox /> inside the template. Without it, search/filter
-   and the Clear button will not function.
+   When using EditBoxDisplayTemplate with search (or AllowUserInput), include a
+   <DxInputBox /> inside the template. Without it, users cannot type, so search is
+   unavailable. The Clear button works with or without it.
    
    Requires: @rendermode InteractiveServer
 *@
@@ -14,7 +14,7 @@
 
 <h3>ComboBox — EditBoxDisplayTemplate with Search Support</h3>
 
-<p>The edit box shows a "City: " prefix before the selected value. Search and Clear still work because <code>DxInputBox</code> is included in the template.</p>
+<p>The edit box shows a "City: " prefix before the selected value. Search still works because <code>DxInputBox</code> is included in the template.</p>
 
 <DxComboBox Data="@Cities"
             @bind-Value="@CurrentCity"

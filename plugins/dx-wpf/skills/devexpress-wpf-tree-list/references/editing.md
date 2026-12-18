@@ -40,10 +40,33 @@ The same auto-selection as `GridControl`:
 |---|---|
 | `string`, numeric | `TextEdit` |
 | `DateTime`, `DateTime?`, `DateOnly` | `DateEdit` |
+| `DateTimeOffset`, `DateTimeOffset?` (v26.2+) | `TextEdit` with a `DateTimeOffset` mask; `DateEdit` when `TreeListControl.TimeZone` (inherited from `DataControlBase`) is set |
 | `bool`, `bool?` | `CheckEdit` |
 | `enum` | `ComboBoxEdit` populated with enum values |
 
 Auto-selection happens when `EnableSmartColumnsGeneration="True"` on the TreeListControl.
+
+`DateTimeOffset` columns (v26.2+): set `TimeZone` on the `TreeListControl` (for example, `TimeZone="Pacific Standard Time"`) to display, edit, filter, and summarize all `DateTimeOffset` values in one time zone; leave it `null` to show values with their stored offsets. To show the offset in the cell, give the column `DateEditSettings` with `MaskType="DateTimeOffset"` and a mask that includes `zzz`:
+
+```xaml
+<!-- v26.2+: every Deadline shown in Pacific time, with its UTC offset -->
+<dxg:TreeListControl ItemsSource="{Binding Tasks}" TimeZone="Pacific Standard Time">
+    <dxg:TreeListControl.Columns>
+        <dxg:TreeListColumn FieldName="Deadline">
+            <dxg:TreeListColumn.EditSettings>
+                <dxe:DateEditSettings MaskType="DateTimeOffset"
+                                      Mask="M/d/yyyy h:mm tt zzz"
+                                      MaskUseAsDisplayFormat="True"/>
+            </dxg:TreeListColumn.EditSettings>
+        </dxg:TreeListColumn>
+    </dxg:TreeListControl.Columns>
+    <dxg:TreeListControl.View>
+        <dxg:TreeListView KeyFieldName="ID" ParentFieldName="ParentID"/>
+    </dxg:TreeListControl.View>
+</dxg:TreeListControl>
+```
+
+See [the data-grid skill's columns.md § DateTimeOffset Columns and Time Zones](../../devexpress-wpf-data-grid/references/columns.md).
 
 ## Custom Editor: ComboBox
 
@@ -127,12 +150,11 @@ parentNode.Nodes.Remove(existingChild);
 `TreeListControl` supports Edit Forms (a popup form for editing a row instead of inline editing). See https://docs.devexpress.com/content/WPF/403491?md=true.
 
 ```xaml
-<dxg:TreeListView EditFormShowMode="InlineHidePreviousRow"
-                  ShowEditForm="True"/>
+<dxg:TreeListView EditFormShowMode="InlineHideRow"
+                  ShowEditFormOnDoubleClick="True"/>
 ```
 
-> Verify exact property names (`EditFormShowMode` / `ShowEditForm`) for the TreeListView class via DxDocs MCP if they differ between versions:
-> `devexpress_docs_search(technology="WPF TreeList", query="edit form properties")`
+`EditFormShowMode` values: `None`, `Inline`, `InlineHideRow`, `Dialog`. `ShowEditForm()` is a method (open the form in code), not a property.
 
 ## Validation — Cell and Row
 

@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-charts
+name: "devexpress-winforms-charts"
 description: "DevExpress WinForms Chart Control (DevExpress.XtraCharts.ChartControl) for 2D and 3D data visualization. Covers the element hierarchy (ChartControl, Diagram, Series, SeriesView); data binding (DataSource, SeriesDataMember, ArgumentDataMember, ValueDataMembers, SeriesTemplate, FinancialDataMembers, RefreshData); the series-view catalog and parent diagrams (XYDiagram hosts Bar/Line/Area/Point/Bubble/Financial/BoxPlot; SimpleDiagram hosts Pie/Doughnut/Funnel; Radar, Polar, Gantt, SwiftPlot, 3D); axes (AxisX/AxisY, SecondaryAxes, scale types Numerical/DateTime/Qualitative, ranges, aggregation); titles and labels (TextPattern, CustomAxisLabel); legends (Legend/Legends, alignment, markers); tooltips vs the crosshair cursor (ToolTipController, CrosshairOptions); and selection (SelectionMode, SeriesSelectionMode, ObjectSelected). Use for any WinForms charting scenario including financial/stock charts and real-time updates."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. Primary NuGet package — `DevExpress.Win.Charts` (ships `DevExpress.XtraCharts.v*.UI.dll`, `DevExpress.XtraCharts.v*.dll`, `ChartControl`, `Series`, all diagrams and series views, repository items, the Chart Designer). For print/export of charts, also reference `DevExpress.Win.Printing`. DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. Primary NuGet package — `DevExpress.Win.Charts` (ships `DevExpress.XtraCharts.v*.UI.dll`, `DevExpress.XtraCharts.v*.dll`, `ChartControl`, `Series`, all diagrams and series views, repository items, the Chart Designer). Print/export also needs `DevExpress.Win.Printing`. Packages come from nuget.org or the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Chart Control
@@ -63,7 +63,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to: install NuGet, drop a `ChartControl` on a form, add a first series, run the Chart Designer, understand the element hierarchy.
 
 ### Data Binding

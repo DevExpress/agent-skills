@@ -6,7 +6,7 @@
 
 ## Clear Button and Placeholder
 
-Set `ClearButtonDisplayMode` to `Auto` to show a **Clear** button when the editor has a non-null value. Clicking it sets the value to `null`.
+Set `ClearButtonDisplayMode` to `Auto` to show a **Clear** button when the editor has a non-null value. Clicking it sets the value to `null`, so the editor's value type must be nullable (for example `int?` or a reference type).
 
 Use `NullText` to display placeholder text when the value is `null`.
 
@@ -31,10 +31,9 @@ Use `NullText` to display placeholder text when the value is `null`.
 | `DataEditorClearButtonDisplayMode` value | Behaviour |
 |---|---|
 | `Auto` | Button appears when value is non-null |
-| `Always` | Button always visible |
 | `Never` | Button hidden (default) |
 
-> **Note**: If you use `EditBoxDisplayTemplate`, add `<DxInputBox>` inside the template to enable the Clear button.
+> **Note**: The Clear button does not depend on `EditBoxDisplayTemplate` content — it appears with or without a `DxInputBox` in the template. Add `<DxInputBox />` to the template only when users must type (search or `AllowUserInput`).
 
 ---
 
@@ -57,11 +56,13 @@ This is useful when you provide a fully custom trigger via command buttons.
 Add `DxEditorButton` components inside a `<Buttons>` tag to display custom icon buttons inside the ComboBox:
 
 ```razor
+@using DevExpress.Images.Blazor
+
 <DxComboBox Data="@Employees"
             TextFieldName="@nameof(Employee.Text)"
             @bind-Value="@SelectedEmployee">
     <Buttons>
-        <DxEditorButton IconCssClass="my-icon-add"
+        <DxEditorButton IconUrl="@Icons.Add"
                         Tooltip="Add an employee"
                         Click="@(_ => OpenAddEmployeePopup())" />
     </Buttons>
@@ -92,7 +93,8 @@ Add `DxEditorButton` components inside a `<Buttons>` tag to display custom icon 
 
 | Property | Type | Description |
 |---|---|---|
-| `IconCssClass` | `string` | CSS class for the button icon |
+| `IconUrl` | `string` | Button icon — prefer `@Icons.<Name>` from the DevExpress Icon Library (`DevExpress.Images.Blazor` package, `@using DevExpress.Images.Blazor`) |
+| `IconCssClass` | `string` | Styles the `IconUrl` icon; icon-font class only when `IconUrl` is empty |
 | `Tooltip` | `string` | Tooltip text |
 | `Click` | `EventCallback<MouseEventArgs>` | Button click handler |
 | `Focusable` | `bool` | Whether the button is in the tab sequence |
@@ -153,17 +155,19 @@ Create dependent ComboBoxes by handling `ValueChanged` on the parent and updatin
 
 > **Key pattern**: Store `ValueChanged` separately (not `@bind-Value`) on the parent ComboBox so you can reset the child's selection when the parent changes.
 
-> **CRITICAL — never use a bare method group for `ValueChanged`.**
-> Blazor cannot implicitly convert a method group to `EventCallback<T>`, which causes **CS1503**.
-> Always wrap the handler in a typed lambda:
+> **Note — `ValueChanged` handler forms.** A method group whose signature matches the callback (`ValueChanged="@OnCountryChanged"` with `void OnCountryChanged(Country c)` or `Task OnCountryChanged(Country c)`) compiles and is used in DevExpress documentation examples. A typed lambda is also valid:
 >
 > ```razor
-> @* WRONG — causes CS1503 *@
+> @* Method group — the signature matches the callback *@
 > ValueChanged="@OnCountryChanged"
+> ```
 >
-> @* CORRECT — explicit lambda with typed parameter *@
+> ```razor
+> @* Typed lambda — equivalent alternative *@
 > ValueChanged="@((Country c) => OnCountryChanged(c))"
 > ```
+>
+> If you get **CS1503**, check that the handler's parameter type matches `TValue` (for example `int?` vs `int`); with ambiguous generic inference, specify `TData` and `TValue` explicitly or use the typed lambda.
 
 ---
 
@@ -171,8 +175,8 @@ Create dependent ComboBoxes by handling `ValueChanged` on the parent and updatin
 
 | Symptom | Fix |
 |---|---|
-| Clear button doesn't show | Set `ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"` |
-| Clear button missing in custom edit box template | Add `<DxInputBox>` inside `EditBoxDisplayTemplate` |
+| Clear button doesn't show | Set `ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"`, make sure `Value` is not null, and use a nullable value type (for example `int?` instead of `int`) |
+| Clear button missing in custom edit box template | Set `ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"`, make sure `Value` is not null, and use a nullable value type — `DxInputBox` is not required for the Clear button |
 | Child ComboBox doesn't update when parent changes | Use `Value` + `ValueChanged` (not `@bind-Value`) on the parent, and update child `Data` in the handler |
-| **CS1503**: cannot convert from 'method group' to 'EventCallback' | Never pass a bare method reference to `ValueChanged`. Use a typed lambda: `ValueChanged="@((Country c) => OnCountryChanged(c))"` |
+| **CS1503**: cannot convert from 'method group' to 'EventCallback' | The handler signature doesn't match `TValue` (e.g. `int` vs `int?`). Fix the parameter type, or use a typed lambda: `ValueChanged="@((Country c) => OnCountryChanged(c))"` |
 | Command button not visible | Verify `<Buttons>` is a direct child of `<DxComboBox>`; check icon CSS class is loaded |

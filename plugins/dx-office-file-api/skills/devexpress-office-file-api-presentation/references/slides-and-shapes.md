@@ -28,7 +28,7 @@ Use this when you need to:
 | `PictureShape` | Shape containing an image |
 | `GroupShape` | Container grouping multiple shapes |
 | `ConnectorShape` | Line connecting two shapes |
-| `ShapeType` | Enum listing built-in shape presets (Rectangle, Star12, Heart, etc.) |
+| `ShapeType` | Enum listing built-in shape presets (Rectangle, Star12, Heart, etc.) — in `DevExpress.Docs.Office` |
 | `TextArea` | Text content container attached to a shape |
 | `TextParagraph` | A paragraph within a TextArea |
 | `TextRun` | A run of text with uniform formatting within a paragraph |
@@ -46,7 +46,7 @@ Use this when you need to:
 | `GradientFill` | Gradient fill |
 | `PatternFill` | Pattern fill |
 | `PictureFill` | Image fill |
-| `LineStyle` | Outline/border configuration |
+| `LineStyle` | Outline/border configuration — in `DevExpress.Docs.Office` |
 
 ## Slide Management
 
@@ -258,12 +258,15 @@ star.X = 500; star.Y = 500; star.Width = 800; star.Height = 800;
 slide.Shapes.Add(star);
 ```
 
-Common `ShapeType` values: `Rectangle`, `RoundedRectangle`, `Ellipse`, `Triangle`, `RightTriangle`, `Pentagon`, `Hexagon`, `Star4`, `Star5`, `Star6`, `Star8`, `Star10`, `Star12`, `Heart`, `Diamond`, `Arrow`, `TextBox`.
+Common `ShapeType` values: `Rectangle`, `RoundedRectangle`, `Oval` (ellipse/circle), `Triangle`, `RightTriangle`, `Pentagon`, `Hexagon`, `Star4`, `Star5`, `Star6`, `Star8`, `Star10`, `Star12`, `Heart`, `Diamond`, `RightArrow`, `LeftArrow`, `UpArrow`, `DownArrow`. There is no `Ellipse`, `Arrow`, or `TextBox` value.
 
 ### Add a Picture Shape
 
 ```csharp
+using DevExpress.Docs.Office;
+using DevExpress.Docs.Presentation;
 using DevExpress.Drawing;
+using System.Drawing;
 
 PictureShape picture = new PictureShape();
 using Stream imgStream = new FileStream("logo.png", FileMode.Open, FileAccess.Read);
@@ -278,7 +281,7 @@ slide.Shapes.Add(picture);
 
 ```csharp
 Shape s1 = new Shape(ShapeType.Rectangle) { X = 100, Y = 100, Width = 500, Height = 500, Fill = new SolidFill(Color.Blue) };
-Shape s2 = new Shape(ShapeType.Ellipse) { X = 700, Y = 100, Width = 500, Height = 500, Fill = new SolidFill(Color.Red) };
+Shape s2 = new Shape(ShapeType.Oval) { X = 700, Y = 100, Width = 500, Height = 500, Fill = new SolidFill(Color.Red) };
 
 GroupShape group = new GroupShape();
 group.X = 100; group.Y = 100; group.Width = 1200; group.Height = 500;
@@ -295,7 +298,7 @@ slide.Shapes.BringToFront(shape);
 slide.Shapes.BringForward(shape);
 slide.Shapes.SendToBack(shape);
 slide.Shapes.SendBackward(shape);
-slide.Shapes.Move(shape, targetIndex: 0);
+slide.Shapes.Move(shape, newIndex: 0);
 ```
 
 ### Remove Shapes
@@ -309,6 +312,9 @@ slide.Shapes.Clear();
 ### Apply Effects to Shapes
 
 ```csharp
+using DevExpress.Docs;        // OfficeColor
+using DevExpress.Docs.Office; // ShapeEffectProperties, OuterShadowEffect
+
 ShapeEffectProperties effects = new ShapeEffectProperties();
 effects.OuterShadow = new OuterShadowEffect {
     BlurRadius = 50,
@@ -510,12 +516,12 @@ slide.Background = new CustomSlideBackground(new SolidFill(Color.LightCyan));
 ### Gradient Background
 
 ```csharp
-using DevExpress.Docs.Office;
+using DevExpress.Docs;        // OfficeColor
+using DevExpress.Docs.Office; // GradientFill, GradientType
 
-GradientFill gradient = new GradientFill();
-gradient.GradientType = GradientType.Linear;
+GradientFill gradient = new GradientFill(GradientType.Linear,
+    new OfficeColor(Color.White), new OfficeColor(Color.LightBlue));
 gradient.Angle = 90;
-// Verify: GradientFill.GradientStops API for adding stops
 slide.Background = new CustomSlideBackground(gradient);
 ```
 
@@ -529,7 +535,8 @@ slide.Background = new CustomSlideBackground(pattern);
 ### Picture Background
 
 ```csharp
-using DevExpress.Drawing;
+using DevExpress.Docs.Office; // PictureFill
+using DevExpress.Drawing;     // DXImage
 
 using Stream stream = new FileStream("background.jpg", FileMode.Open, FileAccess.Read);
 PictureFill picture = new PictureFill(DXImage.FromStream(stream));
@@ -540,6 +547,9 @@ slide.Background = new CustomSlideBackground(picture);
 ### Theme Background
 
 ```csharp
+using DevExpress.Docs;              // OfficeColor
+using DevExpress.Docs.Presentation; // ThemedSlideBackground
+
 // Apply a fill from the theme (fill index 1..999)
 slide.Background = new ThemedSlideBackground(2) { Color = new OfficeColor(Color.RoyalBlue) };
 ```

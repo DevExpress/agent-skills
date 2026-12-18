@@ -1,12 +1,11 @@
 ---
-name: devexpress-reports-blazor
-description: >
-  Integrate DevExpress Report Viewer and Report Designer into Blazor Server, Blazor WebAssembly, and Blazor Web App. Register AddDevExpressServerSideBlazorReportViewer, AddDevExpressBlazorReporting in Program.cs. Configure DxResourceManager.RegisterScripts in App.razor. Components: DxReportViewer, DxDocumentViewer, DxReportDesigner, DxWasmDocumentViewer, DxWasmReportDesigner. Load reports via OpenReportAsync, ReportName. Customize toolbar, tab panel, parameter editors. Implement IReportProvider, ReportStorageWebExtension. Troubleshoot blank viewer, "Service not registered", missing render mode, Skia DllNotFoundException. Choose between native, JS-based, and WASM component families.
-compatibility: Requires .NET 8.0+. NuGet packages from the DevExpress feed (nuget.org). DevExpress.Drawing.Skia required for Blazor WebAssembly native viewer. Reporting components require interactive render mode — static render mode is not supported.
+name: "devexpress-reports-blazor"
+description: "Add, configure and fix DevExpress report viewers and the Report Designer in Blazor apps (Interactive Server, WebAssembly, Auto): DxReportViewer, DxDocumentViewer, DxReportDesigner, DxWasmDocumentViewer, DxWasmReportDesigner, loading reports by name (IReportProvider, ReportStorageWebExtension), toolbar, export and parameter customization. Use when a Blazor project shows, opens or edits reports: add a report page or designer, open a report by name, limit export formats or toolbar commands, save designed reports, or fix a blank viewer, a \"no registered service\" error, a data source error, a Skia DllNotFoundException, or \"is not a function\" after the v26.2 upgrade — even if the request never says DevExpress. Not for building report classes: see devexpress-reports-core."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet packages from nuget.org (v26.1+). DevExpress.Drawing.Skia required for Blazor WebAssembly native viewer. Reporting components require interactive render mode — static render mode is not supported."
 metadata:
-    author: DevExpress
+    author: "DevExpress"
     version: "26.1"
-    source-commit: 4ffd3390ef53dde5c173f83c51a71d523d0c6eb1
+    source-commit: "4ffd3390ef53dde5c173f83c51a71d523d0c6eb1"
 ---
 
 # DevExpress Blazor Reporting — Viewer & Designer Integration
@@ -74,10 +73,10 @@ Run these searches in the project before asking the developer:
    - Identify the pattern: flat list vs. grouped categories
    - Record the route naming convention used (e.g., `/viewer`, `/reports`, `/designer`)
 
-7. **(Custom data source discovery)** — only if a document viewer with storage or a designer component is found or requested:
+7. **(Custom data source discovery)** — only if a JS-based component (`DxDocumentViewer`, `DxReportDesigner`, `DxWasmDocumentViewer`, `DxWasmReportDesigner`) is found or requested, or reports load from REPX layouts:
    - Search report class files for `[DataSource]`, `ObjectDataSource`, `List<T>`, `IList` properties
    - Extract class names used as data sources (e.g., `SalesData`, `ProductRecord`)
-   - Record which classes need trust registration (see Phase 2 Decision Gate F)
+   - Record which classes need trust registration (see Phase 2 Decision Gate E)
 
 Record findings. Use them to answer questions below without prompting the developer.
 
@@ -90,10 +89,8 @@ Using the results from item 3 above, determine:
 **If existing reporting components were found (item 3) AND the user is requesting a new component (different from what is already there):**
 
 1. **Record the new component name explicitly** — e.g., "User is adding `DxReportDesigner`; project already has `DxReportViewer` + `DxWasmDocumentViewer`"
-2. **Do NOT assume the existing setup applies** — each component has distinct requirements. For example: 
-   - Report Viewer: no controllers required
-   - Document Viewers: 1 controller (`WebDocumentViewerController`)
-   - Designers: 3 controllers (`WebDocumentViewerController` + `ReportDesignerController` + `QueryBuilderController`)
+2. **Plan the new component's own setup** — each component has distinct requirements:
+   - Controller classes: only `DxWasm*` components need them (exact list in **C21**)
    - Different component families require different `AddDevExpress*()` registrations
 3. **Run the rest of Phase 1–3 for the new component alone**, as if it were a first integration — then merge with the existing setup only at Phase 3 Step 2
 4. **At Phase 3 merge**: check for conflicts with existing setup (see anti-pattern checks C20–C23)
@@ -150,8 +147,8 @@ If the developer chooses option 1: **immediately load the `devexpress-reports-co
 When the user requests a new page to be added to the project and the configuration is **Interactive WebAssembly (Client + Server)** or **Interactive Auto**, confirm the target project. Use the **automatic assignment table** from Decision Gate D if the component family is already known, or ask explicitly:
 
 > "Your project has a server project (`[ServerProjectName]`) and a client project (`[ClientProjectName]`). Which project should receive the new viewer/designer page?
-> - **Server project** — for `DxWasmDocumentViewer`, `DxWasmReportDesigner`, `DxReportViewer` (not available in Interactive Auto) or if you prefer server-side report processing
-> - **Client project** — for `DxDocumentViewer`, `DxReportDesigner`, `DxReportViewer` (not available in Interactive Auto) or if you prefer client-side WASM execution"
+> - **Server project** — for `DxReportViewer` (not available in Interactive Auto) if you prefer server-side report processing
+> - **Client project** — for `DxDocumentViewer`, `DxReportDesigner`, `DxWasmDocumentViewer`, `DxWasmReportDesigner` (`DxWasm*` services and controllers go in the server project), or `DxReportViewer` if you prefer client-side WASM execution"
 
 If the component is already determined (e.g., user explicitly said "`DxDocumentViewer`"), use the automatic assignment from Decision Gate D and confirm:
 
@@ -172,8 +169,8 @@ Use the Blazor configuration result from Phase 1, Step 1 item 2. Before selectin
 | `DxReportViewer` | ❌ | ✅ | ✅ | ✅ | ❌ not supported |
 | `DxDocumentViewer` | ❌ | ✅ (server) | ✅ | ✅ `.Client` project only | ✅ `.Client` project only |
 | `DxReportDesigner` | ❌ | ✅ (server) | ✅ | ✅ `.Client` project only | ✅ `.Client` project only |
-| `DxWasmDocumentViewer` | ❌ | ❌ | ❌ | ✅ server project only | ✅ server project only |
-| `DxWasmReportDesigner` | ❌ | ❌ | ❌ | ✅ server project only | ✅ server project only |
+| `DxWasmDocumentViewer` | ❌ | ❌ | ❌ | ✅ page in `.Client`, services in server project | ✅ page in `.Client`, services in server project |
+| `DxWasmReportDesigner` | ❌ | ❌ | ❌ | ✅ page in `.Client`, services in server project | ✅ page in `.Client`, services in server project |
 
 **If Static**: No DevExpress reporting component works in static render mode. Explain the limitation and suggest enabling Interactive Server mode (`AddInteractiveServerComponents()` + `@rendermode InteractiveServer` on the page).
 
@@ -191,7 +188,7 @@ Use the Blazor configuration result from Phase 1, Step 1 item 2. Before selectin
 | Purpose | Viewer | Viewer | Designer + embedded Viewer | Viewer | Designer + embedded Viewer |
 | Render mode | Server or WebAssembly |  Server **or** Standalone WASM | Server **or** Standalone WASM | WebAssembly only | WebAssembly only |
 | Customization | C# callbacks | JavaScript callbacks | JavaScript callbacks | JavaScript callbacks | JavaScript callbacks |
-| Requires MVC controllers | No | Yes | Yes | Yes | Yes |
+| Controller classes | None | None | None | Yes, in server project (C21) | Yes, in server project (C21) |
 | NuGet | `Blazor.Reporting.Viewer` | `JSBasedControls` + `AspNetCore.Reporting` | Server: same as Viewer; WASM: `JSBasedControls` + Skia | Client: `JSBasedControls.WebAssembly` | same as DxWasmDocumentViewer |
 
 > **Do not mix API families.** `OnCustomizeToolbar`/`ExportModel` are C# and work only on `DxReportViewer`. `CustomizeMenuActions`/`CustomizeExportOptions` are JavaScript callbacks and work only on JS-based components. Crossing families causes silent failures or `undefined` errors.
@@ -211,8 +208,8 @@ Use the Blazor configuration result from Phase 1, Step 1 item 2. Before selectin
 |----------------------|-----------|----------------|-----------|
 | **Interactive Server** (single project, SignalR) | `DxDocumentViewer` | Server | 📄 [references/getting-started-js-viewer-server.md](references/getting-started-js-viewer-server.md) |
 | **Standalone WebAssembly** (no backend) | `DxDocumentViewer` | Only project | 📄 [references/getting-started-js-viewer-standalone-wasm.md](references/getting-started-js-viewer-standalone-wasm.md) |
-| **Interactive WebAssembly (Client + Server)** | `DxWasmDocumentViewer` | Server project | 📄 [references/getting-started-js-viewer-interactive-wasm.md](references/getting-started-js-viewer-interactive-wasm.md) |
-| **Interactive Auto** | `DxDocumentViewer` in `.Client`; or `DxWasmDocumentViewer` on server — see Decision Gate D | See Gate D | Same as Interactive WebAssembly (Client + Server): 📄 [references/getting-started-js-viewer-interactive-wasm.md](references/getting-started-js-viewer-interactive-wasm.md) |
+| **Interactive WebAssembly (Client + Server)** | `DxWasmDocumentViewer` | Page in `.Client`, services in server — see Gate D | 📄 [references/getting-started-js-viewer-interactive-wasm.md](references/getting-started-js-viewer-interactive-wasm.md) |
+| **Interactive Auto** | `DxDocumentViewer` or `DxWasmDocumentViewer`, page in `.Client` — see Decision Gate D | See Gate D | `DxDocumentViewer`: 📄 [references/getting-started-js-viewer-standalone-wasm.md](references/getting-started-js-viewer-standalone-wasm.md) (its package and `Program.cs` steps go to the `.Client` project). `DxWasmDocumentViewer`: 📄 [references/getting-started-js-viewer-interactive-wasm.md](references/getting-started-js-viewer-interactive-wasm.md) |
 
 
 ### Decision Gate C — Hosting Model → JS-Based Designer Architecture
@@ -221,8 +218,8 @@ Use the Blazor configuration result from Phase 1, Step 1 item 2. Before selectin
 |----------------------|-----------|----------------|-----------|
 | **Interactive Server** (single project, SignalR) | `DxReportDesigner` | Server | 📄 [references/getting-started-js-designer-server.md](references/getting-started-js-designer-server.md) |
 | **Standalone WebAssembly** (no backend; Skia runs in browser) | `DxReportDesigner` | Only project | 📄 [references/getting-started-js-designer-standalone-wasm.md](references/getting-started-js-designer-standalone-wasm.md) |
-| **Interactive WebAssembly (Client + Server)** | `DxWasmReportDesigner` | Server project | 📄 [references/getting-started-js-designer-interactive-wasm.md](references/getting-started-js-designer-interactive-wasm.md) |
-| **Interactive Auto** | `DxReportDesigner` in `.Client`; or `DxWasmReportDesigner` on server — see Decision Gate D | See Gate D | Same as Interactive WebAssembly (Client + Server): 📄 [references/getting-started-js-designer-interactive-wasm.md](references/getting-started-js-designer-interactive-wasm.md) |
+| **Interactive WebAssembly (Client + Server)** | `DxWasmReportDesigner` | Page in `.Client`, services in server — see Gate D | 📄 [references/getting-started-js-designer-interactive-wasm.md](references/getting-started-js-designer-interactive-wasm.md) |
+| **Interactive Auto** | `DxReportDesigner` or `DxWasmReportDesigner`, page in `.Client` — see Decision Gate D | See Gate D | `DxReportDesigner`: 📄 [references/getting-started-js-designer-standalone-wasm.md](references/getting-started-js-designer-standalone-wasm.md) (its package and `Program.cs` steps go to the `.Client` project). `DxWasmReportDesigner`: 📄 [references/getting-started-js-designer-interactive-wasm.md](references/getting-started-js-designer-interactive-wasm.md) |
 
 ### Decision Gate D — Target Project in Multi-Project Solutions
 
@@ -254,25 +251,19 @@ If the user's project structure or component choice does not map unambiguously t
 > - Client: `[ClientProjectName]`
 >
 > `[ComponentName]` can be added to [server / client / either] project. Which project should receive the component?"
-``
+
 ---
 
-### Decision Gate F — Custom Data Source Mapping for Deserialization
+### Decision Gate E — Custom Data Source Trust Registration
 
-**Apply when a designer component is selected, OR a viewer component with ReportStorageWebExtension is being used.**
-
-**Purpose**: Identify custom data source classes needing trust registration for report deserialization (both designer save/load/preview and viewer storage access).
-
-**When to apply**: (`DxReportDesigner` / `DxWasmReportDesigner` / `DxDocumentViewer` / `DxWasmDocumentViewer` with `ReportStorageWebExtension`) is being added AND Phase 1 Step 1 item 7 found custom data source classes.
+**Apply when a JS-based component (`DxDocumentViewer`, `DxReportDesigner`, `DxWasmDocumentViewer`, `DxWasmReportDesigner`) shows a report with an `ObjectDataSource` or another custom data source class** — including a report built in C# and returned by `IReportProvider` — **or when any viewer loads such a report from a REPX layout** (`XtraReport.FromXmlStream`). A native `DxReportViewer` showing a report instance built in C# needs no registration.
 
 **Quick check**:
 1. List data source classes from Phase 1 item 7 discovery
 2. For each: custom class? Used in reports? Both type and array variant needed?
 3. Record decision: "Classes needing trust: [list]"
 
-**Why**: Unregistered custom types cause `NonTrustedTypeDeserializationException` at runtime when:
-- Designer components save/load/preview reports containing custom data sources
-- Viewer components load reports from storage (`ReportStorageWebExtension` or `IReportProvider` returning REPX)
+**Symptoms when a class is missing**: the viewer shows "Error when trying to populate the datasource"; the designer throws `NonTrustedTypeDeserializationException` on open, preview or save.
 
 See 📄 [references/resolving-report-names.md — Data Source Trust Registration](references/resolving-report-names.md#security-trusted-types-for-custom-data-source-deserialization) for mapping details and registration procedures.
 
@@ -289,7 +280,7 @@ Every generated integration must:
 
 ## Phase 3 — Reference Loading, Validation, and Execution
 
-**After resolving Phases 1 and 2**, follow all four steps below in order. Do not skip to step 4.
+**After resolving Phases 1 and 2**, follow the steps below in order. Do not skip to step 4.
 
 ### Step 1 — Load Reference Files
 
@@ -306,18 +297,20 @@ Load every file listed for your scenario. Read all of them before drafting anyth
 1. From **Decision Gate B**, load the matching getting-started file (server / standalone-wasm / interactive-wasm — file names use `-interactive-wasm` suffix)
 2. Load 📄 [references/resolving-report-names.md](references/resolving-report-names.md) — always; the viewer requires a name resolution service to load reports by string name
 3. Load 📄 [references/customizing-js-viewer.md](references/customizing-js-viewer.md) — if toolbar commands, export filtering, panel visibility, or client-side events were requested
+4. Apply **Constraint 14** — if the project upgrades from v26.1 or earlier to v26.2+, or existing customization scripts use `ko.observable`, `.subscribe(`, or old `*ViewModel` class names
 
 #### Scenario C — JS-Based Designer (`DxReportDesigner` / `DxWasmReportDesigner`)
 
 1. From **Decision Gate C**, load the matching getting-started file (server / standalone-wasm / interactive-wasm — file names use `-interactive-wasm` suffix)
 2. Load 📄 [references/resolving-report-names.md](references/resolving-report-names.md) — always; the designer always requires `ReportStorageWebExtension` (or `IReportProviderAsync` for standalone WASM)
 3. Load 📄 [references/customizing-js-designer.md](references/customizing-js-designer.md) — if wizard customization, toolbar, panels, or lifecycle event callbacks were requested
+4. Apply **Constraint 14** — if the project upgrades from v26.1 or earlier to v26.2+, or existing customization scripts, custom controls, wizard pages, or editor templates use `ko.observable`, `.subscribe(`, or old `*ViewModel` class names
 
 #### Mixed Scenario — Viewer + Designer in the Same Project
 
 Load reference files for both scenarios. Identify shared setup steps (Program.cs service registration, App.razor scripts, `_Imports.razor`) and deduplicate them in the merged plan.
 
-> ⚠ **Service conflict check**: If both `DxReportViewer` (native) and `DxReportDesigner` (JS-based) exist in the same project, check for an `IReportProvider` + `ReportStorageWebExtension` conflict before proceeding. See **Constraint 16** and 📄 [references/resolving-report-names.md](references/resolving-report-names.md).
+> ⚠ **Service conflict check**: If both `DxReportViewer` (native) and `DxReportDesigner` (JS-based) exist in the same project, check for an `IReportProvider` + `ReportStorageWebExtension` conflict before proceeding. See **Constraint 13** and 📄 [references/resolving-report-names.md](references/resolving-report-names.md).
 
 ### Step 2 — Draft the Merged Plan
 
@@ -336,24 +329,24 @@ Universal checks — apply regardless of scenario:
 - [ ] **C15** — `IReportProvider` is registered **after** `AddDevExpressBlazorReporting()` / `AddDevExpressServerSideBlazorReportViewer()` / `AddDevExpressWebAssemblyBlazorReportViewer()`
 - [ ] **C16** — `IReportProvider` and `ReportStorageWebExtension` are not both registered in the same DI container
 - [ ] **A6** — `XtraReport.FromXmlStream()` is used everywhere a report is loaded from bytes/stream; `LoadLayoutFromXml()` does not appear
-- [ ] **A7** — `DeserializationSettings.RegisterTrustedClass()` is called for every custom data source class used in a report, placed **before** `var builder = WebApplication.CreateBuilder(args)`
+- [ ] **A7** — `DeserializationSettings.RegisterTrustedClass()` is called for every custom data source class used in a report, placed **before** the host builder: `WebApplication.CreateBuilder(args)` on the server, `WebAssemblyHostBuilder.CreateDefault(args)` in a `.Client` or Standalone WebAssembly project
 - [ ] **A8** — `RegisterTrustedAssembly()` is not used in place of per-type `RegisterTrustedClass()`
 - [ ] **A11** — No `new XtraReport()` with no bands is passed to a viewer; a real report class with at least a `DetailBand` is used
 - [ ] **A16** — No component family change was introduced on an existing page unless the user explicitly requested migration
 - [ ] **C17** — In multi-project solutions (Interactive WebAssembly Client+Server or Auto), each component is placed and services are registered correctly per Decision Gate D: `DxDocumentViewer` / `DxReportDesigner` (component + services in `.Client`); `DxWasmDocumentViewer` / `DxWasmReportDesigner` (component page in `.Client`, but services in server `Program.cs`)
-- [ ] **C20** — When adding a new component to an existing project, Phase 1 Step 0 (New Component Detection) was applied FIRST — the agent did not assume existing setup patterns
-- [ ] **C21** — All required controllers for the new component are implemented per its component family:
-  - Viewers (`DxReportViewer`, `DxDocumentViewer`, `DxWasmDocumentViewer`): only `WebDocumentViewerController` required
-  - Designers (`DxReportDesigner`, `DxWasmReportDesigner`): ALL THREE required: `WebDocumentViewerController`, `ReportDesignerController`, `QueryBuilderController`
-  - If missing: the build succeeds but runtime fails on data source wizard or save/load dialogs
-- [ ] **C22** — New component's controller-specific namespace imports are in place:
-  - Designer requires: `DevExpress.AspNetCore.Reporting.QueryBuilder`, `DevExpress.AspNetCore.Reporting.ReportDesigner`, `DevExpress.AspNetCore.Reporting.WebDocumentViewer`
-  - Viewer only requires: `DevExpress.AspNetCore.Reporting.WebDocumentViewer`
+- [ ] **C20** — When adding a new component to an existing project, Phase 1 "After Discovery: New Component Evaluation" was applied first, and the new component got its own setup
+- [ ] **C21** — Controller classes match the component:
+  - `DxReportViewer`: none
+  - `DxDocumentViewer`, `DxReportDesigner` on Interactive Server: none — `AddDevExpressBlazorReporting()` + `UseDevExpressBlazorReporting()` + `MapControllers()` serve their endpoints
+  - `DxDocumentViewer`, `DxReportDesigner` in a `.Client` project or Standalone WebAssembly: none, and no server endpoints — `AddDevExpressBlazorReportingWebAssembly()` in that project's `Program.cs` (`WebAssemblyHostBuilder`)
+  - `DxWasmDocumentViewer`: `WebDocumentViewerController` in the server project
+  - `DxWasmReportDesigner`: all three in the server project — `WebDocumentViewerController`, `ReportDesignerController`, `QueryBuilderController`
+- [ ] **C22** — Each `DxWasm*` controller file imports `DevExpress.AspNetCore.Reporting.WebDocumentViewer`, plus `.ReportDesigner` and `.QueryBuilder` for the designer
 - [ ] **C23** — If adding a designer to a project with an existing native viewer:
-  - Verify no `IReportProvider` and `ReportStorageWebExtension` conflict (see Constraint 16)
+  - Verify no `IReportProvider` and `ReportStorageWebExtension` conflict (see Constraint 13)
   - Designer requires `ReportStorageWebExtension` for persistence; if project already has `IReportProvider`, remove it or replace with storage
 - [ ] **C24** — If a new `.razor` page is being added, a matching `<NavLink>` entry will be added to the navigation component (see Phase 3 Step 3B) with correct and route name
-- [ ] **C26** — For components with custom data sources (designer components OR viewers with storage): All data source classes registered with `RegisterTrustedClass()`, array types registered separately, registrations before `CreateBuilder()`. See 📄 [references/resolving-report-names.md](references/resolving-report-names.md#security-trusted-types-for-custom-data-source-deserialization) for details.
+- [ ] **C26** — For JS-based components showing reports with custom data sources (Decision Gate E): all data source classes registered with `RegisterTrustedClass()`, array types registered separately, registrations before the host builder (see A7). See 📄 [references/resolving-report-names.md](references/resolving-report-names.md#security-trusted-types-for-custom-data-source-deserialization) for details.
 
 Scenario-specific checks — also review the `## Antipatterns` section of **every reference file loaded in Step 1**. Fix any violations found there before continuing.
 
@@ -376,21 +369,14 @@ Scenario-specific checks — also review the `## Antipatterns` section of **ever
 4. Add this step to the plan **before** "Present and Execute"
 5. During execution (Phase 3 Step 4), add the link to the navigation file after all other changes are complete
 
-### Step 3C — Designer Data Source Trust Registration (Only When Designer Has Custom Data Sources)
+### Step 3C — Data Source Trust Registration (When Decision Gate E Found Classes)
 
-**When to apply**: 
-- A designer component (`DxReportDesigner` / `DxWasmReportDesigner`) is being added
-- Phase 2 Decision Gate F found custom data source classes
-- Data source classes are custom types (not built-in .NET classes)
+Skip this step when Decision Gate E lists no classes.
 
-**When to skip**: 
-- Designer is not being added
-- No custom data source classes were found
-- Reports only use built-in data sources (ObjectDataSource with built-in types, JSON, SQL)
+**Task**: Register every class from Decision Gate E at the top of the `Program.cs` that registers the reporting services:
 
-**Task**: If Decision Gate F identified custom data source classes, add trust registration code to `Program.cs` **before** `WebApplication.CreateBuilder()`. This applies when:
-- Designer components save/load/preview reports with custom data sources
-- Viewer components open reports from storage containing custom data sources
+- Server `Program.cs` (Interactive Server, and `DxWasm*` components): **before** `WebApplication.CreateBuilder()`.
+- `.Client` or Standalone WebAssembly `Program.cs` (`DxDocumentViewer` / `DxReportDesigner` there): **before** `WebAssemblyHostBuilder.CreateDefault()`.
 
 ```csharp
 DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(YourDataSourceClass));
@@ -400,6 +386,10 @@ DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(YourDataSou
 For step-by-step guidance with examples and code generation, see 📄 [references/resolving-report-names.md — Data Source Trust Registration](references/resolving-report-names.md#security-trusted-types-for-custom-data-source-deserialization).
 
 ### Step 4 — Present and Execute
+
+1. Show the merged plan as one numbered list.
+2. Carry out every step in order.
+3. Done when `dotnet build` reports 0 errors (Constraint 9), every Step 3A check passes, and the page uses a real report class (Constraint 10).
 
 ---
 
@@ -415,12 +405,25 @@ For step-by-step guidance with examples and code generation, see 📄 [reference
 6. **`CreateDocumentAsync` in web.** Never call `report.CreateDocument()` synchronously. Always `await report.CreateDocumentAsync()`.
 7. **Skia for non-Windows.** Add `DevExpress.Drawing.Skia` for any Linux/macOS deployment and for WASM viewer or standalone WASM designer. The SkiaSharp-based engine is enabled **automatically** on non-Windows platforms. For the PDF Viewer or PDF-content export/preview, also add `DevExpress.Pdf.SkiaRenderer`. On Linux, install `libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `glibc-devel libicu fontconfig` (RHEL/CentOS).
 8. **Version consistency.** All DevExpress NuGet packages must use the same version.
-9. **Build verification.** Run `dotnet build --project <path>` after changes. Check for errors before reporting success.
+9. **Build verification.** Run `dotnet build <project-or-solution-path>` after changes. Check for errors before reporting success.
 10. **Integration is not done until the viewer renders content.** `new XtraReport()` with no bands makes the viewer look broken. Always wire in a real report class before declaring the task done.
 11. **`IReportProvider` registration order.** Register **after** any `AddDevExpress*()` call — registering before lets the DevExpress proxy override it at runtime.
-12. **Multiple designer controllers required.** `DxReportDesigner`/`DxWasmReportDesigner` need all three: `WebDocumentViewerController`, `ReportDesignerController`, `QueryBuilderController`. Build succeeds if any are missing; runtime fails with 404s. See **C21**/**C22**.
+12. **Controller classes only for `DxWasm*` components.** The exact list per component is in **C21**/**C22**. A missing `DxWasm*` controller still builds and fails at runtime with 404s: check the list against the server project before reporting done.
 
 13. **`IReportProvider` and `ReportStorageWebExtension` are mutually exclusive.** Never register both. Designer requires storage; if storage is registered, remove any existing `IReportProvider` and use `XtraReport.FromXmlStream()` in the viewer.
+
+14. **JS-based components: match the client-side API to the DevExpress version.** In v26.2+, `DxDocumentViewer` / `DxReportDesigner` (and their `DxWasm*` versions) client APIs use plain properties. v26.1 and earlier use Knockout observables. The native `DxReportViewer` is not affected.
+    - **Check the version:** read the `DevExpress.Blazor.Reporting.*` package version in the `.csproj`.
+    - **v26.2+ rules:**
+        - Never create `ko.observable`/`ko.computed` values for client API properties, never call these properties as functions, and never `.subscribe` to them.
+        - Use `new DevExpress.Reporting.CustomAction({...})` for a command whose state changes. A command whose state never changes can stay a plain object with plain values.
+        - Track property changes with `obj.events.on("<prop>Changed", args => ...)` (`args.newValue`). The call returns a function that unsubscribes.
+        - Client model classes have server class names (`ReportViewModel` → `XtraReport`, `StyleModel` → `XRControlStyle`; most old names end with `ViewModel` or `Model`).
+    - **Cases that fail silently (no console error):**
+        - A custom editor template bound to `value` must also set `onValueChanged: onValueChanged`.
+        - A custom wizard page must call `this.notifyActionsChanged()` after each value change that affects **Next**/**Finish**.
+    - **Find affected code:** in the project's `.js`, `.ts`, `.razor`, `.cshtml`, and `.html` files (skip `node_modules`, `wwwroot/lib`, and bundles), search for `ko.` calls (except `ko.applyBindings` and `ko.dataFor`, which stay), `.subscribe(`, and old class names ending with `ViewModel` or `Model`.
+    - **Migration steps:** `devexpress_docs_get_content(url="https://docs.devexpress.com/XtraReports/402395/web-reporting/version-upgrade-guide")`, section **Update Client-Side Code to v26.2** (it also lists all modified members and renamed classes). If the docs tool is not available, open the same URL with a web fetch tool.
 
 ---
 
@@ -434,9 +437,10 @@ See 📄 [references/troubleshooting.md](references/troubleshooting.md) for the 
 - 404 on API calls (JS-based) → `UseDevExpressBlazorReporting()` or `MapControllers()` missing
 - "Unable to resolve IUrlHelperFactory" → `AddControllers()` missing before `AddDevExpressBlazorReporting()`
 - Designer Save/Load does nothing → `ReportStorageWebExtension` not registered **after** `AddDevExpressBlazorReporting()`
-- Reports saved via designer not visible in native viewer → both `IReportProvider` and `ReportStorageWebExtension` registered; remove `IReportProvider` (see **Constraint 16**)
+- Reports saved via designer not visible in native viewer → both `IReportProvider` and `ReportStorageWebExtension` registered; remove `IReportProvider` (see **Constraint 13**)
 - Component blank or errors immediately in WASM mode → component placed in the wrong project (e.g., `DxDocumentViewer` in the server project instead of `.Client`); see Decision Gate D
 - "Service not registered" in Auto or Interactive WebAssembly (Client + Server) → services registered in `.Client` `Program.cs` instead of server `Program.cs`, or vice versa; see Decision Gate D
+- JS-based components after an upgrade to v26.2: `... is not a function`, `... is not a constructor`, or a custom command stuck in one state → Knockout-style client code; see **Constraint 14**
 
 ---
 

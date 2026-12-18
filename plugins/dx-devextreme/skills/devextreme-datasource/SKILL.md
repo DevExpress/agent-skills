@@ -1,17 +1,9 @@
 ---
-name: devextreme-datasource
-description: >
-    Help developers configure the DevExtreme data layer across Angular, React, Vue, jQuery,
-    and ASP.NET Core Controls: DataSource, ArrayStore, LocalStore, ODataStore, and CustomStore.
-    Use when someone asks about binding components to data,
-    loading data from a REST API, configuring an OData endpoint, implementing a custom data source,
-    client-side vs server-side data processing, paging, sorting, filtering, or editing through a store.
-    Trigger phrases: "DataSource", "ArrayStore", "ODataStore", "CustomStore", "LocalStore",
-    "custom store", "load function", "byKey", "loadMode", "remoteOperations", "data binding",
-    "server-side paging", "REST API data", "data layer".
-compatibility: DevExtreme 26.1+. Framework-agnostic (TypeScript/JavaScript); UI snippets shown for Angular, React, Vue, jQuery, and ASP.NET Core Controls.
+name: "devextreme-datasource"
+description: "Help developers configure the DevExtreme data layer across Angular, React, Vue, jQuery, and ASP.NET Core Controls: DataSource, ArrayStore, LocalStore, ODataStore, and CustomStore. Use when someone asks about binding components to data, loading data from a REST API, configuring an OData endpoint, implementing a custom data source, client-side vs server-side data processing, paging, sorting, filtering, or editing through a store, or filling a searchable SelectBox, TagBox, Lookup, or other dropdown from an API. Trigger phrases: \"DataSource\", \"ArrayStore\", \"ODataStore\", \"CustomStore\", \"LocalStore\", \"custom store\", \"load function\", \"byKey\", \"loadMode\", \"remoteOperations\", \"data binding\", \"server-side paging\", \"REST API data\", \"data layer\", \"dropdown from an API\", \"search the list\"."
+compatibility: "DevExtreme 26.1+. Framework-agnostic (TypeScript/JavaScript); UI snippets shown for Angular, React, Vue, jQuery, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -32,7 +24,7 @@ A skill for configuring the DevExtreme data layer: `DataSource`, `ArrayStore`, `
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use DevExtreme's `CustomStore`, `DataSource`, or a built-in Store (`ArrayStore`, `ODataStore`) for data binding. Never replace them with raw `fetch`/`axios`, react-query, SWR, or any other data-fetching library. For user-visible error notifications, always use `notify` from `devextreme/ui/notify`.**
+> This skill covers DevExtreme data binding: `CustomStore`, `DataSource`, and the built-in stores (`ArrayStore`, `ODataStore`). Bind DevExtreme components through them instead of assigning raw request results to `dataSource`. For user-visible error notifications, use `notify` from `devextreme/ui/notify`.
 
 1. **Which framework?** Angular, React, Vue, jQuery, or ASP.NET Core Controls?
 2. **Which component is this data source for?** Determines whether `loadMode: 'raw'` applies and which `...Expr` field mappings are relevant.
@@ -160,7 +152,7 @@ const store = new CustomStore({
 
 ### CustomStore (server-side mode — component passes loadOptions)
 
-See [references/custom-store.md](references/custom-store.md) for the full server-side pattern.
+See [references/custom-store.md](references/custom-store.md) for the full server-side pattern. A DataGrid or TreeList bound to this store also needs `remoteOperations: true` (Constraint 3).
 
 ## ASP.NET Core Controls
 
@@ -253,14 +245,18 @@ Conventions that still hold:
 ## Constraints & Rules
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
-2. **`key` is critical**: Always set `key` on a Store when the component needs to identify rows (DataGrid, editing, selection). Without it, edits and selections may break silently.
-3. **`loadMode: 'raw'` scope**: Use `raw` for List, SelectBox, TagBox, DropDownBox, and similar. DataGrid, TreeList, PivotGrid, and Scheduler default to processed mode — omit `loadMode` for those.
+2. **Set `key` on the Store** when the component needs to identify rows (DataGrid, editing, selection). Without it, edits and selections may break silently. A DataGrid bound to a Store or `DataSource` takes its row key from the store's `key`, so leave the grid's `keyExpr` unset: DataGrid uses `keyExpr` only for a plain array and logs `W1011` otherwise. This applies to DataGrid only; TreeList builds its hierarchy from `keyExpr` and `parentIdExpr`.
+3. **`loadMode` describes what `load()` returns; component options decide where data is processed**: For lists and editors, the endpoint decides `loadMode`. Omit `loadMode` for DataGrid, TreeList, PivotGrid, and Scheduler; their own options decide whether the server processes data:
+   - **List, SelectBox, TagBox, Lookup, DropDownBox**: use `loadMode: 'raw'` when the endpoint returns every item at once; the component then loads once and searches on the client. When the endpoint searches or pages on the server (it takes a search term or `skip`/`take`, or caps how many items it returns), omit `loadMode` and pass `loadOptions.searchValue`, `skip`, and `take` from `load()` to the endpoint's search and paging parameters, and implement `byKey` (Constraint 6). In `raw` mode such an endpoint returns only its first page, and searching finds only items on that page.
+   - **DataGrid, TreeList**: `remoteOperations` defaults to `"auto"`. With an `ArrayStore` or `CustomStore`, the component loads all data and processes it on the client. With other stores, such as `ODataStore`, it filters, sorts, and pages on the server. For a server-side `CustomStore`, set `remoteOperations: true` (or list the operations); otherwise `load()` gets no paging, sorting, or filtering in `loadOptions`. TreeList always pages on the client.
+   - **PivotGrid**: set `remoteOperations: true` on the `PivotGridDataSource` (default: client). An `XmlaStore` always processes data on the server.
+   - **Scheduler**: set `remoteFiltering: true` (default `false`) to send the visible date range to `load()` as `filter`.
 4. **No `DataSource` mutation after binding**: Do not swap `store` or `data` references on an existing `DataSource`. Call `dataSource.reload()` to refresh, or recreate the `DataSource`.
 5. **Promise return**: All `CustomStore` functions (`load`, `byKey`, `insert`, `update`, `remove`) must return a `Promise`. Using jQuery's `$.Deferred` is acceptable in jQuery projects.
 6. **`byKey` is required** when using components with value display (SelectBox, Lookup, AutoComplete, DropDownBox) with server-side stores — without it, selected value labels will not resolve.
 7. **Error propagation**: Throw or reject with a message string inside store functions — DevExtreme surfaces it to the UI.
-8. **Version consistency**: All `devextreme` and `devextreme-*` packages must be the same version.
-8. **No fabricated API**: Never guess option names, `LoadOptions` fields, or store method signatures. Use the DxDocs MCP or official docs to verify if unsure.
+8. **Version consistency**: Keep `devextreme` and its UI wrapper (`devextreme-react`, `devextreme-angular`, `devextreme-vue`) on the same version. The CLI and data adapters follow separate schedules.
+9. **No fabricated API**: Never guess option names, `LoadOptions` fields, or store method signatures. Use the DxDocs MCP or official docs to verify if unsure.
 
 <!-- BEGIN GENERATED: DEVEXTREME-DXDOCS-MCP -->
 ## Using the DxDocs MCP

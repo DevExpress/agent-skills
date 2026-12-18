@@ -1,13 +1,13 @@
 # New Barcode Generation API — DevExpress.Docs.Barcode
 
-**v26.1+** — Modern barcode API in the `DevExpress.Docs.Barcode` namespace (NuGet: `DevExpress.Docs.Barcode`).
+Modern barcode API in the `DevExpress.Docs.Barcode` namespace (NuGet: `DevExpress.Docs.Barcode`).
 
 ## When You Need to:
 - Generate barcode images for any supported symbology with the new API
 - Use the fluent builder pattern to configure barcodes in a type-safe, chainable way
 - Export barcodes asynchronously to streams or get `DXImage` objects
 - Migrate from the legacy `DevExpress.BarCodes` namespace
-- Use Micro QR Code (v26.1+ only)
+- Use Micro QR Code
 
 ## Installation
 
@@ -15,7 +15,7 @@
 dotnet add package DevExpress.Docs.Barcode
 ```
 
-Or install the broader package (includes barcode + Office File API):
+`DevExpress.Document.Processor` does not contain this API; it has only the legacy `DevExpress.BarCodes` classes. If the project also uses the Word, Excel, or PDF APIs, reference both packages with the same version:
 ```bash
 dotnet add package DevExpress.Document.Processor
 ```
@@ -128,7 +128,7 @@ using var generator = new BarcodeGenerator(new Code128Options());
 generator.ExportToPdf("12345678", output);
 ```
 
-## Micro QR Code (v26.1+)
+## Micro QR Code
 
 Micro QR Code produces a compact 2D barcode for small labels.
 
@@ -182,8 +182,59 @@ Replace `using DevExpress.BarCodes;` with `using DevExpress.Docs.Barcode;` and u
 | `BarCode` + `Symbology.QRCode` | `QRCodeOptions` + `BarcodeGenerator` |
 | `barCode.Save(path, format)` | `generator.Export(text, stream, format)` |
 | `Options.QRCode.ErrorLevel` | `QRCodeOptions.ErrorCorrectionLevel` |
-| `barCode.Module` | `options.ModuleSize` |
+| `barCode.Module` | `options.ModuleSize` (same value, same `Unit`; see below) |
+| `barCode.Unit` | `options.Unit` |
+| `barCode.Dpi` | `options.Dpi` (the legacy value, or 300 if it was not set; for `Unit = Pixel`, 96; see below) |
+| `barCode.BarHeight` | `options.BarHeight` |
+| `barCode.CodeText` | the `text` argument of `Export` |
+| `barCode.CodeBinaryData` | `Export(byte[], stream, format)`, or `Export(text, Encoding.UTF8, stream, format)` |
 | `barCode.Margins` | `options.Margin` |
 | `barCode.Paddings` | `options.Padding` |
 
 For the full type mapping table, see [migrate-from-legacy-barcode-generation-api](https://docs.devexpress.com/OfficeFileAPI/405767).
+
+### Keep the Same Size: Unit, Dpi, and ModuleSize
+
+The two APIs have different defaults:
+
+| | Legacy `BarCode` | New `BarcodeOptions` |
+|---|---|---|
+| `Unit` | `Millimeter` | `Pixel` |
+| `Dpi` | 300 | 96 |
+
+`ModuleSize` is measured in `Unit`, and `Dpi` converts it to image pixels. To keep the output the same, copy the module value as is, carry over the legacy unit, and set the DPI by these rules:
+
+| Legacy `Unit` | New `Unit` | New `Dpi` | New `ModuleSize` |
+|---|---|---|---|
+| Not set (millimeters) | `DXGraphicsUnit.Millimeter` | The legacy `Dpi` if the code sets it, otherwise 300 | Legacy `Module` |
+| `Millimeter`, `Inch`, or another physical unit | The same unit | The legacy `Dpi` if the code sets it, otherwise 300 | Legacy `Module` |
+| `Pixel` | `DXGraphicsUnit.Pixel` (the default) | 96 (the default), whatever the legacy `Dpi` is | Legacy `Module` |
+
+The `Pixel` row is the one exception to copying the DPI. The legacy `BarCode` ignores `Dpi` for pixel units, while the new API scales pixel sizes by `Dpi / 96`. A legacy QR Code with `Unit = Pixel`, `Module = 4` is 92 × 92 px at any legacy DPI. The new API gives 92 × 92 px at `Dpi = 96`, but 288 × 288 px at `Dpi = 300`. For physical units both APIs scale by `Dpi` in the same way, so an explicit legacy DPI such as 600 must be kept.
+
+Do not rescale `ModuleSize` by a DPI ratio such as `96 / 300`. That gives fractional pixel modules (for example 1.28 px), and the barcode cannot be scanned. Image width and height match; the human-readable text and the default bar height can differ by a few pixels.
+
+```csharp
+// Legacy: new BarCode { Symbology = Symbology.QRCode, Unit = DXGraphicsUnit.Pixel, Module = 4 }
+var qrOptions = new QRCodeOptions {
+    Unit = DXGraphicsUnit.Pixel,
+    ModuleSize = 4f,          // same value as the legacy Module; Dpi stays 96 for pixel units
+    CompactionMode = QRCodeCompactionMode.Byte,
+    ShowText = false,
+};
+
+// Legacy: new BarCode { Symbology = Symbology.Code128, Module = 0.3 }   (millimeters, legacy default 300 DPI)
+var code128Options = new Code128Options {
+    Unit = DXGraphicsUnit.Millimeter,
+    Dpi = 300,
+    ModuleSize = 0.3f,
+};
+
+// Legacy: new BarCode { Symbology = Symbology.DataMatrix, Module = 0.5, Dpi = 600 }   (explicit DPI is kept)
+var dataMatrixOptions = new DataMatrixOptions {
+    Unit = DXGraphicsUnit.Millimeter,
+    Dpi = 600,
+    ModuleSize = 0.5f,
+    ShowText = false,         // the legacy BarCode hides the text for 2D symbols; the new options show it by default
+};
+```

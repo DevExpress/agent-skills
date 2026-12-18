@@ -4,6 +4,8 @@
 
 Use when targeting .NET Framework 4.6.2 or later with XtraReports runtime API.
 
+In an existing project, keep its target framework and DevExpress version. A new .NET Framework project targets .NET Framework 4.6.2+ and DevExpress `26.2.*`.
+
 ## NuGet Installation
 
 ```powershell
@@ -24,9 +26,9 @@ Minimum assemblies for export-only (no viewer):
 - `DevExpress.Pdf.v<XX.X>.Core.dll` (PDF export)
 - `DevExpress.Pdf.v<XX.X>.Drawing.dll` (PDF rendering)
 
-## Differences from .NET 8+
+## Differences from .NET 10+
 
-| Aspect | .NET Framework | .NET 8+ |
+| Aspect | .NET Framework | .NET 10+ |
 |--------|---------------|---------|
 | Async export | Available (`ExportToPdfAsync`) | Available |
 | `ExpressionBinding` | Same API | Same API |
@@ -85,8 +87,8 @@ If you encounter assembly version conflicts, add to `app.config`:
   <runtime>
     <assemblyBinding xmlns="urn:schemas-microsoft-com:asm.v1">
       <dependentAssembly>
-        <assemblyIdentity name="DevExpress.Data.v26.1" publicKeyToken="b88d1754d700e49a" />
-        <bindingRedirect oldVersion="0.0.0.0-65535.65535.65535.65535" newVersion="26.1.X.0" />
+        <assemblyIdentity name="DevExpress.Data.v26.2" publicKeyToken="b88d1754d700e49a" />
+        <bindingRedirect oldVersion="0.0.0.0-65535.65535.65535.65535" newVersion="26.2.X.0" />
       </dependentAssembly>
     </assemblyBinding>
   </runtime>

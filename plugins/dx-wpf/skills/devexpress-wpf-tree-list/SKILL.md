@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-tree-list
-description: Build WPF applications with the DevExpress TreeList (TreeListControl) — a data-aware control for hierarchical data. Use when adding TreeListControl, binding to self-referential data (Key/Parent fields), hierarchical data (ChildNodesPath/Selector/DataTemplate), or building unbound trees with TreeListNode. Covers TreeListColumn, sorting, filtering, summaries, expand/collapse, drag-and-drop, multi-selection, edit forms, validation, conditional formatting, printing, exporting. Also use when someone mentions "DevExpress WPF tree", "TreeListControl", "TreeListView", "dxg:TreeListControl", "DevExpress.Xpf.Grid.TreeListControl", "self-referential tree", "KeyFieldName ParentFieldName", "unbound tree", or asks about org charts, file trees, project hierarchies, BOM, parent-child collections, or any tree UI in WPF. Covers both .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). A valid DevExpress license is required.
+name: "devexpress-wpf-tree-list"
+description: "Build WPF applications with the DevExpress TreeList (TreeListControl) — a data-aware control for hierarchical data. Use when adding TreeListControl, binding to self-referential data (Key/Parent fields), hierarchical data (ChildNodesPath/Selector/DataTemplate), or building unbound trees with TreeListNode. Covers TreeListColumn, sorting, filtering, summaries, expand/collapse, drag-and-drop, multi-selection, edit forms, validation, conditional formatting, printing, exporting. Also use when someone mentions \"DevExpress WPF tree\", \"TreeListControl\", \"TreeListView\", \"dxg:TreeListControl\", \"DevExpress.Xpf.Grid.TreeListControl\", \"self-referential tree\", \"KeyFieldName ParentFieldName\", \"unbound tree\", or asks about org charts, file trees, project hierarchies, BOM, parent-child collections, or any tree UI in WPF. Covers both .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF TreeList (TreeListControl)
@@ -41,13 +41,13 @@ TreeListControl ships in the same NuGet packages as GridControl — both are in 
 
 All DevExpress packages in a project must share the same version.
 
-### .NET 8+
+### .NET
 
 ```bash
 dotnet add package DevExpress.Wpf.Grid.Core
 ```
 
-Add `<TargetFramework>net8.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to your `.csproj`. TreeList is Windows-only.
+For a new project, add `<TargetFramework>net10.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to your `.csproj`. In an existing project, keep its `-windows` target framework. TreeList is Windows-only.
 
 ### .NET Framework (4.6.2+)
 
@@ -62,9 +62,9 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **New or existing project**: Creating a new WPF app, or adding `TreeListControl` to an existing one?
-3. **DevExpress version**: Which version (e.g., 24.2, 25.1, 26.1)? All DX packages must use the same version.
+3. **DevExpress version**: Which version (e.g., 25.2, 26.1, 26.2)? All DX packages must use the same version.
 
 ### WPF and Setup
 4. **Designer or code**: Visual Studio designer (toolbox + Quick Actions) or code-only / MVVM?
@@ -119,7 +119,7 @@ This three-line setup binds a flat collection of `Employee` records (each with `
 Refer to [references/getting-started.md](references/getting-started.md)
 
 When you need to:
-- Set up `TreeListControl` in a new .NET 8+ WPF project
+- Set up `TreeListControl` in a new .NET 10 WPF project
 - Bind to a self-referential employee tree (Lesson 1 from the docs)
 - See a complete working example end-to-end
 
@@ -147,6 +147,7 @@ When you need to:
 - Iterate without recursion (`TreeListNodeIterator` + `MoveNext`)
 - Show checkboxes (`ShowCheckboxes`, `CheckBoxFieldName`, tri-state, recursive parent/child sync, `ImmediateUpdateCheckBoxState`)
 - Show node images (`ShowNodeImages`, `ImageFieldName`, per-node `Image`)
+- Extend row backgrounds into the tree indent (`ShowRowBackgroundInTreeIndent`) and recolor row/cell separators (`RowSeparatorBrush`, `CellSeparatorBrush`, etc.) — v26.2+
 - Move nodes — indent / outdent (`IndentNode`, `OutdentNode`, commands)
 - Add / remove nodes programmatically in bound and unbound modes
 
@@ -158,6 +159,7 @@ When you need to:
 - Add / remove nodes programmatically (bound + unbound modes)
 - Pick between in-place, **Edit Entire Row**, and **Edit Form** modes; customize Edit Form layout
 - Use modern `CellDisplayTemplate` + `CellEditTemplate` split; configure read-only vs disable editing
+- Display / edit `DateTimeOffset` columns in one time zone (`TimeZone`, v26.2+)
 
 ### Validation
 Refer to [references/validation.md](references/validation.md) (TreeList-focused) and [the data-grid skill's validation.md](../devexpress-wpf-data-grid/references/validation.md) for full decision matrix
@@ -167,6 +169,7 @@ When you need to:
 - Validate cross-field rules at node-commit time; child-aware validation for parent nodes
 - Use interface-based (`IDXDataErrorInfo` / `IDataErrorInfo` / `INotifyDataErrorInfo`) or attribute-based (DataAnnotations) validation
 - Display errors via `ValidationErrorInfo` (Critical / Warning / Information severities)
+- Hide, resize, or replace cell error icons (`ShowCellValidationError`, `CellValidationErrorTemplateSelector` / `Size` / `Margin`, v26.2+)
 
 ### Focus and Selection
 Refer to [references/focus-and-selection.md](references/focus-and-selection.md) (TreeList-focused) and [the data-grid skill's focus-and-selection.md](../devexpress-wpf-data-grid/references/focus-and-selection.md) for shared API
@@ -212,7 +215,7 @@ When you need to:
 - Implement drag-and-drop between trees or external controls
 - Apply conditional formatting (color scales, data bars, icon sets)
 - Print, preview, or export to XLSX/PDF/HTML
-- Design-time configuration (Quick Actions, smart tag panel)
+- Design-time configuration (Quick Actions)
 
 ## Quick Start Example
 
@@ -302,6 +305,7 @@ Builds a tree of employees from a flat list, using `ID` and `ParentID` to determ
 | `Nodes` | `TreeListNodeCollection` | Root nodes (unbound mode only). |
 | `AutoExpandAllNodes` | `bool` | Expand all nodes on load. |
 | `AutoWidth` | `bool` | Distribute available width across columns. |
+| `ShowRowBackgroundInTreeIndent` | `bool` | v26.2+. Paint row backgrounds (focused, selected, alternate, `RowStyle`) in the tree indent area. Default `False`. |
 | `AllowHeaderNavigation` | `bool` | Inherited — enable keyboard navigation to/from headers. |
 | `AllowSorting` | `bool` | Inherited — enable end-user sorting. |
 | `ShowSortIndicator` | `bool` | Inherited — show sort glyphs in headers. |
@@ -390,7 +394,7 @@ Follow these rules in every interaction:
 1. **Build verification**: After any changes, run `dotnet build` and report errors before claiming success.
 2. **Target framework**: TreeList is Windows-only. The `.csproj` must target `net{version}-windows` with `<UseWPF>true</UseWPF>`.
 3. **NuGet packages**: Use only packages from Prerequisites. Do not invent package names.
-4. **Version consistency**: All DevExpress packages must share the same version (e.g., all 26.1.x).
+4. **Version consistency**: All DevExpress packages must share the same version (e.g., all 26.2.x).
 5. **Namespace imports**: XAML needs `xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"`. C# needs `using DevExpress.Xpf.Grid;`.
 6. **License**: DevExpress requires a valid license. Remind the developer on license-related errors.
 7. **Self-referential mode**: The root record's `ParentFieldName` value must not match any other record's `KeyFieldName`. **Prefer `int?` with `null` for the root** — this is unambiguous. If using non-nullable `int`, choose a sentinel value (e.g., `-1`) that never appears as a key. Never use `0` as both a root sentinel and a valid key value. Default `TreeDerivationMode` is `Selfreference`; for hierarchical data set `ChildNodesSelector` mode explicitly (use the `ChildNodesPath` property for same-type children, or implement `IChildNodesSelector` for different types per level).

@@ -1,17 +1,12 @@
 ---
-name: devexpress-reports-core
-description: >
-  Create reports programmatically with DevExpress XtraReports runtime API (.NET and .NET Framework). Build XtraReport in code, add bands (DetailBand, GroupHeaderBand), controls (XRLabel, XRTable, XRChart), parameters, expressions. Bind to data sources, calculated fields, group reports. Export to PDF, Excel, Word, CSV, HTML, Images with ExportOptions. Master-detail, subreports, cross-tabs. Works cross-platform WinForms, WPF, ASP.NET Core, Blazor.
+name: "devexpress-reports-core"
+description: "Build, change and fix DevExpress reports in code with the XtraReports runtime API (.NET and .NET Framework): XtraReport classes, bands, XRLabel/XRTable, expressions, group totals, page numbers, parameters and filters, master-detail, subreports, cross-tabs, .repx layouts, and export to PDF, Excel, Word, CSV, HTML or images with export options such as PDF passwords. Use when a project references DevExpress.XtraReports or DevExpress.Reporting.Core and the user asks to add or change anything in a report or its exported file (group, total, columns, header, page numbers, parameter, format, color, password), or when a report prints empty, shows wrong totals or throws — even if the request never says DevExpress. Not for viewer or designer UI integration (see the platform reporting skills) or for designer-compatible *.Designer.cs layout code (see devexpress-visual-studio-rider-report-design)."
 version: "26.1"
-compatibility: >
-  Requires DevExpress.Win.Reporting (WinForms), DevExpress.Wpf.Reporting (WPF), or
-  DevExpress.AspNetCore.Reporting (web) NuGet packages from nuget.org (v26.1+).
-  Core namespaces: DevExpress.XtraReports.UI, DevExpress.XtraPrinting, DevExpress.Drawing, DevExpress.Drawing.Printing. Target: .NET 8+ or .NET Framework 4.6.2+.
-  PDF export on Linux/macOS requires DevExpress.Drawing.Skia package.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+. Requires DevExpress.Win.Reporting (WinForms), DevExpress.Wpf.Reporting (WPF), or DevExpress.AspNetCore.Reporting (web) NuGet packages from nuget.org (v26.1+). Core namespaces: DevExpress.XtraReports.UI, DevExpress.XtraPrinting, DevExpress.Drawing, DevExpress.Drawing.Printing. PDF export on Linux/macOS requires DevExpress.Drawing.Skia package."
 metadata:
-  source-commit: 17f29ded6678b36f6708c900148e59989bd1798b
+  source-commit: "17f29ded6678b36f6708c900148e59989bd1798b"
   version: "26.1"
-  category: reporting
+  category: "reporting"
 ---
 
 # DevExpress XtraReports — Core Runtime API
@@ -35,16 +30,14 @@ Use for any task involving:
 
 ## Before You Start
 
-If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
+Answer these from the request and the project files first. Ask the developer only what you cannot infer, with the host's question tool if it has one (Claude Code `AskUserQuestion`, GitHub Copilot `askQuestions`). If nobody can answer, use the default in brackets and continue.
 
-Ask the developer:
-
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
-2. **Platform**: WinForms, WPF, ASP.NET Core, Blazor, console/service, or MAUI?
-3. **Operation**: Create a new report in code? Load existing `.repx` layout? Modify an existing report class?
-4. **Data source**: What data are you binding? (IList/collection, DataTable/DataSet, EF DbContext, SQL database, JSON, Excel, none)
-5. **Output**: Export to file/stream? Which format(s)? Or display in a viewer?
-6. **Existing NuGet setup**: Are DevExpress packages already installed, or starting fresh?
+1. **Target framework**: .NET 10+ or .NET Framework 4.x? [the project's framework]
+2. **Platform**: WinForms, WPF, ASP.NET Core, Blazor, console/service, or MAUI? [the project's platform]
+3. **Operation**: Create a new report in code? Load existing `.repx` layout? Modify an existing report class? [modify the existing report class; create a new one only if the project has none]
+4. **Data source**: What data are you binding? (IList/collection, DataTable/DataSet, EF DbContext, SQL database, JSON, Excel, none) [the data source the report already uses]
+5. **Output**: Export to file/stream? Which format(s)? Or display in a viewer? [the output the project already produces; PDF if it has none]
+6. **Existing NuGet setup**: Are DevExpress packages already installed, or starting fresh? [keep the installed packages and their version]
 
 ## Prerequisites & Installation
 
@@ -112,7 +105,7 @@ See `examples/quickstart.cs` for a full working example with grouping, a page he
 
 > **Single-field display only**: The pattern above uses `XRLabel` for one field. For reports with multiple side-by-side columns, group subtotals, images, or charts — read `references/report-controls.md` (control types) and `references/report-bands.md` (band types) before writing code.
 
-> For designer-backed reports (with `InitializeComponent()`): do not add a second `DetailBand`. See **Antipatterns** (AP7) and Constraint 9.
+> For designer-backed reports (with `InitializeComponent()`): do not add a second `DetailBand`, `PageHeaderBand`, `PageFooterBand` or other singleton band — add controls to the existing one. See **Antipatterns** (AP7) and Constraint 9.
 
 ## Export API
 
@@ -211,6 +204,7 @@ report.ExportToPdf(outputStream);
 **Pattern 6 — Tabular column layout with XRTable:**
 
 > Use `XRTable` / `XRTableRow` / `XRTableCell` for every multi-column layout — data rows, header rows, and summary rows. See **Antipatterns** (AP3).
+> Build every table between `table.BeginInit()` and `table.EndInit()`: add the rows and cells, set each `WidthF`, then `table.SizeF`. See **Antipatterns** (AP14).
 
 ```csharp
 var table = new XRTable();
@@ -233,24 +227,16 @@ table.EndInit();
 
 > Summary labels require `XRSummary`. See **Antipatterns** (AP5, AP6).
 
-```csharp
-// Pattern A — XRSummary.Func + FormatString (simplest for standard aggregates):
-var countLabel = new XRLabel();
-groupFooter.Controls.Add(countLabel);
-countLabel.BoundsF = new RectangleF(0, 0, 200, 25);
-countLabel.Summary = new XRSummary {
-    Func = SummaryFunc.Count,        // .Sum, .Avg, .Max, .Min, .Count, etc.
-    Running = SummaryRunning.Group,  // .Page / .Report
-    FormatString = "Count: {0}"      // {0} is replaced by the calculated value
-};
+Pair `XRSummary { Running = … }` with a `sum*()` expression for every summary. Do not set `XRSummary.Func`: with a `[Field]` binding the label prints the last row's value, and without a binding it prints "None".
 
-// Pattern B — XRSummary.Running + ExpressionBinding with sum*() for computed expressions:
+```csharp
 var totalLabel = new XRLabel();
 groupFooter.Controls.Add(totalLabel);
 totalLabel.BoundsF = new RectangleF(0, 0, 200, 25);
 totalLabel.Summary = new XRSummary { Running = SummaryRunning.Group };
 totalLabel.ExpressionBindings.Add(new ExpressionBinding("BeforePrint", "Text", "sumSum([Price])"));
 // Other sum*() functions: sumAvg([Field]), sumCount(), sumSum([Field]), sumMin([Field])
+// Format the result with totalLabel.TextFormatString = "Total: {0:n2}";
 // See references/expressions.md for the full Summary Functions reference.
 ```
 
@@ -299,30 +285,30 @@ cell2.WidthF = availableWidth * 0.33f;
 | PDF export fails on Linux | Missing Skia package | Add `DevExpress.Drawing.Skia` NuGet package |
 | `ExpressionBinding` has no effect | Binding added to wrong property name | Check property name is `"Text"`, `"Visible"`, etc. — case-sensitive |
 | `LoadLayoutFromXml` loses data source | `.repx` does not store data | Re-assign `DataSource` after `LoadLayoutFromXml` |
-| Build error: namespace not found | Missing `using` directive | Add `using DevExpress.XtraReports.UI;` and `using DevExpress.XtraReports.Parameters;` |
+| Build error: namespace not found | Missing `using` directive | Add `using DevExpress.XtraReports.UI;` and `using DevExpress.XtraReports.Parameters;`; for `XRCrossTab`, `GroupInterval` or `SummaryType`, also `using DevExpress.XtraReports.UI.CrossTab;` |
 | `CreateDocument()` hangs in web app | Blocking call on async context | Use `await report.CreateDocumentAsync()` in web/API |
 | Code uses `DataBindings.Add("Text", null, "Field")` | Legacy binding API | Replace with `ExpressionBindings.Add(new ExpressionBinding("BeforePrint", "Text", "[Field]"))`. See Constraint 13. |
-| Group footer label shows last value, or error XRE093 "no summary functions" | Expression uses `Sum([Field])` — not a valid DevExpress reporting function | Replace with `sumSum([Field])`; ensure `label.Summary.Running` is set. See Pattern 7 and `references/expressions.md` |
-| Summary label displays expression literally or shows 0 / nothing | `XRSummary` not set on the label — `sumCount()`, `sumSum()` etc. were used in `ExpressionBinding` without `label.Summary` | Assign `label.Summary = new XRSummary { Running = SummaryRunning.Group }` (Pattern A or B). `XRSummary` is always required. See Pattern 7. |
+| Group footer total shows the report-wide total in every group | Expression uses the aggregate `Sum([Field])`, which covers the whole data source | Replace with `sumSum([Field])` and set `label.Summary = new XRSummary { Running = SummaryRunning.Group }`. See Pattern 7 |
+| Group footer total shows the last row's value, "None", or nothing | `XRSummary.Func` with a `[Field]` binding or with no binding, or `sumSum()`, `sumCount()` etc. without `label.Summary` | Use `sumSum([Field])` with `XRSummary { Running = … }`; do not set `Func`. See Pattern 7 |
 | Expression binding silently ignored or runtime error with unrecognized function | Expression function name guessed from C# knowledge (e.g., `Format()`, `String.Format()`, `ToString()`) — no such function in DevExpress expression language | Use `FormatString(format, value)` for formatting; check `references/expressions.md` for the full function list. See Pattern 2. |
-| `System.Exception: Incorrect band type` at report constructor | A second instance of a singleton band (`DetailBand`, `TopMarginBand`, `BottomMarginBand`) was added via `Bands.Add()` after the singleton band was already created previously | Remove the `Bands.Add()` call; get the existing band from the designer field (e.g., `detailBand1`) and configure it directly. See Constraint 9. |
+| `System.Exception: Incorrect band type` at report constructor | A second instance of a singleton band (`DetailBand`, `TopMarginBand`, `BottomMarginBand`, `ReportHeaderBand`, `ReportFooterBand`, `PageHeaderBand`, `PageFooterBand`) was added via `Bands.Add()` | Remove the `Bands.Add()` call; add the controls to the existing band (in a designer-backed report, the designer field, e.g. `pageFooterBand1`). See Constraint 9. |
 
 ## Constraints & Rules
 
 1. **Always add DetailBand** for newly created reports: `XtraReport` requires at least one `DetailBand` in `Bands` to render.
-2. **Never mix package versions**: All DevExpress NuGet packages in a project must be the same version (e.g., all `26.1.*`).
-3. **Namespace imports**: Always include `using DevExpress.XtraReports.UI;`. Never assume it exists.
+2. **Never mix package versions**: All DevExpress NuGet packages in a project must be the same version (e.g., all `26.2.*`).
+3. **Namespace imports**: Always include `using DevExpress.XtraReports.UI;`. Never assume it exists. Cross-tab types (`XRCrossTab`, `CrossTabRowField`, `GroupInterval`, `SummaryType`) also need `using DevExpress.XtraReports.UI.CrossTab;`; `Parameter` needs `using DevExpress.XtraReports.Parameters;`.
 4. **ExpressionBinding property names are case-sensitive**: `"Text"` not `"text"`.
-5. **DataSource is not serialized**: `.repx` files store layout only. When loading with `LoadLayoutFromXml`, re-assign `DataSource` explicitly. When using `XtraReport.FromXmlStream()`, the concrete subclass is restored so constructor-assigned data sources are preserved — but any runtime-assigned data must still be re-assigned.
+5. **Assign DataSource after loading a layout**: Call `LoadLayoutFromXml` first, then assign `DataSource`. A `.repx` saved with a data source (for example an `ObjectDataSource` from the designer) replaces the `DataSource` assigned before loading, and the report prints no rows. When using `XtraReport.FromXmlStream()`, the concrete subclass is restored so constructor-assigned data sources are preserved — but any runtime-assigned data must still be re-assigned.
 6. **Async in web**: Use `await report.CreateDocumentAsync()` and `await report.ExportToPdfAsync()` in ASP.NET Core and Blazor.
 7. **No destructive changes**: When modifying existing report classes, preserve existing band/control structure; only add or modify what is required.
 8. **Verify build**: Always run `dotnet build` and confirm 0 errors before reporting task complete.
-9. **Singleton bands in designer-backed reports**: `XtraReport` enforces exactly one `DetailBand`, one `TopMarginBand`, and one `BottomMarginBand`. In a designer-backed partial class (one with `InitializeComponent()`), these bands **already exist**. Calling `Bands.Add(new DetailBand())` will throw `System.Exception: Incorrect band type` at runtime. **Rule**: Reuse the existing singleton bands declared in the designer file (e.g., `detailBand1`). Only call `Bands.Add(...)` for band types that may appear multiple times (e.g., `GroupHeaderBand`, `PageFooterBand`) **and** that `InitializeComponent()` did not already add.
+9. **Singleton bands**: A report holds at most one each of `DetailBand`, `TopMarginBand`, `BottomMarginBand`, `ReportHeaderBand`, `ReportFooterBand`, `PageHeaderBand` and `PageFooterBand`. Adding a second one throws `System.Exception: Incorrect band type` at runtime. In a designer-backed partial class (one with `InitializeComponent()`), check the designer file first: if the band exists (e.g., `pageFooterBand1`), add your controls to it. Only `GroupHeaderBand`, `GroupFooterBand` and `DetailReportBand` may appear more than once.
 10. **Project structure — designer file class ordering**: When adding helper or model classes alongside a report class, **never place them before the `XtraReport` subclass** in the same `.cs` file. Visual Studio requires the designed class to be the first class in its file. Place model/helper classes in a dedicated separate file (e.g., `Model/Product.cs`).
 11. **Project structure — respect existing folders**: Before creating a new folder for model or helper classes, inspect the existing project structure. If a folder already exists for models (e.g., `Model`, `Models`, `Data`) or reports (e.g., `Reports`, `PredefinedReports`), place new files inside it and match its name and namespace exactly. Never create a parallel folder with a similar name.
 12. **Tabular layout must use XRTable**: **Any multi-column layout** — data rows in `DetailBand`, static column header rows in `GroupHeaderBand` or `PageHeaderBand`, summary rows in `GroupFooterBand` — must use `XRTable` / `XRTableRow` / `XRTableCell`. Never build a helper that positions `XRLabel` controls at calculated `x` offsets. Never simulate a table with multiple `XRLabel` controls at absolute X positions. This constraint applies to header rows and static text rows equally, not only to data-bound rows. See Pattern 6.
 13. **Never use `DataBindings`**: `DataBindings` is the legacy binding mode. For new reports, always use `ExpressionBindings` with `new ExpressionBinding(eventName, propertyName, expression)`. Generating `DataBindings.Add(...)` is not recommended unless maintaining legacy reports.
-14. **Set size/position properties AFTER adding to parent — never in object initializers**: Always call `Bands.Add(band)` before setting `band.HeightF`, and always call `Controls.Add(control)` before setting `control.BoundsF`, `control.LocationF`, or `control.SizeF`. Report objects inherit the parent's measure unit when added to a parent; sizes assigned before this point will be silently recalculated and produce incorrect layout. **Other properties** (Text, Font, TextAlignment, ForeColor, ExpressionBindings, GroupFields, etc.) may be set at any time, including in object initializers. ✅ Correct: `var label = new XRLabel { Text = "X", Font = … }; band.Controls.Add(label); label.BoundsF = …;` ❌ Wrong: `var label = new XRLabel { BoundsF = …, Text = "X" }; band.Controls.Add(label);`
+14. **Set size/position properties AFTER adding to parent — never in object initializers**: Always call `Bands.Add(band)` before setting `band.HeightF`, and always call `Controls.Add(control)` before setting `control.BoundsF`, `control.LocationF`, or `control.SizeF`. Report objects inherit the parent's measure unit when added to a parent; when the report's `ReportUnit` is not the default, sizes assigned before this point are converted and produce incorrect layout. **Other properties** (Text, Font, TextAlignment, ForeColor, ExpressionBindings, GroupFields, etc.) may be set at any time, including in object initializers. ✅ Correct: `var label = new XRLabel { Text = "X", Font = … }; band.Controls.Add(label); label.BoundsF = …;` ❌ Wrong: `var label = new XRLabel { BoundsF = …, Text = "X" }; band.Controls.Add(label);`
 15. **Content properties are mandatory — never omit them**: Some controls have one or more essential content properties that hold the actual data to be displayed. `XRLabel` requires `Text`, `XRPictureBox` requires `ImageSource` or `ImageUrl`, `XRBarCode` requires `Text` or `BinaryData`, `XRCheckBox` requires `CheckBoxState`, `XRGauge` requires `ActualValue`, `XRRichText` requires `Rtf` or `Html`, etc. **These are not optional styling tweaks** — without them the control will be invisible or non-functional. Always bind content properties via `ExpressionBindings` or assign values directly. See `references/report-controls.md` for each control's content property requirements.
 16. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
 
@@ -336,15 +322,16 @@ The following patterns produce incorrect output, runtime errors, or layout bugs.
 | AP2 | Expression function names guessed from C#/LINQ/SQL (e.g., `Format(...)`, `String.Format(...)`, `ToString()`)` in expression strings) | Look up every function name in `references/expressions.md` before writing it. DevExpress expression functions differ from C#/LINQ/SQL equivalents. |
 | AP3 | Multiple `XRLabel` controls at calculated absolute X positions to simulate columns | Use `XRTable` / `XRTableRow` / `XRTableCell` for every multi-column layout — data rows, static header rows, and summary rows alike. See Pattern 6 and Constraint 12. |
 | AP4 | `cell.Weight` used for column sizing (`XRTableCell.Weight`) | Use `cell.WidthF` (absolute units). The sum of all `WidthF` values in a row must equal `table.SizeF.Width`. |
-| AP5 | `Sum([Price])` or `Count()` in an `ExpressionBinding` on a summary label | Use the `sum*()` family: `sumSum([Price])`, `sumCount()`, `sumAvg([Price])`, `sumMin([Price])`, `sumMax([Price])`. `Sum([Price])` is an aggregate function; it raises error XRE093 in summary labels. See Pattern 7. |
-| AP6 | `sumSum([Price])` in `ExpressionBinding` without setting `label.Summary` | Always assign `label.Summary = new XRSummary { Running = SummaryRunning.Group }` (or `.Page`, `.Report`) along with the binding. Without `XRSummary`, the label displays the expression literally or shows the last row value. See Pattern 7. |
-| AP7 | `Bands.Add(new DetailBand())` inside a designer-backed class (one with `InitializeComponent()`) | `InitializeComponent()` already added `DetailBand`, `TopMarginBand`, and `BottomMarginBand`. Reuse the existing designer fields (e.g., `detailBand1`). Call `Bands.Add(...)` only for band types not already present. See Constraint 9. |
-| AP8 | `var label = new XRLabel { BoundsF = new RectangleF(0, 0, 200, 25) }; band.Controls.Add(label);` — size set before parent | Add to parent first, then set size: `band.Controls.Add(label); label.BoundsF = new RectangleF(0, 0, 200, 25);`. Controls inherit the parent's measure unit on insertion; sizes set before this are silently recalculated. See Constraint 14. |
+| AP5 | `Sum([Price])` or `Count()` in an `ExpressionBinding` on a summary label | Use the `sum*()` family: `sumSum([Price])`, `sumCount()`, `sumAvg([Price])`, `sumMin([Price])`, `sumMax([Price])`. `Sum([Price])` is an aggregate over the whole data source: in a group footer it silently prints the report-wide total in every group. See Pattern 7. |
+| AP6 | `sumSum([Price])` in `ExpressionBinding` without setting `label.Summary` | Always assign `label.Summary = new XRSummary { Running = SummaryRunning.Group }` (or `.Page`, `.Report`) along with the binding. Without `XRSummary`, the label prints nothing. Do not set `XRSummary.Func`: with a `[Field]` binding it prints the last row's value. See Pattern 7. |
+| AP7 | `Bands.Add(new DetailBand())` or `Bands.Add(new PageFooterBand())` inside a designer-backed class (one with `InitializeComponent()`) | `InitializeComponent()` may already have added the band. Reuse the existing designer field (e.g., `detailBand1`, `pageFooterBand1`). Call `Bands.Add(...)` only for a singleton band type that is not present, or for `GroupHeaderBand`, `GroupFooterBand`, `DetailReportBand`. See Constraint 9. |
+| AP8 | `var label = new XRLabel { BoundsF = new RectangleF(0, 0, 200, 25) }; band.Controls.Add(label);` — size set before parent | Add to parent first, then set size: `band.Controls.Add(label); label.BoundsF = new RectangleF(0, 0, 200, 25);`. Controls inherit the parent's measure unit on insertion; with a non-default `ReportUnit`, sizes set before this are converted. See Constraint 14. |
 | AP9 | Hardcoded pixel width spanning the full band (e.g., `new SizeF(650, 25)` as a magic constant) | `var availableWidth = PageWidthF - Margins.Left - Margins.Right;` then use `availableWidth` as the control width. See Pattern 8. |
 | AP10 | Model or helper class placed before the `XtraReport` subclass in the same `.cs` file | Place model/helper classes in a separate file. Visual Studio requires the designed class to be the first class in its file. See Constraint 10. |
 | AP11 | New folder created (e.g., `Data/`, `Models/`, `Reports/`) when a similar folder already exists in the project | Inspect the project tree first. Reuse the existing folder name and match its namespace exactly. See Constraint 11. |
 | AP12 | Adding a control to a band without setting its content property: `var label = new XRLabel(); band.Controls.Add(label);` — no `Text` property set. Or `var pic = new XRPictureBox(); band.Controls.Add(pic);` — no `ImageSource`. | Always set the control's primary content property. For `XRLabel` → `Text` or `ExpressionBinding("BeforePrint", "Text", "[Field]")`. For `XRPictureBox` → `ImageSource` or `ImageUrl`. For `XRBarCode` → `Text` or `BinaryData`. For `XRCheckBox` → `CheckBoxState`. For `XRGauge` → `ActualValue`. See Constraint 15 and `references/report-controls.md`. |
 | AP13 | Expression that references another control's value: `[ReportItems.Label1.Text]` — creates tight coupling between controls and may not work reliably (the referenced control's value might not be resolved at the moment the current expression is calculated) | Use `CalculatedField` or share the underlying data binding instead. If Label1 displays a data field, bind the second control to the same data field rather than to the first control's output. For derived or composite values, create a `CalculatedField` and bind both controls to it. See `references/expressions.md`. |
+| AP14 | `XRTable` cells added and sized without `table.BeginInit()` / `table.EndInit()` | The first column collapses: its text wraps, often one character per line. Wrap the whole table setup in `BeginInit()` … `EndInit()`. See Pattern 6. |
 
 ## Navigation Guide
 

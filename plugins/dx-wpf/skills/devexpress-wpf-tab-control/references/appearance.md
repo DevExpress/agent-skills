@@ -163,7 +163,7 @@ Adds a thin separator line that runs the entire width of the tab panel.
     <dx:DXTabControl.View>
         <dx:TabControlStretchView TabNormalSize="160" TabMinSize="40"
                                   SelectedTabMinSize="100"
-                                  DragDropMode="All"/>
+                                  DragDropMode="Full"/>
     </dx:DXTabControl.View>
 
     <!-- + button on the right -->

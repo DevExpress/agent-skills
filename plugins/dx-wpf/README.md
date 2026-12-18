@@ -1,12 +1,12 @@
 # AI Agent Skills for DevExpress WPF Controls
 
-This plugin contains AI agent skills for [DevExpress WPF Controls](https://www.devexpress.com/products/net/controls/wpf/) (Windows Presentation Foundation controls and frameworks for .NET 8+ and .NET Framework 4.6.2+).
+This plugin contains AI agent skills for [DevExpress WPF Controls](https://www.devexpress.com/products/net/controls/wpf/) (Windows Presentation Foundation controls and frameworks for .NET and .NET Framework 4.6.2+).
 
 ---
 
 ## Prerequisites
 
-- .NET 8+ (`net8.0-windows`) or .NET Framework 4.6.2+
+- .NET 10+ (`net10.0-windows`; DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+
 - DevExpress WPF NuGet packages v26.1+ (`DevExpress.Wpf.Core` and feature-specific packages)
 - [DevExpress subscription license](https://www.devexpress.com/buy/winforms-wpf-blazor-asp-net-maui/) (WPF Subscription, DXperience Subscription, or Universal Subscription)
 - Project SDK `Microsoft.NET.Sdk.Razor` and the `WebView2` runtime (for `devexpress-wpf-ai-chat-control`)

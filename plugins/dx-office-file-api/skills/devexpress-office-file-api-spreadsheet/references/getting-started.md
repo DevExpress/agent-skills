@@ -1,6 +1,6 @@
 # Getting Started with DevExpress Spreadsheet Document API (.NET)
 
-This guide walks you through setting up and using the Spreadsheet Document API in .NET 8/9/10+ projects.
+This guide walks you through setting up and using the Spreadsheet Document API in .NET 10+ projects.
 
 ## When to Use This Reference
 
@@ -15,9 +15,11 @@ For .NET Framework 4.6.2+ projects, see [getting-started-dotnet-fw.md](getting-s
 
 ## System Requirements
 
-- .NET 8.0 / 9.0 / 10.0+
-- Visual Studio 2022+ (recommended) or JetBrains Rider
+- .NET 10+
+- Visual Studio 2026+ (recommended) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -59,7 +61,7 @@ dotnet add package DevExpress.Pdf.SkiaRenderer
 | Issue | Cause | Solution |
 |-------|-------|----------|
 | `System.DllNotFoundException` referencing `DevExpress.Drawing.*.Skia` or a SkiaSharp/HarfBuzz assembly | `DevExpress.Drawing.Skia` package missing, or (if referencing DevExpress.Drawing assemblies directly instead of via NuGet) the SkiaSharp native asset packages for your OS aren't referenced | Add the `DevExpress.Drawing.Skia` NuGet package — normal NuGet restores handle native assets automatically. If the exception persists, explicitly add `SkiaSharp`, `SkiaSharp.HarfBuzz`, and the native asset package matching your target platform: `SkiaSharp.NativeAssets.Linux` (also add `HarfBuzzSharp.NativeAssets.Linux` on Linux), `SkiaSharp.NativeAssets.macOS`, or `SkiaSharp.NativeAssets.WebAssembly`. See the [DevExpress.Drawing troubleshooting guide](https://docs.devexpress.com/CoreLibraries/404254/devexpress-drawing-library/troubleshooting). |
-| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 8+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
+| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 10+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
 | Fonts missing or rendered incorrectly on non-Windows | System fonts unavailable | Register fonts explicitly at runtime via [DXFontRepository](https://docs.devexpress.com/CoreLibraries/404255/devexpress-drawing-library/use-font-repository-to-add-custom-fonts): `DXFontRepository.Instance.AddFont(...)`. |
 | Exporting a workbook with 3-D charts to PDF fails on Linux | Missing OpenGL/Mesa libraries used for 3-D chart rendering | Install `sudo apt install libosmesa6 libglu1-mesa` (headless) or, on a Linux distro with a window system, `libegl1` (EGL) or `libx11-dev` (GLX). |
 

@@ -2,6 +2,8 @@
 
 This reference covers which NuGet package to install, which assemblies and namespaces are involved, and the minimum code required to show each loading indicator type.
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 All loading indicator classes ship in:
@@ -12,11 +14,11 @@ DevExpress.Win.Navigation
 
 | Class | Assembly | Namespace |
 |---|---|---|
-| `SplashScreenManager` | `DevExpress.XtraEditors.v26.1.dll` | `DevExpress.XtraSplashScreen` |
-| `WaitForm` | `DevExpress.XtraEditors.v26.1.dll` | `DevExpress.XtraWaitForm` |
-| `ProgressPanel` | `DevExpress.XtraEditors.v26.1.dll` | `DevExpress.XtraWaitForm` |
-| Overlay Form (via `SplashScreenManager`) | `DevExpress.XtraEditors.v26.1.dll` | `DevExpress.XtraSplashScreen` |
-| Fluent/Skin Splash Screen (via `SplashScreenManager`) | `DevExpress.XtraEditors.v26.1.dll` | `DevExpress.XtraSplashScreen` |
+| `SplashScreenManager` | `DevExpress.XtraEditors.v26.2.dll` | `DevExpress.XtraSplashScreen` |
+| `WaitForm` | `DevExpress.XtraEditors.v26.2.dll` | `DevExpress.XtraWaitForm` |
+| `ProgressPanel` | `DevExpress.XtraEditors.v26.2.dll` | `DevExpress.XtraWaitForm` |
+| Overlay Form (via `SplashScreenManager`) | `DevExpress.XtraEditors.v26.2.dll` | `DevExpress.XtraSplashScreen` |
+| Fluent/Skin Splash Screen (via `SplashScreenManager`) | `DevExpress.XtraEditors.v26.2.dll` | `DevExpress.XtraSplashScreen` |
 
 > If your project already references `DevExpress.Win` or `DevExpress.Win.Design`, no additional package is needed — those umbrella packages include `DevExpress.Win.Navigation`.
 

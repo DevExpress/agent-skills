@@ -1,10 +1,9 @@
 # Interactive Form Fields
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## When you need to:
 - Create a fillable AcroForm PDF with text boxes, checkboxes, radio buttons, list/combo boxes, or signature fields
 - Read or fill field values programmatically
+- Make fields read-only or flatten them into static page content
 - Import/export form data (FDF, XFDF, XML, TXT)
 - Group fields logically
 - Search for fields by name or predicate
@@ -15,9 +14,33 @@ Each form field is a non-visual data container. To display it on a page, bind it
 
 **Pattern**: `Create field → Add to pdfDocument.Fields → Create widget(field) → Add widget to page.Annotations`
 
+Field names must be unique: fields with the same name share one value. When you merge forms, see [Resolve Form Field Name Conflicts When Merging](organize-pages.md#resolve-form-field-name-conflicts-when-merging).
+
 Set `field.ReadOnly = true` to make a field non-editable (users can view but not change its value).
 
-The new API has no form-flatten method. To lock filled answers, set `ReadOnly = true` on each field, or encrypt the document with `ModificationPermissions` and `InteractivityPermissions` set to `NotAllowed` (see [security.md](security.md)).
+To lock filled answers, set `ReadOnly = true` on each field, flatten the fields (see [Flatten Form Fields](#flatten-form-fields)), or encrypt the document with `ModificationPermissions` and `InteractivityPermissions` set to `NotAllowed` (see [security.md](security.md)).
+
+## Flatten Form Fields
+
+Flattening converts fields and their values into static page content (text, images, shapes). It cannot be undone: save the result to a new file.
+
+```csharp
+using DevExpress.Docs.Pdf;
+using System.IO;
+
+using (FileStream input = File.OpenRead("FilledForm.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
+    pdfDocument.FlattenFormFields();                    // all fields
+    // pdfDocument.FlattenFormFields(0);                // fields on the first page
+    // pdfDocument.FlattenFormFields("Name", "Email");  // fields by name
+    // pdfDocument.FlattenFormFields(f => f.ReadOnly);  // fields that match a predicate
+
+    using (FileStream output = File.Create("FlattenedForm.pdf"))
+        pdfDocument.Save(output);
+}
+```
+
+`PdfDocument.Flatten()` flattens form fields and annotations in one call.
 
 ## Text Box Field
 
@@ -125,16 +148,16 @@ page.Annotations.Add(comboBoxWidget);
 
 ```csharp
 SignatureField signatureField = new SignatureField("signature");
-signatureField.ShowDate = true;
 pdfDocument.Fields.Add(signatureField);
 
 SignatureWidgetAnnotation signatureWidget = new SignatureWidgetAnnotation(signatureField, new RectangleF(20, 400, 200, 100));
 signatureWidget.OutlineColor = PdfColor.Black;
+// Text and images shown in the signature box: AddTextFragment(string, float, float), AddImageFragment(DXImage, float, float)
+signatureWidget.AddTextFragment("Signed by: Jane Cooper", 5, 28);
 page.Annotations.Add(signatureWidget);
 ```
 
-`SignatureField` info properties: `ContactInfo`, `Reason`, `SignerName`, `SigningTime`.  
-Display toggle properties: `ShowDate`, `ShowLabels`, `ShowLocation`, `ShowReason`, `ShowSignerName`.
+`SignatureField` has no settable signer properties. After the field is signed, read `signatureField.IsSigned` and the read-only `signatureField.SignatureInfo` (`SignerName`, `Reason`, `ContactInfo`, `SigningTime`). To sign the field, call `pdfDocument.AddSignature(signatureField, new SignatureOptions { Certificate = ..., SignerName = ..., Reason = ... })` and save the document. To certify, lock fields, add a timestamp, or verify signatures, see [digital-signatures.md](digital-signatures.md).
 
 ## Field Types Quick Reference
 
@@ -153,6 +176,8 @@ Display toggle properties: `ShowDate`, `ShowLabels`, `ShowLocation`, `ShowReason
 // Fill by name (cast to concrete type)
 FormField field = pdfDocument.Fields.FindByName("FirstName");
 ((TextBoxField)field).Value = "Alice";
+((ComboBoxField)pdfDocument.Fields.FindByName("Plan")).Value = "Pro";
+((CheckBoxField)pdfDocument.Fields.FindByName("AcceptTerms")).Checked = true;   // a check box takes Checked (bool), not Value
 
 // Read all fields
 foreach (FormField f in pdfDocument.Fields) {
@@ -160,6 +185,8 @@ foreach (FormField f in pdfDocument.Fields) {
         Console.WriteLine($"{tb.Name} = {tb.Value}");
 }
 ```
+
+A form field has no widget list: find its widgets on the pages with `page.Annotations.OfType<WidgetAnnotation>().Where(w => w.FormField == field)`.
 
 ## Search for Fields
 
@@ -178,17 +205,18 @@ using DevExpress.Docs.Pdf;
 using System.IO;
 
 // Import
-using (PdfDocument pdfDocument = new PdfDocument(
-    new FileStream("EmptyForm.pdf", FileMode.Open, FileAccess.Read))) {
+using (FileStream input = File.OpenRead("EmptyForm.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
     pdfDocument.ImportFormData(
         new FileStream("FormData.xml", FileMode.Open, FileAccess.Read),
         ExportDataFormat.Xml);
-    pdfDocument.Save(new FileStream("FilledForm.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("FilledForm.pdf"))
+        pdfDocument.Save(output);
 }
 
 // Export
-using (PdfDocument pdfDocument = new PdfDocument(
-    new FileStream("FilledForm.pdf", FileMode.Open, FileAccess.Read))) {
+using (FileStream input = File.OpenRead("FilledForm.pdf"))
+using (PdfDocument pdfDocument = new PdfDocument(input)) {
     pdfDocument.ExportFormData(
         new FileStream("ExportedData.xml", FileMode.OpenOrCreate),
         ExportDataFormat.Xml);
@@ -199,11 +227,13 @@ using (PdfDocument pdfDocument = new PdfDocument(
 Imports DevExpress.Docs.Pdf
 Imports System.IO
 
-Using pdfDocument As New PdfDocument(New FileStream("EmptyForm.pdf", FileMode.Open, FileAccess.Read))
+Using input As FileStream = File.OpenRead("EmptyForm.pdf"), pdfDocument As New PdfDocument(input)
     pdfDocument.ImportFormData(
         New FileStream("FormData.xml", FileMode.Open, FileAccess.Read),
         ExportDataFormat.Xml)
-    pdfDocument.Save(New FileStream("FilledForm.pdf", FileMode.Create, FileAccess.Write))
+    Using output As FileStream = File.Create("FilledForm.pdf")
+        pdfDocument.Save(output)
+    End Using
 End Using
 ```
 

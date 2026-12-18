@@ -21,12 +21,22 @@
     {
       "name": "dx-devextreme",
       "source": "./plugins/dx-devextreme",
-      "description": "DevExtreme skills: DataGrid, Scheduler, Form, Chat, Button, SelectBox, DateBox, CheckBox, NumberBox, TextBox, TextArea, DataSource, and Theming for Angular, React, Vue, jQuery, and ASP.NET Core Controls."
+      "description": "DevExtreme skills: App Setup, DataGrid, Scheduler, Form, Chat, Button, SelectBox, DateBox, CheckBox, NumberBox, TextBox, TextArea, DataSource, and Theming for Angular, React, Vue, jQuery, and ASP.NET Core Controls."
+    },
+    {
+      "name": "dx-mcp-server",
+      "source": "./plugins/dx-mcp-server",
+      "description": "DevExpress MCP Server skills: run a retrieval-driven DevExpress version upgrade that takes breaking changes from the MCP server instead of guessing what changed. Breaking-change search uses the Advanced Endpoint, which requires an active license to a qualifying DevExpress subscription with active access to DevExpress Support Services."
     },
     {
       "name": "dx-office-file-api",
       "source": "./plugins/dx-office-file-api",
-      "description": "DevExpress Office File API skills: Spreadsheet, Word Processing, legacy PDF, new PDF (CTP), Presentation, Barcode, Unit Conversion, Excel Export, Zip, and AI-Powered Extensions for headless .NET document automation."
+      "description": "DevExpress Office File API skills: Spreadsheet, Word Processing, legacy PDF, new PDF, Presentation, Barcode, Unit Conversion, Excel Export, Zip, and AI-Powered Extensions for headless .NET document automation."
+    },
+    {
+      "name": "dx-office-file-api-java",
+      "source": "./plugins/dx-office-file-api-java",
+      "description": "DevExpress Office & PDF File API for Java (CTP) skills: create, edit, merge, sign, secure, optimize, and convert PDF documents (PDF/A, PDF/UA) with the PDF Document API for Java (com.devexpress:devexpress-docs-pdf); create, edit, merge, protect, and export PowerPoint presentations to PDF and images with the Presentation API for Java (com.devexpress:devexpress-docs-presentation); create, edit, calculate, format, protect, and export Excel workbooks (XLSX, XLS, CSV) to PDF with the Spreadsheet Document API for Java (com.devexpress:devexpress-docs-spreadsheet); generate 1D and 2D barcodes (QR, Data Matrix, Code 128, EAN/UPC, GS1, EPC payment QR) as PNG, SVG, or PDF with the Barcode Generation API for Java (com.devexpress:devexpress-docs-barcode)."
     },
     {
       "name": "dx-reporting",

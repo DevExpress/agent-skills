@@ -88,7 +88,7 @@ SplashScreenManager.CreateThemed(new DXSplashScreenViewModel {
 
 ### Update at Runtime
 
-`SplashScreenManager.ViewModel` exposes the running splash's view model. Update its properties from your main thread:
+`SplashScreenManager.ViewModel` exposes the running splash's view model (`DXSplashScreenViewModel`). Set its properties to update the splash:
 
 ```csharp
 var manager = SplashScreenManager.CreateThemed(
@@ -104,7 +104,7 @@ for (int i = 0; i <= 100; i++) {
 manager.Close();
 ```
 
-The cross-thread marshalling is handled internally — set properties from any thread.
+The splash window runs on its own UI thread with this view model as its `DataContext`, so every update crosses threads, and WPF data binding delivers the change notifications to the splash thread. You can set the properties from the main thread, as above, or from a background thread. All `DXSplashScreenViewModel` properties hold plain values (`double`, `bool`, `string`, `Uri`, and `object` for `Tag`).
 
 ### `Show(...)` Parameters
 
@@ -307,7 +307,7 @@ Highlight the decorated content while loading:
 
 | Property | Use |
 |---|---|
-| `BorderEffect` | `Default`, `None`, plus other modes |
+| `BorderEffect` | `Default` or `None` (`BorderEffect` enum) |
 | `BorderEffectColor` | Highlight color |
 
 ### Fade Animation

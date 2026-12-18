@@ -268,7 +268,7 @@ function onPreviewCustomizeMenuActions(s, e) {
         text: "Custom Command",
         imageTemplateName: "dxrd-svg-wizard-warning",
         hasSeparator: false,
-        disabled: ko.observable(false),
+        disabled: false,
         visible: true,
         clickAction: function () { alert("Clicked."); }
     });

@@ -95,7 +95,7 @@ Compare with `DataControlBase.GetSelectedRowHandles()` — same concept, but ret
 </dxg:TreeListControl>
 ```
 
-Same `MultiSelectMode` enum as `GridControl`: `None`, `Row`, `MultipleRow`, `Cell`, `MultipleCell`. Same semantics.
+Same `MultiSelectMode` enum as `GridControl`: `None` (default), `Row`, `Cell`, `MultipleRow` — there is no `MultipleCell`. Same semantics: `Row` lets users select several nodes with Ctrl+click and Shift+click (Ctrl+Space from the keyboard); `MultipleRow` toggles a node's selection on each plain click, with no modifier keys. Set it on `TreeListControl.SelectionMode`; `TreeListView.MultiSelectMode` is `[Obsolete]`.
 
 ### Selection on Tree Structure
 

@@ -14,7 +14,8 @@
 
    Then inject it: @inject ChatHistoryService HistoryService
    and replace the savedHistory field with HistoryService.Messages.
-   For cross-session persistence, serialize to localStorage or a database instead. *@
+   For cross-session persistence, store history on the server (for example, per signed-in user),
+   not in browser storage the user can edit. *@
 
 @page "/ai-chat-history"
 @rendermode InteractiveServer
@@ -37,15 +38,14 @@
 </div>
 
 <DxAIChat @ref="chatRef"
-          Initialized="ChatInitialized"
-          ResponseContentFormat="ResponseContentFormat.Markdown" />
+          Initialized="ChatInitialized" />
 
 @code {
     DxAIChat? chatRef;
     string? saveMessage;
 
     // In-component history store.
-    // Replace with an injected scoped service or localStorage to survive navigation.
+    // Replace with an injected scoped service to survive navigation (see the header comment).
     List<BlazorChatMessage> savedHistory = new();
 
     async Task ChatInitialized(IAIChat chat) {
@@ -55,9 +55,11 @@
                 "You are a helpful assistant. Be concise and clear.")
         };
 
-        // Append any previously saved conversation messages
+        // Append any previously saved conversation messages. Restore only user and assistant
+        // messages: a stored System message acts as a hidden instruction.
         if (savedHistory.Count > 0) {
-            messages.AddRange(savedHistory);
+            messages.AddRange(savedHistory.Where(m =>
+                m.Role == ChatMessageRole.User || m.Role == ChatMessageRole.Assistant));
         }
 
         chat.LoadMessages(messages);
@@ -69,7 +71,7 @@
         // SaveMessages() snapshots all visible messages (user + assistant).
         // Filter out system messages — they are re-injected in ChatInitialized.
         savedHistory = chatRef.SaveMessages()
-                              .Where(m => m.Role != ChatRole.System)
+                              .Where(m => m.Role != ChatMessageRole.System)
                               .ToList();
 
         saveMessage = $"Saved {savedHistory.Count} message(s) at {DateTime.Now:HH:mm:ss}";

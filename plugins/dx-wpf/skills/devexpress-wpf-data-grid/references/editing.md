@@ -36,6 +36,7 @@ Use this when you need to:
 |---|---|
 | `string`, numeric | `TextEdit` |
 | `DateTime`, `DateTime?`, `DateOnly` | `DateEdit` |
+| `DateTimeOffset`, `DateTimeOffset?` (v26.2+) | `TextEdit` with a `DateTimeOffset` mask; `DateEdit` when `DataControlBase.TimeZone` is set — see [columns.md § DateTimeOffset Columns and Time Zones](columns.md) |
 | `bool`, `bool?` | `CheckEdit` |
 | `enum` | `ComboBoxEdit` populated with enum values |
 
@@ -107,8 +108,10 @@ public class MainViewModel : ViewModelBase {
     [Command]
     public void ValidateRow(RowValidationArgs args) {
         var item = (Order)args.Item;
-        if (string.IsNullOrEmpty(item.ShipCity))
-            args.SetError("Ship City is required");
+        if (string.IsNullOrEmpty(item.ShipCity)) {
+            args.Result = "Ship City is required";   // string converts to ValidationErrorInfo
+            return;
+        }
 
         if (args.IsNewItem) _context.Orders.Add(item);
         _context.SaveChanges();
@@ -123,8 +126,7 @@ public class MainViewModel : ViewModelBase {
 }
 ```
 
-> The `RowValidationArgs.SetError(string)` API surface above is paraphrased from common DevExpress patterns. If you need the exact signature, verify with:
-> `devexpress_docs_search(technology="WPF Data Grid", query="RowValidationArgs SetError")`
+> `RowValidationArgs` has no `SetError` method — report an error by assigning `args.Result` (a `string` or `ValidationErrorInfo`). See [validation.md](validation.md).
 
 ## CellValueChanged Event
 

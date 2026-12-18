@@ -1,14 +1,9 @@
 ---
-name: devextreme-textarea
-description: >
-    Help developers use the DevExtreme TextArea component (dxTextArea) in Angular, React, Vue, jQuery, and ASP.NET Core Controls.
-    Use when someone asks about TextArea configuration, multiline input, auto-resize, height limits,
-    value binding, value change events, or any scenario involving dxTextArea or DxTextArea.
-    Trigger phrases: "DevExtreme TextArea", "dxTextArea", "DxTextArea", "multiline input",
-    "multiline text field", "textarea", "auto resize textarea", "expandable text input".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-textarea"
+description: "Help developers use the DevExtreme TextArea component (dxTextArea) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Use when someone asks about TextArea configuration, multiline input, auto-resize, height limits, value binding, value change events, or any scenario involving dxTextArea or DxTextArea. Trigger phrases: \"DevExtreme TextArea\", \"dxTextArea\", \"DxTextArea\", \"multiline input\", \"multiline text field\", \"textarea\", \"auto resize textarea\", \"expandable text input\"."
+compatibility: "DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -28,7 +23,7 @@ A skill for building and configuring the DevExtreme TextArea UI component (`dxTe
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use the DevExtreme TextArea (`dxTextArea` / `DxTextArea`). Never use react-textarea-autosize, a plain HTML `<textarea>`, or Material UI TextareaAutosize.**
+> This skill covers the DevExtreme TextArea (`dxTextArea` / `DxTextArea`). Use it when the user asks for a DevExtreme multi-line text input or the project already uses DevExtreme components.
 
 Before writing any code, ask: **Which framework are you using?** Angular, React, Vue, jQuery, or ASP.NET Core Controls?
 
@@ -271,7 +266,7 @@ Conventions that still hold:
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
 2. **No fabricated API**: Never guess option names. Use the DxDocs MCP to verify if unsure.
-3. **Version consistency**: All DevExtreme packages must use the same version.
+3. **Version consistency**: Keep `devextreme` and its UI wrapper (`devextreme-react`, `devextreme-angular`, `devextreme-vue`) on the same version. The CLI and data adapters follow separate schedules.
 4. **Framework conventions**: Angular uses `DxTextAreaComponent`; React imports from `devextreme-react/text-area`; Vue imports from `devextreme-vue/text-area`; jQuery uses `$(...).dxTextArea({})`.
 5. **`height` vs `autoResizeEnabled`**: Never set both — `autoResizeEnabled: true` makes `height` ineffective. Use `minHeight`/`maxHeight` to constrain auto-resize.
 6. **TypeScript by default**: For Angular, React (TSX), and Vue, generate TypeScript unless explicitly asked otherwise.
@@ -281,6 +276,7 @@ Conventions that still hold:
 8. **Angular — standalone imports**: Import `DxTextAreaComponent` from `devextreme-angular/ui/text-area` into the component's `imports` array. Do not use `DxTextAreaModule` or NgModule — Angular 20+ is fully standalone.
 9. **jQuery — always output both HTML and JS**: Every jQuery snippet must include the container element (e.g. `<div id="text-area"></div>`) alongside the JavaScript initializer.
 10. **Angular — prefer two-way value binding**: Use `[(value)]="property"` instead of `[value]="property"` + a separate `(onValueChanged)` handler when the only goal is syncing the value.
+11. **User input is not encoded**: TextArea returns the typed text as is, including any markup. Sanitize or encode `value` with a sanitizing library before sending it to the server, so that markup typed by a user cannot run as script when it is rendered later.
 
 ## Related Skills
 

@@ -3,6 +3,8 @@
 > **.NET Framework?** For .NET Framework 4.6.2+ project setup, see [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md).
 
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 ```
@@ -15,7 +17,7 @@ Install the package:
 dotnet add package DevExpress.Win.PivotGrid
 ```
 
-**Assembly**: `DevExpress.XtraPivotGrid.v26.1.dll`  
+**Assembly**: `DevExpress.XtraPivotGrid.v26.2.dll`  
 **Primary namespace**: `DevExpress.XtraPivotGrid`
 
 ---

@@ -130,7 +130,7 @@ Use `ItemDisplayTemplate` to completely replace how each item is rendered in the
 
 Use `EditBoxDisplayTemplate` to customise the value shown in the edit box when an item is selected. The template receives a `ComboBoxEditBoxDisplayTemplateContext<TData, TValue>` as `context`.
 
-> **Note**: If you need the Clear button or search/filter functionality inside the edit box display template, add a `DxInputBox` component to the template markup.
+> **Note**: Add a `DxInputBox` component to the template markup whenever users must type in the edit box (search/filter or `AllowUserInput`). Without it the template has no input, so typing does nothing. The Clear button (`ClearButtonDisplayMode`) is rendered by the editor itself and works with or without `DxInputBox`.
 
 ```razor
 <DxComboBox Data="@Employees"
@@ -162,6 +162,6 @@ Show custom content when the drop-down list has no items matching the search tex
 | Symptom | Fix |
 |---|---|
 | `ItemDisplayTemplate` context is null | Ensure `Data` is populated before the drop-down opens |
-| Clear button doesn't appear in custom `EditBoxDisplayTemplate` | Add `<DxInputBox>` inside the template markup |
+| Typing/search does nothing with a custom `EditBoxDisplayTemplate` | Add `<DxInputBox />` inside the template markup and set `SearchMode="ListSearchMode.AutoSearch"` |
 | Drop-down opens in the wrong direction | Set `DropDownDirection` explicitly |
 | Custom CSS not applied | Check CSS specificity; use `!important` if overriding DevExpress defaults |

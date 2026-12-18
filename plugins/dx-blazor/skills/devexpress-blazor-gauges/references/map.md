@@ -20,18 +20,32 @@ Demo: `https://demos.devexpress.com/blazor/Map`
 
 > **Quick start tip:** `MapProvider.GoogleStatic` renders a non-interactive static image and works with the same Google API key. It's the easiest option to test locally without setting up a full interactive tile provider.
 
+Keep the key out of the markup. Store it in user secrets for development (an environment variable or vault in production), then read it from configuration:
+
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "AzureMaps:Key" "<your-azure-maps-key>"
+dotnet user-secrets set "GoogleMaps:Key" "<your-google-maps-key>"
+```
+
+User secrets reach server-side code only (Static/SSR and `InteractiveServer`). In `InteractiveWebAssembly` and `InteractiveAuto` the map runs in the browser, where `IConfiguration` reads the client project's `wwwroot/appsettings.json`, not user secrets: put the key there under the same name (`AzureMaps:Key`). That file is public, which is fine because the map key reaches the browser anyway, so restrict it to the app's domain at the provider.
+
 Pass the key using `DxMapApiKeys`:
 
 ```razor
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
 <DxMap Provider="MapProvider.Azure" Zoom="12" Width="950px" Height="500px">
-    <DxMapApiKeys Azure="YOUR-AZURE-MAPS-KEY" />
+    <DxMapApiKeys Azure="@Configuration["AzureMaps:Key"]" />
 </DxMap>
 ```
 
 For Google:
 ```razor
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
 <DxMap Provider="MapProvider.Google" Zoom="12" Width="950px" Height="500px">
-    <DxMapApiKeys Google="YOUR-GOOGLE-MAPS-KEY" />
+    <DxMapApiKeys Google="@Configuration["GoogleMaps:Key"]" />
 </DxMap>
 ```
 
@@ -40,12 +54,13 @@ For Google:
 ```razor
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 <DxMap Provider="MapProvider.Azure"
        Zoom="12"
        Width="950px"
        Height="500px">
-    <DxMapApiKeys Azure="YOUR-AZURE-MAPS-KEY" />
+    <DxMapApiKeys Azure="@Configuration["AzureMaps:Key"]" />
     <DxMapMarkers>
         <DxMapMarker>
             <DxMapMarkerLocation Latitude="51.5074" Longitude="-0.1278" />
@@ -84,8 +99,10 @@ You can specify a marker's location in two ways:
 Use `DxMapRoutes` and `DxMapRoute` to draw routes between waypoints:
 
 ```razor
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
 <DxMap Zoom="15" Provider="MapProvider.Azure" Width="950px" Height="500px">
-    <DxMapApiKeys Azure="YOUR-AZURE-MAPS-KEY" />
+    <DxMapApiKeys Azure="@Configuration["AzureMaps:Key"]" />
     <DxMapRoutes>
         <DxMapRoute Color="coral" Weight="9" Mode="MapRouteMode.Walking">
             <DxMapRouteLocations>

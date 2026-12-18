@@ -1,14 +1,9 @@
 ---
-name: devextreme-datebox
-description: >
-    Help developers use the DevExtreme DateBox component (dxDateBox) in Angular, React, Vue, jQuery, and ASP.NET Core Controls.
-    Use when someone asks about DateBox configuration, date/time/datetime types, value formatting,
-    date range limits, disabled dates, value change events, or any scenario involving dxDateBox or DxDateBox.
-    Trigger phrases: "DevExtreme DateBox", "dxDateBox", "DxDateBox", "date picker", "date input",
-    "datetime picker", "time picker", "date range", "disable dates", "date format".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-datebox"
+description: "Help developers use the DevExtreme DateBox component (dxDateBox) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Use when someone asks about DateBox configuration, date/time/datetime types, value formatting, date range limits, disabled dates, value change events, or any scenario involving dxDateBox or DxDateBox. Trigger phrases: \"DevExtreme DateBox\", \"dxDateBox\", \"DxDateBox\", \"date picker\", \"date input\", \"datetime picker\", \"time picker\", \"date range\", \"disable dates\", \"date format\"."
+compatibility: "DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -29,7 +24,7 @@ A skill for building and configuring the DevExtreme DateBox UI component (`dxDat
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use the DevExtreme DateBox (`dxDateBox` / `DxDateBox`). Never use react-datepicker, flatpickr, Pikaday, or any other date picker library.**
+> This skill covers the DevExtreme DateBox (`dxDateBox` / `DxDateBox`). Use it when the user asks for a DevExtreme date picker or the project already uses DevExtreme components.
 
 Before writing any code, ask: **Which framework are you using?** Angular, React, Vue, jQuery, or ASP.NET Core Controls?
 
@@ -49,7 +44,7 @@ Skip the framework question if the request or project already identifies the fra
 | `type` | `DateType` | `'date'` | Picker mode: `'date'`, `'time'`, `'datetime'` |
 | `min` | `Date \| Number \| String` | `undefined` | Earliest selectable date |
 | `max` | `Date \| Number \| String` | `undefined` | Latest selectable date |
-| `displayFormat` | `Format \| String` | `undefined` | How the value is displayed in the input field. Prefer a built-in `Format` value (e.g. `Format.ShortDateShortTime`) over a raw pattern string like `"shortDateShortTime"` — the enum is validated at compile time and self-documents the format used. |
+| `displayFormat` | `Format \| String` | `undefined` | How the input shows the value: a predefined format name such as `'shortDateShortTime'`, or an LDML pattern such as `'dd MMM yyyy'`. In JS/TS, `Format` is a type, not an enum, so `Format.ShortDateShortTime` does not compile. Any string compiles, so a misspelled name goes unnoticed: copy names exactly. The ASP.NET Core builder takes a C# enum (see below). |
 | `pickerType` | `DatePickerType` | `'calendar'` | UI picker: `'calendar'`, `'list'`, `'native'`, `'rollers'` |
 | `disabledDates` | `Array \| function(e)` | `[]` | Dates to disable; function receives `{ date, view }` |
 | `applyValueMode` | `EditorApplyValueMode` | `'instantly'` | `'instantly'` or `'useButtons'` (requires OK to confirm) |
@@ -176,6 +171,8 @@ Use the ASP.NET Core wrapper when your project renders UI in Razor views.
 
 > **Use typed builder methods, not `.Option("name", value)`.** `.Type(DateBoxType.Date)`, `.DisplayFormat(...)`, `.Min(...)` etc. exist as strongly-typed methods on the builder. `.Option()` is an escape hatch for options that have no dedicated method — reaching for it by default produces untyped, unverified configuration.
 
+`.DisplayFormat(...)` takes the C# `Format` enum, for example `.DisplayFormat(Format.ShortDateShortTime)`, or a pattern string such as `.DisplayFormat("dd MMM yyyy")`.
+
 ## Common Patterns
 
 ### Date range limits
@@ -283,7 +280,7 @@ Conventions that still hold:
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
 2. **No fabricated API**: Never guess option names. Use the DxDocs MCP to verify if unsure.
-3. **Version consistency**: All DevExtreme packages must use the same version.
+3. **Version consistency**: Keep `devextreme` and its UI wrapper (`devextreme-react`, `devextreme-angular`, `devextreme-vue`) on the same version. The CLI and data adapters follow separate schedules.
 4. **Framework conventions**: Angular imports `DxDateBoxComponent` (and optionally `DxDateBoxTypes`) from `devextreme-angular/ui/date-box`; React imports from `devextreme-react/date-box`; Vue imports from `devextreme-vue/date-box`; jQuery uses `$(...).dxDateBox({})`.
 5. **TypeScript by default**: For Angular, React (TSX), and Vue, generate TypeScript unless explicitly asked otherwise.
 6. **React — no inline objects or functions in JSX**: Define event handlers with `useCallback` and configuration objects (e.g. `calendarOptions`) with `useMemo` or as module-level constants. Never pass `() => {}` or `{}` literals directly as JSX props.

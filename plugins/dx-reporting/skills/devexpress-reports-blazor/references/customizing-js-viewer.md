@@ -164,24 +164,23 @@ Use `CustomizeMenuActions` JavaScript callback to push a new action object into 
 window.ViewerCustomization = {
     onCustomizeMenuActions: function (s, e) {
         var interval;
-        var selected = ko.observable(false);
-        e.Actions.push({
+        var slideShowAction = new DevExpress.Reporting.CustomAction({
             text: "Run Slide Show",
             imageTemplateName: "slideShow",   // SVG template ID in App.razor <head>
             visible: true,
             disabled: false,
-            selected: selected,
+            selected: false,
             hasSeparator: false,
             hotKey: { ctrlKey: true, keyCode: "Z".charCodeAt(0) },
             clickAction: function () {
-                if (selected()) {
+                if (slideShowAction.selected) {
                     clearInterval(interval);
-                    selected(false);
+                    slideShowAction.selected = false;
                     return;
                 }
                 var model = s.GetPreviewModel();
                 if (model) {
-                    selected(true);
+                    slideShowAction.selected = true;
                     interval = setInterval(function () {
                         var pageIndex = model.GetCurrentPageIndex();
                         model.GoToPage(pageIndex + 1);
@@ -189,9 +188,12 @@ window.ViewerCustomization = {
                 }
             }
         });
+        e.Actions.push(slideShowAction);
     }
 };
 ```
+
+> Action properties are plain values in v26.2+. To change a property after the action is added (here, `selected`), create the action with `new DevExpress.Reporting.CustomAction({...})` and assign the property. Do not pass `ko.observable(...)` as a property value: with an observable in `selected`, the button always appears selected.
 
 To use a custom SVG icon, declare a script template in App.razor:
 
@@ -381,9 +383,11 @@ window.ViewerCustomization = {
 Custom editor template in App.razor:
 ```javascript
 <script type ="text/html" id="custom-editor"> 
-    <div data-bind="dxNumberBox: { value: value, showSpinButtons: true, min: 1, max: 8 }"> </div> 
+    <div data-bind="dxNumberBox: { value: value, onValueChanged: onValueChanged, showSpinButtons: true, min: 1, max: 8 }"> </div> 
 </script> 
 ```
+
+> v26.2+: a template bound to the editor's `value` must also set `onValueChanged: onValueChanged`; otherwise, the parameter value is not updated. Earlier versions update it without this option.
 
 ---
 

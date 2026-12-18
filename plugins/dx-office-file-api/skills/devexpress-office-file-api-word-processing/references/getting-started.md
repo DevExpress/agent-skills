@@ -1,6 +1,6 @@
 # Getting Started with DevExpress Word Processing Document API (.NET)
 
-This guide walks you through setting up and using the Word Processing Document API in a .NET 8/9/10+ project.
+This guide walks you through setting up and using the Word Processing Document API in a .NET 10+ project.
 
 ## When to Use This Reference
 
@@ -13,9 +13,11 @@ Use this when you need to:
 
 ## System Requirements
 
-- .NET 8.0 / 9.0 / 10.0+
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+
+- Visual Studio 2026+ or JetBrains Rider
 - A valid DevExpress license (Office File API Subscription or Universal Subscription)
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -56,7 +58,7 @@ dotnet add package DevExpress.Pdf.SkiaRenderer
 | Issue | Cause | Solution |
 |-------|-------|----------|
 | `System.DllNotFoundException` referencing `DevExpress.Drawing.*.Skia` or a SkiaSharp/HarfBuzz assembly | `DevExpress.Drawing.Skia` package missing, or (if referencing DevExpress.Drawing assemblies directly instead of via NuGet) the SkiaSharp native asset packages for your OS aren't referenced | Add the `DevExpress.Drawing.Skia` NuGet package — normal NuGet restores handle native assets automatically. If the exception persists, explicitly add `SkiaSharp`, `SkiaSharp.HarfBuzz`, and the native asset package matching your target platform: `SkiaSharp.NativeAssets.Linux` (also add `HarfBuzzSharp.NativeAssets.Linux` on Linux), `SkiaSharp.NativeAssets.macOS`, or `SkiaSharp.NativeAssets.WebAssembly`. See the [DevExpress.Drawing troubleshooting guide](https://docs.devexpress.com/CoreLibraries/404254/devexpress-drawing-library/troubleshooting). |
-| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 8+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
+| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 10+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
 | Fonts missing or rendered incorrectly on non-Windows | System fonts unavailable | Register fonts explicitly at runtime — see [Register Custom Fonts (DXFontRepository)](#register-custom-fonts-dxfontrepository) below. |
 
 Platform-specific guides:
@@ -70,7 +72,7 @@ Platform-specific guides:
 using DevExpress.XtraRichEdit;               // RichEditDocumentServer, DocumentFormat
 using DevExpress.XtraRichEdit.API.Native;    // Document, Paragraph, CharacterProperties, ParagraphProperties, etc.
 using DevExpress.Office.Utils;               // Units (InchesToDocumentsF, etc.)
-using DevExpress.XtraPrinting;              // PdfExportOptions (for PDF export)
+using PdfExportOptions = DevExpress.XtraPrinting.PdfExportOptions; // PDF export (an alias: XtraPrinting also has a Document type)
 using System.Drawing;                        // Color
 ```
 
@@ -170,7 +172,7 @@ using (var server = new RichEditDocumentServer())
 ## Document Model Basics
 
 - `RichEditDocumentServer` — the main server object. Create one per document operation; it is `IDisposable`.
-- `server.Document` — the `Document` instance, which implements `ISubDocument`. This is where all content lives.
+- `server.Document` — the `Document` instance, which implements `SubDocument` (there is no `ISubDocument`). This is where all content lives. Headers, footers, text boxes and comments are `SubDocument` objects too, with the same text methods (`InsertText`, `GetText`, `FindAll`, `ReplaceAll`, ...).
 - `Document.Paragraphs` — `ParagraphCollection`, zero-indexed. A new empty document starts with one empty paragraph.
 - `Document.Sections` — `SectionCollection`. Sections control page layout (margins, paper size, headers/footers).
 - `Document.Range` — the full document range (`DocumentRange`).

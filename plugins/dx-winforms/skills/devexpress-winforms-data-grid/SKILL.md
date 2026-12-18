@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-data-grid
+name: "devexpress-winforms-data-grid"
 description: "DevExpress WinForms Data Grid — GridControl with GridView, BandedGridView, AdvBandedGridView, CardView, LayoutView, TileView, and WinExplorerView, plus the TreeList for hierarchical data. Covers data binding (regular, ServerMode, InstantFeedback, VirtualServerModeSource), column generation (PopulateColumns, AddVisible, unbound columns via UnboundExpression, bands, ColumnEdit), cell display and editing (RepositoryItem, CustomRowCellEdit, DisplayFormat, edit forms, OptionsColumn), conditional formatting (FormatRules), validation (ValidateRow, SetColumnError), filtering (Excel-style, Auto Filter Row, Find Panel, ActiveFilterString), sorting and grouping (SortInfo, GroupInterval), master-detail (LevelTree, pattern views), print and export (ExportToXlsx/Pdf), focus and selection (FocusedRow, MultiSelect), drag-and-drop, and layout persistence (SaveLayoutToXml). Use for any WinForms grid, tree-list, or card-view scenario."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. Primary NuGet packages — `DevExpress.Win.Grid` (GridControl, all views), `DevExpress.Win.TreeList` (TreeList), `DevExpress.Win.Navigation` (shared navigation), `DevExpress.Win.Printing` (export and print). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. Primary NuGet packages — `DevExpress.Win.Grid` (GridControl, all views), `DevExpress.Win.TreeList` (TreeList), `DevExpress.Win.Navigation` (shared navigation), `DevExpress.Win.Printing` (export and print). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Data Grid, Tree List, and CardView

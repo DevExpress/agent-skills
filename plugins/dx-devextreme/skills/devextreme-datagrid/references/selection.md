@@ -131,6 +131,7 @@ function onSelectionChanged(e: DataGridTypes.SelectionChangedEvent) {
     .Selection(selection => selection.Mode(GridSelectionMode.Multiple))
     .OnSelectionChanged("onSelectionChanged")
 )
+```
 
 ---
 

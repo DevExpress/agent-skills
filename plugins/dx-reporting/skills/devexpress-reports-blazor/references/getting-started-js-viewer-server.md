@@ -14,6 +14,8 @@ Use this when you are building a **Blazor Web App with Interactive Server render
 > — Interactive WebAssembly (Client + Server) → 📄 [getting-started-js-viewer-interactive-wasm.md](getting-started-js-viewer-interactive-wasm.md)
 > — Native Blazor viewer (no JS events needed) → 📄 [getting-started-native-viewer.md](getting-started-native-viewer.md)
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
+
 ## Setup Workflow
 
 Follow these steps to integrate `DxDocumentViewer` into your **Interactive Server** Blazor app:

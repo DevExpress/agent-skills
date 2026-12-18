@@ -10,8 +10,8 @@ Run through these before deep-diving into specific symptoms:
 
 1. Is `app.UseDevExpressControls()` **before** `app.UseStaticFiles()`/`app.MapStaticAssets()` (whichever the project uses)?
 2. Are the base scripts (jQuery, Knockout, Bootstrap, `dx.all.js`) loaded, in order, **before** the reporting helper renders — as `<script>` tags in `_Layout.cshtml` `<head>` and above the helper on the page (Pattern A — Direct References), or in `thirdparty.bundle.js` in the `<head>` (Pattern B — Bundled)?
-3. Did `npm install` run before `dotnet build`?
-4. Do npm and NuGet package versions match (both `26.1`)?
+3. Did `npm install --ignore-scripts` run before `dotnet build`?
+4. Do npm and NuGet package versions match (the same major.minor, for example both `26.2`)?
 5. Is `using DevExpress.AspNetCore.Reporting;` present where `ConfigureReportingServices` is called?
 6. Is `using DevExpress.AspNetCore;` present where `AddDevExpressControls` is called?
 7. On Linux/macOS: is `DevExpress.Drawing.Skia` NuGet package installed?
@@ -42,16 +42,21 @@ Run through these before deep-diving into specific symptoms:
 | `"Report not found: ReportName"` | Binding by name with nothing resolving it — `GetData("ReportName")` returns null or throws | **Viewer**: `Bind(new MyReport())` is a valid quickstart. **Designer**: implement `ReportStorageWebExtension.GetData("ReportName")` — instance binding leaves Save As/Open dead and is not a valid end state |
 | Designer saves a report and it appears in the Open dialog, but reopening shows none of the changes | `IReportProvider` and `ReportStorageWebExtension` both registered — `IReportProvider` takes priority for loading, `ReportStorageWebExtension` is only called for saving | Keep `ReportStorageWebExtension` and remove `IReportProvider` — see [report-storage.md](report-storage.md) |
 | `NonTrustedTypeDeserializationException` | Custom data source class not registered as trusted before report deserialization | Add `DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(T))` before `WebApplication.CreateBuilder(args)`, where `T` is the **exact type named in the exception message** — see [report-storage.md](report-storage.md#data-source-trust-registration--custom-data-sources) |
-| Build error: `LIB002` (LibMan cannot resolve path), or `libman.json` file not found | npm install not run; `node_modules` missing | Run `npm install` before `dotnet build` |
+| Viewer shows "Error when populating the datasource" (details: "Validation failed") instead of the document | The report's `ObjectDataSource` or custom data source class is not trusted. Applies to reports bound as instances (`Bind(new MyReport())`) too | Register the class named in the report's `DataSource = typeof(...)` with `RegisterTrustedClass` before `WebApplication.CreateBuilder(args)` — see [report-storage.md](report-storage.md#data-source-trust-registration--custom-data-sources) |
+| Build error: `LIB002` (LibMan cannot resolve path), or `libman.json` file not found | `npm install --ignore-scripts` not run; `node_modules` missing | Run `npm install --ignore-scripts` before `dotnet build` |
 | Viewer renders and works, but every toolbar icon is an empty box; `wwwroot/css/icons/` missing | `Microsoft.Web.LibraryManager.Build` not installed, so `libman.json` was never processed (build log shows no LibMan step) | `dotnet add package Microsoft.Web.LibraryManager.Build`, rebuild, confirm the icon font files exist at the `destination` your `libman.json` declares. Required under **both** Pattern A and Pattern B — `BuildBundlerMinifier` does not replace it |
 | Viewer renders unstyled, or CSS 404s despite a clean build | A `.css` path was placed in a `.js` output bundle, or an analytics CSS input was omitted | Re-transcribe `bundleconfig.json` from [client-resource-integration.md](client-resource-integration.md) — CSS and JS outputs are separate entries and neither input list is optional |
-| HTTP 404 for a `~/js/…`/`~/css/…` file referenced by a direct `<script>`/`<link>` tag (Pattern A — Direct References, the default) | `libman.json` `destination` doesn't match the tag path, or `npm install` didn't run before build | See [client-resource-integration.md](client-resource-integration.md) troubleshooting section; align `libman.json` `destination` with the tag's `src`/`href` exactly |
+| HTTP 404 for a `~/js/…`/`~/css/…` file referenced by a direct `<script>`/`<link>` tag (Pattern A — Direct References, the default) | `libman.json` `destination` doesn't match the tag path, or `npm install --ignore-scripts` didn't run before build | See [client-resource-integration.md](client-resource-integration.md) troubleshooting section; align `libman.json` `destination` with the tag's `src`/`href` exactly |
 | `ConfigureReportingServices` not recognized | Missing `using DevExpress.AspNetCore.Reporting;` | Add the using directive to Program.cs |
 | `FaultException` compile error in storage class | Used `System.ServiceModel.FaultException` (WCF type) instead of the DevExpress one | Throw `DevExpress.XtraReports.Web.ClientControls.FaultException` instead — it works in ASP.NET Core and its `Message` is shown to the end user |
-| Viewer version mismatch warning | npm and NuGet versions differ | Align all packages to same major.minor (e.g., `26.1`) |
+| Viewer version mismatch warning | npm and NuGet versions differ | Align all packages to same major.minor (e.g., `26.2`) |
 | CORS errors from SPA | `UseCors()` in wrong pipeline position | Order: `app.UseRouting()` → `app.UseCors()` → the endpoint mapping calls (`app.MapControllerRoute(...)`/`app.MapRazorPages()`) |
 | `ko is not defined` in browser console | Knockout missing, or loaded after `dx.all.js` | Place the `knockout-latest.js` `<script>` tag before `dx.all.js` on the reporting page (Pattern A), or put `knockout-latest.js` before `dx.all.js` in the bundle (Pattern B). Only the relative order matters — see the dependency list in [../SKILL.md](../SKILL.md) Constraint 2 (load order) |
 | `DevExtreme library is included before Knockout` console warning | `dx.all.js` loads before Knockout initializes | Move the Knockout tag ahead of `dx.all.js` on the reporting page (Pattern A), or into an earlier bundle so it loads before `dx.all.js` (Pattern B). Bootstrap's position relative to Knockout is irrelevant — see [../SKILL.md](../SKILL.md) Constraint 2 (load order) |
+| `Uncaught TypeError: <expr> is not a function` (for example, `e.Popup.width is not a function`) in a client-side handler | v26.2+: client API properties are plain values, not Knockout observables; code calls them as functions or uses `.subscribe` | Plain property access and `events.on("<prop>Changed", ...)` — see [../SKILL.md](../SKILL.md) Constraint 3 |
+| `The 'reportUrl' option does not accept a function. Pass a plain value instead.` | v26.2+: `reportUrl` is a `ko.observable` | Pass a string; switch reports with `OpenReport` — see [../SKILL.md](../SKILL.md) Constraint 3 |
+| `DevExpress.Reporting.Designer.Controls.ReportViewModel is not a constructor` (or another `*ViewModel` / `*Model` class) | v26.2+: client classes were renamed to match server classes | Rename by the **Renamed Classes** table in section **Update Client-Side Code to v26.2**: `devexpress_docs_get_content(url="https://docs.devexpress.com/XtraReports/402395/web-reporting/version-upgrade-guide")` (for example, `ReportViewModel` → `XtraReport`, `StyleModel` → `XRControlStyle`) |
+| v26.2+: custom command always looks selected, or ignores enable/disable/show/hide | `selected` / `disabled` / `visible` is a `ko.observable` | Create the command with `new DevExpress.Reporting.CustomAction({...})` and assign the property — see [../SKILL.md](../SKILL.md) Constraint 3 |
 | Viewer works, but the app's own navbar/dropdowns/modals break | A second, older Bootstrap (npm 4.x) loads next to the template's 5.x, and/or its stylesheet was replaced | Drop Bootstrap and jQuery from the reporting registration; keep the versions the app's markup was written against. `scripts/Verify-ReportingPage.ps1` reports duplicate loads |
 | A duplicate or order violation isn't visible in the `<script>` tag list | A bundle concatenates the library, so the defect is *inside* one file | This is what Phase 4's `Verify-ReportingPage.ps1` run already covers — it identifies libraries by file content, so it sees inside bundles |
 | Report designer: Save/Load buttons do nothing | `ReportStorageWebExtension` not registered | Register after `AddDevExpressControls()`: `builder.Services.AddScoped<ReportStorageWebExtension, CustomStorage>()` |
@@ -88,7 +93,7 @@ In `appsettings.Development.json`:
 
 ## Deep-Dive on a Live Page
 
-Use this only to localize a defect Phase 4 already reported, or to inspect behavior the script cannot see (it does not execute JavaScript). **Do not start the app yourself** — run Phase 4 step 3 with `-KeepAlive`, which leaves the server running and prints its URL and PID, work against that URL, and stop the printed PID when you are done. Nothing you observe here upgrades a FAIL or a missing script run into a pass.
+Use this only to localize a defect Phase 4 already reported, or to inspect behavior the script cannot see (it does not execute JavaScript). Work against the URL of the app you started for Phase 4 step 3, keep it running, and stop it when you are done. Nothing you observe here upgrades a FAIL or a missing script run into a pass.
 
 ### Browser inspection
 
@@ -109,14 +114,9 @@ With an MCP that can open a URL and read the console:
 
 ### Reading raw responses
 
-When a script message or console error does not localize the failure, request the endpoint directly against the `-KeepAlive` server (substitute the URL the script printed):
+When a script message or console error does not localize the failure, open the page on the `-KeepAlive` server (the URL the script printed), open the browser DevTools **Network** tab, and reload. Find the `DXXRDV` request: the reporting API should return JSON, not a redirect.
 
-```bash
-# Reporting API — should return JSON, not a redirect
-curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/DXXRDV/GetDocumentData
-```
-
-Read the status code to pick a row in the symptom table above. **A response body never establishes that the page is healthy** — a substring match such as `-match 'id="DocumentViewer"'` passes on a page that also renders literal `.Bind(...)` text, loads jQuery twice, or 404s every icon font. Only the verification script's exit code and `VERIFIED:` stamp establish that.
+Read its status code to pick a row in the symptom table above. **A response body never establishes that the page is healthy** — a substring match such as `-match 'id="DocumentViewer"'` passes on a page that also renders literal `.Bind(...)` text, loads jQuery twice, or 404s every icon font. Only the verification script's exit code and `VERIFIED:` stamp establish that.
 
 ## Production Deployment Checklist
 

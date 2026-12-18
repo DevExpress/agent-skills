@@ -18,7 +18,7 @@ AI columns add AI-generated insights to DataGrid rows. They are a special column
 ```html
 <!-- index.html <head> -->
 <script src="node_modules/devextreme/dist/js/dx.ai-integration.js"></script>
-<!-- or CDN -->
+<!-- or CDN; {version} = the exact devextreme version the project uses (package.json), for example 26.2.3 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/devextreme-dist/{version}/js/dx.ai-integration.js"></script>
 ```
 

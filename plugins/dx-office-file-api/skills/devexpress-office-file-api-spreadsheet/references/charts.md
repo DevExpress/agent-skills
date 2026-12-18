@@ -111,16 +111,17 @@ chart.Legend.Position = LegendPosition.Bottom;
 ### Axes
 
 ```csharp
-// Primary axes
-Axis categoryAxis = chart.PrimaryAxes.CategoryAxis; // X-axis
-Axis valueAxis = chart.PrimaryAxes.ValueAxis;        // Y-axis
+// Primary axes are indexed: [0] = category (X) axis, [1] = value (Y) axis
+Axis categoryAxis = chart.PrimaryAxes[0]; // X-axis
+Axis valueAxis = chart.PrimaryAxes[1];    // Y-axis
 
 // Axis title
 valueAxis.Title.Visible = true;
 valueAxis.Title.SetValue("Revenue ($)");
 
-// Number format on the value axis
-valueAxis.NumberFormat = "$#,##0";
+// Number format on the value axis (NumberFormat is read-only; set its FormatCode)
+valueAxis.NumberFormat.FormatCode = "$#,##0";
+valueAxis.NumberFormat.IsSourceLinked = false;
 
 // Axis scaling
 valueAxis.Scaling.Min = 0;
@@ -143,8 +144,9 @@ valueAxis.MinorGridlines.Visible = false;
 ```csharp
 // Show data labels for all series in the first chart view
 chart.Views[0].DataLabels.ShowValue = true;
-chart.Views[0].DataLabels.Position = DataLabelPosition.OutsideEnd;
-chart.Views[0].DataLabels.NumberFormat = "$#,##0";
+chart.Views[0].DataLabels.LabelPosition = DataLabelPosition.OutsideEnd;
+chart.Views[0].DataLabels.NumberFormat.FormatCode = "$#,##0";
+chart.Views[0].DataLabels.NumberFormat.IsSourceLinked = false;
 chart.Views[0].DataLabels.ShowCategoryName = false;
 ```
 
@@ -191,7 +193,7 @@ chart.ChangeType(ChartType.BarClustered);
 ```csharp
 // Create a new chart sheet directly
 ChartSheet chartSheet = workbook.ChartSheets.Add("SalesChart");
-Chart chart = chartSheet.Chart;
+ChartObject chart = chartSheet.Chart; // ChartSheet.Chart is a ChartObject, not a Chart
 chart.SelectData(sheet["A1:C4"], ChartDataDirection.Column);
 
 // Or move an existing embedded chart to a new chart sheet
@@ -204,11 +206,11 @@ embeddedChart.MoveToNewChartSheet("MyChartSheet");
 ```csharp
 using System.Drawing;
 
-// Apply a built-in chart style (1–48)
-chart.Style = 2;
+// Apply a built-in chart style (ChartStyle enum: Gray, Color, Accent1–Accent6, *Outline, ...)
+chart.Style = ChartStyle.Accent1;
 
 // Fill the chart area with a solid color
-chart.ChartArea.Fill.SetSolidFill(Color.WhiteSmoke);
+chart.Fill.SetSolidFill(Color.WhiteSmoke);
 
 // Format the plot area
 chart.PlotArea.Fill.SetSolidFill(Color.FromArgb(240, 240, 255));

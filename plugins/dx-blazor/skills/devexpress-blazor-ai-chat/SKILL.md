@@ -1,12 +1,12 @@
 ---
-name: devexpress-blazor-ai-chat
-description: Generate and configure DevExpress Blazor AI Chat (DxAIChat) — an AI-powered chat UI for Blazor apps. Use for building conversational assistants, integrating providers (OpenAI, Azure OpenAI, Ollama, or custom), configuring system prompts and suggestions, streaming responses, attachments, Markdown rendering, and tool/function calling via custom IChatResponseProvider implementations. Also use for DxAIChat, AI chat component, LLM chat UI, OpenAI setup, and chat architecture comparisons or migration scenarios.
+name: "devexpress-blazor-ai-chat"
+description: "Generate and configure DevExpress Blazor AI Chat (DxAIChat) — an AI-powered chat UI for Blazor apps. Use for building conversational assistants, integrating providers (OpenAI, Azure OpenAI, Ollama, or custom), configuring system prompts and suggestions, streaming responses, attachments, Markdown rendering, and tool/function calling via custom IChatResponseProvider implementations. Also use for DxAIChat, AI chat component, LLM chat UI, OpenAI setup, and chat architecture comparisons or migration scenarios."
 
-compatibility: Requires .NET 8.0, 9.0, or 10.0. Interactive render mode required (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto). DevExpress NuGet packages are available on NuGet.org. An AI provider (OpenAI, Azure OpenAI, Ollama, or custom) must be configured separately — BYOK model.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). Interactive render mode required (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto). DevExpress NuGet packages are available on NuGet.org. An AI provider (OpenAI, Azure OpenAI, Ollama, or custom) must be configured separately — BYOK model."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 8493730c9e9a47a009fc307a37c307e157663819
+  source-commit: "8493730c9e9a47a009fc307a37c307e157663819"
 ---
 
 # DevExpress Blazor AI Chat
@@ -37,10 +37,10 @@ metadata:
 | `DevExpress.AIIntegration.Blazor.Chat` | 26.1 | Core AI Chat component |
 | `DevExpress.Blazor` | 26.1 | Required DevExpress Blazor base |
 | `DevExpress.AIIntegration.Agents` | 26.1 | Agent-based `IChatResponseProvider` creation (`.AsAIAgent()`) |
-| `Microsoft.Extensions.AI` | 9.7.1 | Required MEI abstraction layer |
-| `Microsoft.Extensions.AI.OpenAI` | 9.7.1-preview.1.25365.4 | Azure OpenAI / OpenAI provider bridge |
-| `Azure.AI.OpenAI` | 2.3.0 | Azure OpenAI SDK |
-| `OpenAI` | 2.3.0 | OpenAI (non-Azure) SDK |
+| `Microsoft.Extensions.AI` | — | Required MEI abstraction layer |
+| `Microsoft.Extensions.AI.OpenAI` | — | Azure OpenAI / OpenAI provider bridge |
+| `Azure.AI.OpenAI` | — | Azure OpenAI SDK |
+| `OpenAI` | — | OpenAI (non-Azure) SDK |
 | `OllamaSharp` | — | Ollama self-hosted provider |
 
 ```bash
@@ -66,6 +66,8 @@ Use this table to resolve `using` directives without searching — copy the exac
 | `ApiKeyCredential` | `System.ClientModel` |
 | `OpenAIClient` | `OpenAI` |
 | `AddDevExpressBlazor`, `AddDevExpressAI` | Extension methods — no explicit `using` needed; resolved from installed NuGet packages |
+| `AIIntegrationTool`, `AIIntegrationToolTarget`, `.UseDXTools()` | `DevExpress.AIIntegration` |
+| `AIToolsContextBuilder`, `AIToolsContextContainer`, `AIToolsContext` | `DevExpress.AIIntegration.Tools` |
 
 ### Required Registration (all three steps must be present)
 
@@ -80,6 +82,8 @@ builder.Services.AddDevExpressAI();
 > **v26.1 note**: `DevExpress.Blazor` no longer includes `options.BootstrapVersion` or `DevExpress.Blazor.BootstrapVersion`. Do not generate either API.
 
 > **Keyed providers only**: For multi-provider (runtime-switching) setups, skip `AddChatClient` and register each provider explicitly: `builder.Services.AddKeyedScoped<IChatResponseProvider>("key", (_, _) => client.AsIChatResponseProvider())`.
+
+> **Tool calling**: Register the provider as `AddScoped<IChatResponseProvider>` with `.UseDXTools().UseFunctionInvocation()` instead of `AddChatClient` — see 📄 [examples/tool-calling.razor](examples/tool-calling.razor).
 
 **Components/App.razor** — register theme and client scripts inside `<head>`:
 ```razor
@@ -276,6 +280,7 @@ When you need to:
 - Save and restore conversation history
 - Use `Resources` for structured document grounding
 - Customize the chat header, empty placeholder, or input resize
+- Handle untrusted content (attachments, resources, tool results) and prompt injection
 
 ## Quick Start Example
 
@@ -287,7 +292,7 @@ When you need to:
 |---|---|
 | 📄 [examples/file-attachments.razor](examples/file-attachments.razor) | PDF and image upload with type/size validation |
 | 📄 [examples/multi-provider.razor](examples/multi-provider.razor) | Switching between Azure OpenAI and Ollama at runtime |
-| 📄 [examples/tool-calling.razor](examples/tool-calling.razor) | AI function/tool calling with `UseFunctionInvocation()` |
+| 📄 [examples/tool-calling.razor](examples/tool-calling.razor) | AI tool calling with `[AIIntegrationTool]` and `UseDXTools()` |
 | 📄 [examples/save-restore-history.razor](examples/save-restore-history.razor) | Saving and restoring conversation history across page navigations |
 
 ## Key Properties & API Surface
@@ -298,7 +303,7 @@ When you need to:
 |---|---|---|
 | `Initialized` | `EventCallback<IAIChat>` | Fires after AI service connects — use to load system prompts or history |
 | `UseStreaming` | `bool` | Stream tokens as they arrive (**default: `false`**) — set `true` to stream partial tokens as they arrive instead of waiting for the full response |
-| `ResponseContentFormat` | `ResponseContentFormat` | `Default` (plain text) or `Markdown` |
+| `ResponseContentFormat` | `ResponseContentFormat` | `PlainText` (default) or `Markdown`. `Markdown` alone does not render HTML — add a `MessageContentTemplate` ([references/features.md](references/features.md#markdown-rendering)) |
 | `MessageSending` | `EventCallback<MessageSendingEventArgs>` | Fires before the message is sent — intercept, cancel, or append system context. User text: `args.Text` |
 | `ResponseReceived` | `EventCallback<ResponseReceivedEventArgs>` | Fires after AI responds — use for audit logging or filtering tool calls |
 | `FileUploadEnabled` | `bool` | Shows the file attachment button (**default: `false`**) |
@@ -372,8 +377,8 @@ Obtain a component reference to call these methods imperatively:
 - **System prompt**: Load via `Initialized` event — `chat.LoadMessages(new[] { new BlazorChatMessage(ChatRole.System, "...") })`. See 📄 [examples/quickstart.razor](examples/quickstart.razor).
 - **File attachments**: Set `FileUploadEnabled="true"` + nest `<DxAIChatFileUploadSettings>` inside `<AIChatSettings>`. See 📄 [examples/file-attachments.razor](examples/file-attachments.razor).
 - **Multiple providers**: Register each as `AddKeyedScoped<IChatResponseProvider>("key", ...)` and bind with `ChatResponseProviderServiceKey="@key"`. See 📄 [examples/multi-provider.razor](examples/multi-provider.razor).
-- **Tool calling**: Register `UseFunctionInvocation()` on the `IChatClient` pipeline. See 📄 [examples/tool-calling.razor](examples/tool-calling.razor).
-- **Save/restore history**: Call `chat.SaveMessages()` on navigate-away, `chat.LoadMessages(saved)` on return. See 📄 [examples/save-restore-history.razor](examples/save-restore-history.razor).
+- **Tool calling**: Mark methods with `[AIIntegrationTool]`, register them with `AIToolsContextBuilder` + `AIToolsContextContainer`, and add `.UseDXTools().UseFunctionInvocation()` to the chat client pipeline. See 📄 [examples/tool-calling.razor](examples/tool-calling.razor).
+- **Save/restore history**: Call `chat.SaveMessages()` on navigate-away, `chat.LoadMessages(saved)` on return; restore only `User` and `Assistant` messages. See 📄 [examples/save-restore-history.razor](examples/save-restore-history.razor).
 
 ## Troubleshooting
 
@@ -385,9 +390,9 @@ Obtain a component reference to call these methods imperatively:
 | 401 Unauthorized | Wrong API key or endpoint | Check environment variables / secrets |
 | Chat loads but stays blank | Static SSR render mode | Add `@rendermode InteractiveServer` to the page |
 | File upload button not visible | `FileUploadEnabled` not set | Set `FileUploadEnabled="true"` |
-| Markdown not rendered | Default format is plain text | Set `ResponseContentFormat="ResponseContentFormat.Markdown"` |
-| AI responses show raw HTML tags | Markdown converted to HTML without sanitization | Use `HtmlSanitizer` (`Ganss.Xss`) + `Markdig` in `MessageContentTemplate` — never pass raw AI output to `MarkupString` |
-| AI responds slowly | No streaming | Streaming is on by default; check provider config |
+| Markdown shown as raw text (`**`, `#`) | No `MessageContentTemplate` converts it | Set `ResponseContentFormat="ResponseContentFormat.Markdown"` and add the Markdig + `HtmlSanitizer` template from [references/features.md](references/features.md#markdown-rendering) |
+| AI responses show raw HTML tags | HTML from Markdig is output as a string, so Razor encodes it | Return it as `MarkupString` after `HtmlSanitizer` (`Ganss.Xss`) — never pass unsanitized AI output to `MarkupString` |
+| AI responds slowly | `UseStreaming` is `false` (default), so the reply appears only when complete | Set `UseStreaming="true"` to show tokens as they arrive; also check provider config |
 | `"Unhandled exception on the current circuit"` with no detail | `CircuitOptions.DetailedErrors` not set | Add `builder.Services.Configure<CircuitOptions>(o => o.DetailedErrors = true);` in `Program.cs` (development only) |
 | `"Component parameter 'ValueChanged' is used two or more times"` compile error | `@bind-Value` and `ValueChanged` used together | Use `@bind-Value="@val"` for two-way binding, or `Value="@val" ValueChanged="@handler"` — never both simultaneously |
 | `dx-blazor.js` not found (404) behind a reverse proxy | Reverse proxy strips the app base path | Add `app.UsePathBase("/subpath")` before `app.MapBlazorHub()`, or set `<base href="/subpath/" />` in `App.razor` |
@@ -409,8 +414,11 @@ Obtain a component reference to call these methods imperatively:
 9. **No destructive changes**: Preserve existing using statements, class structure, and unrelated code.
 10. **App.razor styles**: When generating a new project or extending an existing one, always verify that `App.razor` contains both `@DxResourceManager.RegisterTheme(Themes.Fluent)` and `@DxResourceManager.RegisterScripts()` inside `<head>`. Without them the component renders without styles.
 11. **No `style` attribute on `DxAIChat`**: `DxAIChat` does not accept an HTML `style` attribute or arbitrary HTML attributes. Do not generate `<DxAIChat style="...">` — use `CssClass` for sizing/positioning or documented properties (`SizeMode`, `ShowHeader`, etc.) for appearance control.
-12. **XSS sanitization**: When `ResponseContentFormat="Markdown"` is used with a custom `MessageContentTemplate` that renders output as `MarkupString`, always sanitize the HTML before rendering. Use `Markdig` to convert Markdown to HTML and `HtmlSanitizer` (`Ganss.Xss`) to strip unsafe tags. Never pass raw AI output directly to `new MarkupString(...)` without sanitization. See [references/features.md](references/features.md) for the required pattern.
+12. **XSS sanitization**: When a `MessageContentTemplate` renders message text as `MarkupString` (for example, Markdown converted to HTML), always sanitize the HTML before rendering, whatever `ResponseContentFormat` is set to. Use `Markdig` to convert Markdown to HTML and `HtmlSanitizer` (`Ganss.Xss`) to strip unsafe tags. Never pass raw AI output directly to `new MarkupString(...)` without sanitization. See [references/features.md](references/features.md) for the required pattern.
 13. **Boolean property defaults**: All `bool` parameters default to `false` unless the API doc explicitly declares `[DefaultValue(true)]`. Never assume or state that a boolean property defaults to `true` unless it is confirmed by a `[DefaultValue(true)]` attribute in the API reference.
+14. **WebAssembly and Auto keys**: Keep AI provider keys and endpoints in the server project — the `.Client` project and `wwwroot/appsettings.json` reach the browser. See [references/getting-started.md](references/getting-started.md#webassembly-and-auto-render-modes).
+15. **Untrusted content and tools**: No secrets in the system prompt; enforce permissions in code; confirm tools with side effects. See [references/features.md](references/features.md#untrusted-content-and-prompt-injection) and [Tool Calling](references/features.md#tool-calling).
+16. **Logging**: Message and response text can contain personal data, so log metadata (length, role, tool names) instead of the full text.
 
 ## Using DevExpress Documentation MCP
 

@@ -9,7 +9,7 @@ Use this when you need to:
 - Persist a user-customized layout between sessions
 - Restore layout on app load
 - Configure `RestoreLayoutOptions` for missing / extra panels
-- Save unopened tab contents (cache mode)
+- Save unopened tab contents (cache mode), including the delayed cache mode (v26.2+)
 - Use `BindableName` in MVVM
 - Choose between layout-control's `WriteToXML` and DockLayoutManager's serializer
 
@@ -116,6 +116,22 @@ By default, content of unopened `LayoutGroup` tabs **isn't saved or restored** �
 ```
 
 `TabContentCacheMode.CacheAllTabs` loads the content of every tab into the visual tree on first render. Use this when you need to save/restore state of editors inside tabs that haven't been opened yet.
+
+| `TabContentCacheMode` (`dxdo:LayoutGroup`, `DocumentGroup`) | Startup | Tab switch | Memory |
+|---|---|---|---|
+| `None` (default) | Fast | Slow on every switch | Lowest |
+| `CacheAllTabs` | Slow (all tabs load up front) | Fast | High |
+| `CacheTabsOnSelecting` | Fast | Slow on the first selection, fast afterwards | Grows as tabs are opened |
+| `CacheAllTabsDelayed` (v26.2+) | Fast — the selected tab renders first, the other tabs load and cache afterwards | Fast | High |
+
+```xaml
+<!-- v26.2+: show the selected tab immediately, cache the rest in the background -->
+<dxdo:DocumentGroup TabContentCacheMode="CacheAllTabsDelayed">
+```
+
+When you recommend `CacheAllTabsDelayed`, state the trade-off: startup stays fast like `None`, switching is fast like `CacheAllTabs`, and memory use is as high as `CacheAllTabs` because every tab's content stays cached. Use `CacheTabsOnSelecting` when memory matters more than the first switch to each tab.
+
+`CacheAllTabsDelayed` is ignored (the group uses `CacheTabsOnSelecting`) if the obsolete `DestroyContentOnTabSwitching` property is set to `false` — remove that property when migrating. Prefer `CacheAllTabs` if your code must access content of unopened tabs immediately after the first render.
 
 ### Exclude Specific Properties
 
@@ -323,3 +339,5 @@ For per-user persistence, expose `SavedLayout` to your settings provider (`Prope
 - save-and-restore-item-layout: https://docs.devexpress.com/content/WPF/8155?md=true
 - save-and-restore-layouts: https://docs.devexpress.com/content/WPF/7391?md=true
 - dxserializer-events: https://docs.devexpress.com/content/WPF/7410?md=true
+- tab content cache modes (DXTabControl; same `TabContentCacheMode` enum): https://docs.devexpress.com/content/WPF/403430?md=true
+- DxDocs API: `DevExpress.Xpf.Docking.LayoutGroup.TabContentCacheMode`, `DevExpress.Xpf.Core.TabContentCacheMode.CacheAllTabsDelayed` (v26.2+)

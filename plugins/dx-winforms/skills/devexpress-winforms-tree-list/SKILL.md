@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-tree-list
-description: Expert skill for the DevExpress WinForms TreeList control (DevExpress.XtraTreeList.TreeList, DevExpress.Win.TreeList NuGet) — a data-aware control that shows data as a tree, a multi-column tree-grid, or both. Use when binding self-referential data (KeyFieldName, ParentFieldName, RootValue), building unbound trees in code (AppendNode, BeginUnboundLoad/EndUnboundLoad), dynamic on-demand loading (TreeListNode.HasChildren + BeforeExpand), defining TreeListColumn and unbound columns (UnboundExpression), in-place editors (ColumnEdit, RepositoryItems), sorting, filtering (ActiveFilterString, Find Panel), summaries, conditional formatting (FormatRules), node operations (FocusedNode, FindNodeByKeyID/FieldValue, Expand/Collapse, checkboxes, images), drag-and-drop, printing, and export. Use when a user asks about WinForms tree, TreeList, XtraTreeList, hierarchical grid, tree-grid, org charts, file/folder trees, parent-child data, TreeListNode, or multi-column tree view. For flat tabular data use the Data Grid instead.
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. NuGet package `DevExpress.Win.TreeList` (TreeList ships in `DevExpress.XtraTreeList.v26.1.dll`); add `DevExpress.Win.Printing` for print/export. DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+name: "devexpress-winforms-tree-list"
+description: "Expert skill for the DevExpress WinForms TreeList control (DevExpress.XtraTreeList.TreeList, DevExpress.Win.TreeList NuGet) — a data-aware control that shows data as a tree, a multi-column tree-grid, or both. Use when binding self-referential data (KeyFieldName, ParentFieldName, RootValue), building unbound trees in code (AppendNode, BeginUnboundLoad/EndUnboundLoad), dynamic on-demand loading (TreeListNode.HasChildren + BeforeExpand), defining TreeListColumn and unbound columns (UnboundExpression), in-place editors (ColumnEdit, RepositoryItems), sorting, filtering (ActiveFilterString, Find Panel), summaries, conditional formatting (FormatRules), node operations (FocusedNode, FindNodeByKeyID/FieldValue, Expand/Collapse, checkboxes, images), drag-and-drop, printing, and export. Use when a user asks about WinForms tree, TreeList, XtraTreeList, hierarchical grid, tree-grid, org charts, file/folder trees, parent-child data, TreeListNode, or multi-column tree view. For flat tabular data use the Data Grid instead."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Win.TreeList` (TreeList ships in `DevExpress.XtraTreeList.v26.2.dll`); add `DevExpress.Win.Printing` for print/export. DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms TreeList
@@ -39,7 +39,7 @@ DevExpress.Win.TreeList
 Install-Package DevExpress.Win.TreeList
 ```
 
-This package ships `DevExpress.XtraTreeList.v26.1.dll`. For print preview and export to XLSX/PDF/HTML, also add `DevExpress.Win.Printing`. All DevExpress packages in a project must share the same version.
+This package ships `DevExpress.XtraTreeList.v26.2.dll`. For print preview and export to XLSX/PDF/HTML, also add `DevExpress.Win.Printing`. All DevExpress packages in a project must share the same version.
 
 ### Required Namespace Imports
 
@@ -302,7 +302,7 @@ Follow these rules in every interaction:
 
 1. After any code changes, run `dotnet build` and report errors before claiming success.
 2. **Author the form's `.Designer.cs`, not the constructor body.** For a designer-backed form, declare the `TreeList`, its `TreeListColumn`s, and `RepositoryItem*` editors as fields of the `*.Designer.cs` partial class and create/configure them inside `InitializeComponent()`, wrapping `TreeList` setup in `((System.ComponentModel.ISupportInitialize)treeList).BeginInit()` … `EndInit()`. Keep only data loading (`DataSource`, building nodes) and event handlers in the form's `.cs` file. Do **not** `new` the control or build columns/editors in the constructor body — that leaves the designer file empty so the form cannot be reopened in the Visual Studio WinForms designer. Standalone snippets in this skill are deliberately condensed; place that code in `InitializeComponent()` when you generate a real form. See [references/getting-started.md](references/getting-started.md#authoring-the-designercs-file).
-3. Target .NET Framework 4.6.2+ or .NET 8+ (Windows only). Use the `-windows` TFM suffix for SDK-style projects.
+3. Target .NET Framework 4.6.2+ or .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions), Windows only. Use the `-windows` TFM suffix for SDK-style projects.
 4. Reference the `DevExpress.Win.TreeList` NuGet package (and `DevExpress.Win.Printing` for export/print) — never reference DLLs by path. All DevExpress packages must share one version.
 5. Bound self-referential mode requires `KeyFieldName`, `ParentFieldName`, and `RootValue`. The root records' `ParentFieldName` value must equal `RootValue` and must not collide with a real key.
 6. Unbound mode requires `DataSource = null` and columns created first; add nodes with `AppendNode`. For business objects, the class must have a parameterless constructor and a non-read-only source.

@@ -2,8 +2,9 @@
    File: Pages/ToolbarDemo.razor
 
    Prerequisites:
-   1. Install NuGet package:
+   1. Install NuGet packages (same version):
       dotnet add package DevExpress.Blazor
+      dotnet add package DevExpress.Images.Blazor   (DevExpress Icon Library)
 
    2. Register DevExpress in Program.cs:
       builder.Services.AddDevExpressBlazor();
@@ -14,6 +15,7 @@
 @page "/toolbar-demo"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <PageTitle>Toolbar Demo</PageTitle>
 <h1>Toolbar Demo</h1>
@@ -24,25 +26,25 @@
            AdaptivityMinRootItemCount="3">
     <Items>
         <!-- File actions -->
-        <DxToolbarItem Text="New"  IconCssClass="oi oi-file"        Click="OnNew"
+        <DxToolbarItem Text="New"  IconUrl="@Icons.DocumentBlank" Click="OnNew"
                        AdaptivePriority="3" AdaptiveText="New" />
-        <DxToolbarItem Text="Open" IconCssClass="oi oi-folder-open" Click="OnOpen"
+        <DxToolbarItem Text="Open" IconUrl="@Icons.FolderOpen" Click="OnOpen"
                        AdaptivePriority="3" AdaptiveText="Open" />
-        <DxToolbarItem Text="Save" IconCssClass="oi oi-cloud-upload" Click="OnSave"
+        <DxToolbarItem Text="Save" IconUrl="@Icons.Save" Click="OnSave"
                        BeginGroup="true"
                        AdaptivePriority="1" AdaptiveText="Save" />
 
         <!-- Alignment radio group -->
-        <DxToolbarItem GroupName="align" IconCssClass="oi oi-align-left"
+        <DxToolbarItem GroupName="align" IconUrl="@Icons.TextAlignLeft"
                        Tooltip="Align Left"
                        BeginGroup="true"
                        @bind-Checked="AlignLeft"
                        AdaptivePriority="2" AdaptiveText="Left" />
-        <DxToolbarItem GroupName="align" IconCssClass="oi oi-align-center"
+        <DxToolbarItem GroupName="align" IconUrl="@Icons.TextAlignCenter"
                        Tooltip="Align Center"
                        @bind-Checked="AlignCenter"
                        AdaptivePriority="2" AdaptiveText="Center" />
-        <DxToolbarItem GroupName="align" IconCssClass="oi oi-align-right"
+        <DxToolbarItem GroupName="align" IconUrl="@Icons.TextAlignRight"
                        Tooltip="Align Right"
                        @bind-Checked="AlignRight"
                        AdaptivePriority="2" AdaptiveText="Right" />
@@ -57,7 +59,7 @@
         </DxToolbarItem>
 
         <!-- Right-aligned settings icon -->
-        <DxToolbarItem IconCssClass="oi oi-cog"
+        <DxToolbarItem IconUrl="@Icons.SettingsGear"
                        Tooltip="Settings"
                        Alignment="ToolbarItemAlignment.Right" />
     </Items>

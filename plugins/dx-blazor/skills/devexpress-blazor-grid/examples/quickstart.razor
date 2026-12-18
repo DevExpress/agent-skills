@@ -57,12 +57,10 @@
         } else {
             e.CopyChangesToDataItem();
         }
-        Grid.Reload();
     }
 
     void OnDataItemDeleting(GridDataItemDeletingEventArgs e) {
         Products.Remove((Product)e.DataItem);
-        Grid.Reload();
     }
 
     async Task ExportPdf()  => await Grid.ExportToPdfAsync("products.pdf");

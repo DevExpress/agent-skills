@@ -7,21 +7,21 @@
 | Property / Event | Type | Default | Description |
 |---|---|---|---|
 | `AllowDragRows` | `bool` | `false` | Renders drag handles on data rows; users can start drag operations |
-| `AllowedDropTarget` | `GridAllowedDropTarget` | `Internal` | Controls where rows dragged **from this grid** can land (source-side setting) |
+| `AllowedDropTarget` | `GridAllowedDropTarget` | `Internal` | Where rows can be reordered, dragged out, and received; see [AllowedDropTarget Values](#alloweddroptarget-values) |
 | `ItemsDropped` | `EventCallback<GridItemsDroppedEventArgs>` | — | Fires on the **receiving** grid when rows are dropped; update the data source here |
-| `DropTargetMode` | `GridDropTargetMode` | `BetweenRows` | `BetweenRows` — drop between rows (shows insertion indicator); `Component` — drop onto the grid as a whole |
+| `DropTargetMode` | `GridDropTargetMode` | `BetweenRows` | `BetweenRows` — drop between rows (shows insertion indicator); `Component` — drop onto the grid as a whole. Applies only to rows dragged from another component; a target that allows sorting (`AllowSort` is `true` by default) switches to `Component` mode automatically |
 | `DragHintTextTemplate` | `RenderFragment<GridDragHintTextTemplateContext>` | — | Customizes the drag hint tooltip displayed while dragging |
 
-## GridAllowedDropTarget Enum
+## AllowedDropTarget Values
 
-`AllowedDropTarget` is a **source-side** property — it controls WHERE the dragged rows from this grid can be released, not what this grid accepts from others.
+| Value | Reorder in this grid | Drag rows out to other components | Receive rows from other components |
+|---|---|---|---|
+| `None` | no | no | no |
+| `Internal` (default) | yes | no | no |
+| `External` | no | yes | yes |
+| `All` | yes | yes | yes |
 
-| Value | Description |
-|---|---|
-| `None` | Rows cannot be reordered or dropped onto other components |
-| `Internal` (default) | Rows can be reordered within this grid only |
-| `External` | Rows can be dropped onto other components (no internal reordering) |
-| `All` | Rows can be reordered within this grid AND dropped onto other components |
+With `AllowDragRows="false"` the grid only receives rows.
 
 ## GridItemsDroppedEventArgs Members
 
@@ -30,7 +30,7 @@
 | `DroppedItems` | `IReadOnlyList<object>` | Rows that were dragged; items appear in display order (or selection order when virtual scrolling is active) |
 | `TargetItem` | `object` | The row near which the drop occurred; `null` if dropped at the end of the list |
 | `TargetItemVisibleIndex` | `int` | Visible row index of `TargetItem` |
-| `DropPosition` | `GridItemDropPosition` | `Before` or `After` relative to `TargetItem` |
+| `DropPosition` | `GridItemDropPosition` | `Before` / `After` the `TargetItem`, `Inside` a target group row, or `Append` (after the last item) |
 | `Grid` | `IGrid` | The target grid that received the drop |
 | `SourceComponent` | `object` | The component rows were dragged from; cast to `IGrid` in grid-to-grid scenarios |
 | `GetTargetDataSourceIndexAsync()` | `Task<int>` | Returns the zero-based index in the data source where dropped items should be inserted (convenience alternative to manual index calculation) |
@@ -76,9 +76,9 @@ The grid's `Data` must be an **`ObservableCollection<T>`** so insertions and rem
 
 ## Pattern 2: Move Rows Between Two Grids
 
-The source grid uses `AllowedDropTarget="External"` so its rows can be released on other components (but not reordered within itself). The target uses `AllowedDropTarget="All"` and handles `ItemsDropped`.
+The source grid uses `AllowedDropTarget="External"`; the target uses `AllowedDropTarget="All"` and handles `ItemsDropped`.
 
-Only the **target** grid needs `ItemsDropped`. Use `e.SourceComponent` and `e.Grid` (both typed as `object`) together with a helper to identify which `ObservableCollection<T>` to update. When inserting multiple rows, call `.Reverse()` on `e.DroppedItems` before inserting to preserve their original display order.
+Only the **target** grid needs `ItemsDropped`. Set `AllowSort="false"` on the target grid to keep `BetweenRows` drop positions (see `DropTargetMode`). Use `e.SourceComponent` (`object`) and `e.Grid` (`IGrid`) together with a helper to identify which `ObservableCollection<T>` to update. When inserting multiple rows, call `.Reverse()` on `e.DroppedItems` before inserting to preserve their original display order.
 
 ```razor
 <DxGrid @ref="SourceGrid"
@@ -95,6 +95,7 @@ Only the **target** grid needs `ItemsDropped`. Use `e.SourceComponent` and `e.Gr
         KeyFieldName="Id"
         AllowDragRows="true"
         AllowedDropTarget="GridAllowedDropTarget.All"
+        AllowSort="false"
         ItemsDropped="OnTargetItemsDropped">
     <Columns>
         <DxGridDataColumn FieldName="Name" />
@@ -150,7 +151,7 @@ Only the **target** grid needs `ItemsDropped`. Use `e.SourceComponent` and `e.Gr
 |---|---|
 | Using `List<T>` as the data source | Switch to `ObservableCollection<T>`; otherwise UI doesn't update after insert/remove |
 | Setting `ItemsDropped` on the **source** grid | Only the **receiving** grid needs `ItemsDropped` |
-| Thinking `External` means "accept from external" | `External` on the source means "my rows can go to other components"; it is a source-side setting |
+| `AllowedDropTarget` of `None` or `Internal` on the target grid | The target receives rows with `All` (or `External` when it needs no internal reordering) |
 | Inserting multiple dropped rows without `.Reverse()` | Items end up in reverse order; always `.Reverse()` before looping inserts |
 | Using `AllowRowDragDrop`, `RowDrop`, or `OnRowDrop` | These do not exist on `DxGrid`; use `AllowDragRows` + `ItemsDropped` |
 

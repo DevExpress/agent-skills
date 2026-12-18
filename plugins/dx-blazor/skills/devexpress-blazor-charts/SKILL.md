@@ -1,12 +1,12 @@
 ---
-name: devexpress-blazor-charts
-description: Generate and configure DevExpress Blazor Charts (DxChart, DxPieChart, DxPolarChart) for common chart types (line/bar/area/pie/donut/scatter/bubble/financial), data binding, axes, series, labels, tooltips, legends, annotations, zoom/pan, palettes, selection, and export/print. Also use for Blazor charts, data visualization, dashboards, and chart feature comparisons or migration scenarios.
+name: "devexpress-blazor-charts"
+description: "Generate and configure DevExpress Blazor Charts (DxChart, DxPieChart, DxPolarChart) for common chart types (line/bar/area/pie/donut/scatter/bubble/financial), data binding, axes, series, labels, tooltips, legends, annotations, zoom/pan, palettes, selection, and export/print. Also use for Blazor charts, data visualization, dashboards, and chart feature comparisons or migration scenarios."
 
-compatibility: Requires .NET 8+. NuGet package DevExpress.Blazor is available on NuGet.org. Chart components require an interactive render mode (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto) except for static image display.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet package DevExpress.Blazor is available on NuGet.org. Chart components require an interactive render mode (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto) except for static image display."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 8493730c9e9a47a009fc307a37c307e157663819
+  source-commit: "8493730c9e9a47a009fc307a37c307e157663819"
 ---
 
 # DevExpress Blazor Charts
@@ -279,7 +279,7 @@ Follow these rules in every interaction:
 
 0. **Never invent API**: If a property, method, event, or feature is not documented in this skill or its references, do **not** assume it exists. When asked about an unfamiliar API, first try to verify it using the DevExpress documentation MCP (`devexpress_docs_search`). Only after checking: if confirmed, use the API; if not found, explicitly state that it does not appear to be part of the DevExpress Blazor Charts API. Do not warn that a feature "may have been introduced in a recent version" as a way to justify inventing it.
 1. **Build verification**: Run `dotnet build` after changes. Check for errors before reporting success.
-2. **NuGet packages**: Use exact package names from Prerequisites. Never guess.
+2. **NuGet packages**: Use exact package names from Prerequisites (plus `DevExpress.Images.Blazor` for Icon Library icons). Never guess.
 3. **Namespace imports**: Always include `@using DevExpress.Blazor` in your Razor files.
 4. **Version consistency**: All DevExpress packages in the project must use the same version.
 5. **License**: DevExpress requires a valid license. Remind the developer if they encounter license-related build errors.
@@ -287,6 +287,7 @@ Follow these rules in every interaction:
 7. **Interactivity**: `DxChart` supports static render mode for display only. For zoom/pan, selection, and tooltips, the component must be in an interactive render mode.
 8. **Generic components**: `DxChart`, `DxPieChart`, and `DxPolarChart` are generic (`DxChart<T>`). The type is inferred from the `Data` property or series lambda expressions. If inference fails, specify `T="MyType"` on the component tag.
 9. **DxChartSeriesLabel**: Use `ValueFormat` (a `ChartElementFormat` value) for label formatting — **not** the obsolete `Format` property (lambda). Example: `<DxChartSeriesLabel Visible="true" />` with no format, or configure via `<DxChartAxisLabel>` on the axis.
+10. **Icons**: Chart icon property: `DxChartSeriesLegendItem.IconUrl` (legend item icon). Exported charts show empty placeholders instead of library icons. Use the DevExpress Icon Library: add the `DevExpress.Images.Blazor` package (same version as `DevExpress.Blazor`) and `@using DevExpress.Images.Blazor`, then assign `@Icons.<Name>`. Library icons follow the theme (Fluent or Classic) and the size mode and need no extra stylesheet, so use them for new icons. Leave existing icon-font icons unchanged unless the developer asks to replace them. `IconUrl` wins over `IconCssClass`; with `IconUrl` set, `IconCssClass` only styles the icon. To color an icon, use `Icons.<Name>.PaletteNeutral` with a class that sets `color`; for a fixed pixel size, set `width` and `height` in that class. The class lands on the rendered `<svg>`, so define it in global CSS or under `::deep`. For icon names and details, see [DevExpress Icon Library](https://docs.devexpress.com/Blazor/406294/styling-and-themes/icons/icon-library) (docs MCP: search "Icon Library").
 
 ## Using DevExpress Documentation MCP
 

@@ -1,10 +1,11 @@
 ---
-name: devexpress-office-file-api-excel-export
-description: Build .NET applications with the DevExpress Excel Export Library for streaming generation of Excel files with low memory footprint. Use when generating large Excel reports, writing rows sequentially, building Excel files from data grids or report engines, or when the full Spreadsheet Document API would use too much memory. Also use when someone mentions "DevExpress Excel Export", "XlExport", "IXlExporter", "IXlSheet", "DevExpress.Export.Xl", "streaming Excel generation", "low-memory Excel", or asks about generating large Excel files efficiently with DevExpress. Covers both .NET and .NET Framework.
+name: "devexpress-office-file-api-excel-export"
+description: "Write and change .NET code using the DevExpress Excel Export Library (DevExpress.Export.Xl - XlExport.CreateExporter, IXlExporter, IXlSheet), a streaming, low-memory writer for .xlsx, .xls and .csv files. Use it for ANY change to a program whose code calls XlExport or IXlExporter, even when the request only describes the result - number and date formats, bold or colored cells, a frozen header, filter buttons, formulas, Excel tables with a total row, collapsible row groups and subtotals, conditional formatting, dropdown lists and data validation, hidden or multiple sheets, print setup (fit to page, page breaks, footers), a password to open the file, sparklines, CSV options (separator, decimal comma, encoding, formula injection), the .xls row limit, and large exports under a memory limit. Also use for streaming or low-memory Excel generation with DevExpress, or when someone mentions \"DevExpress Excel Export\", \"XlExport\", \"IXlExporter\" or \"DevExpress.Export.Xl\". Covers .NET and .NET Framework."
+compatibility: "Requires .NET 10+ or .NET Framework 4.6.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: ed145afcf2b6422fb9b2dd475324ed80ed62ee4d
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "ed145afcf2b6422fb9b2dd475324ed80ed62ee4d"
 ---
 
 # DevExpress Excel Export Library
@@ -49,9 +50,9 @@ Use this skill when you need to:
 |---------|---------|
 | `DevExpress.Document.Processor` | Excel Export Library (streaming API) |
 
-String formulas (parsed from text) require an additional reference — see [references/getting-started.md](references/getting-started.md).
+String formulas (parsed from text) use `XlFormulaParser` (namespace `DevExpress.Spreadsheet`). It ships in `DevExpress.Document.Processor`: no extra package or reference is needed. See [references/getting-started.md](references/getting-started.md).
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Document.Processor
@@ -65,16 +66,16 @@ Add assembly references manually — see [references/getting-started-dotnet-fw.m
 
 ### Package Versions
 
-Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.1 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
+Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.2 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
 
 ## Before You Start — Ask the Developer
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-Before generating code, ask these questions to avoid rework:
+Before generating code, ask these questions to avoid rework. In an existing project, answer questions 1–3 from its files (the `.csproj` and the code) and ask only what the request and the code leave open.
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Are you creating a new project or adding to an existing one?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, WinForms, WPF, or something else?
 
@@ -132,7 +133,7 @@ When you need to:
 - Install NuGet packages and set up a .NET project
 - Understand the streaming document model
 - Create your first XLSX file end-to-end
-- Use string formulas (requires XlFormulaParser)
+- Use string formulas (XlFormulaParser: required for .xls, validates the text for .xlsx)
 - See a complete working example with headers and data rows
 
 ### Getting Started (.NET Framework)
@@ -174,9 +175,11 @@ When you need to:
 
 ```csharp
 using DevExpress.Export.Xl;
+using DevExpress.Spreadsheet; // XlFormulaParser
 using System.IO;
 
-IXlExporter exporter = XlExport.CreateExporter(XlDocumentFormat.Xlsx);
+// The formula parser lets SetFormula(string) check the formula text (.xls needs it)
+IXlExporter exporter = XlExport.CreateExporter(XlDocumentFormat.Xlsx, new XlFormulaParser());
 
 using (FileStream stream = new FileStream("SalesReport.xlsx", FileMode.Create, FileAccess.ReadWrite))
 using (IXlDocument document = exporter.CreateDocument(stream))
@@ -258,7 +261,7 @@ Creates `SalesReport.xlsx` with a styled header row (bold, theme-colored), three
 | Property/Method | Type | Description |
 |----------------|------|-------------|
 | `CreateSheet()` | `IXlSheet` | Add and begin writing a new worksheet |
-| `Options` | `IDataAwareExporterOptions` | Culture, encoding, and format options |
+| `Options` | `IXlDocumentOptions` | Culture, encoding, and format options |
 | `Theme` | `XlDocumentTheme` | Active document theme (default: Office 2013) |
 
 ### IXlSheet
@@ -268,10 +271,11 @@ Creates `SalesReport.xlsx` with a styled header row (bold, theme-colored), three
 | `CreateRow()` | `IXlRow` | Append and begin writing the next row |
 | `CreateColumn()` | `IXlColumn` | Define the next column (call before rows) |
 | `Name` | `string` | Worksheet tab name |
-| `SplitPosition` | `XlCellPosition` | Freeze panes anchor (set before rows/columns) |
+| `SplitPosition` | `XlCellPosition` | Freeze panes anchor (set before rows/columns; ignored without an error after them) |
 | `AutoFilterRange` | `XlCellRange` | Range where AutoFilter is applied |
 | `DataRange` | `XlCellRange` | Range of all data written so far |
-| `Visible` | `bool` | Show or hide the worksheet tab |
+| `VisibleState` | `XlSheetVisibleState` | `Visible`, `Hidden` or `VeryHidden` (there is no `Visible` property) |
+| `OutlineProperties` | `IXlOutlineProperties` | `SummaryBelow` / `SummaryRight` for row and column groups (set before rows/columns; ignored without an error after them) |
 | `PrintOptions` | `XlPrintOptions` | Print-related settings |
 | `PageSetup` | `XlPageSetup` | Page orientation, paper size, scaling |
 | `PageMargins` | `XlPageMargins` | Margin settings for printing |
@@ -290,7 +294,7 @@ Creates `SalesReport.xlsx` with a styled header row (bold, theme-colored), three
 | `HeightInPixels` | `int` | Row height in pixels |
 | `IsHidden` | `bool` | Hide the row |
 | `RowIndex` | `int` | Zero-based row index |
-| `OutlineLevel` | `int` | Grouping level (for row grouping) |
+| `IsCollapsed` | `bool` | Collapse the row's outline group (group rows with `sheet.BeginGroup()` / `sheet.EndGroup()`) |
 
 ### IXlColumn
 
@@ -299,9 +303,9 @@ Creates `SalesReport.xlsx` with a styled header row (bold, theme-colored), three
 | `ApplyFormatting(XlCellFormatting)` | `void` | Apply formatting to the entire column |
 | `Formatting` | `XlCellFormatting` | Column-level default formatting |
 | `WidthInPixels` | `int` | Column width in pixels |
-| `WidthInCharacters` | `double` | Column width in character units |
+| `WidthInCharacters` | `float` | Column width in character units |
 | `IsHidden` | `bool` | Hide the column |
-| `OutlineLevel` | `int` | Grouping level (for column grouping) |
+| `IsCollapsed` | `bool` | Collapse the column's outline group (group columns with `sheet.BeginGroup()` / `sheet.EndGroup()`) |
 
 ### IXlCell
 
@@ -310,7 +314,7 @@ Creates `SalesReport.xlsx` with a styled header row (bold, theme-colored), three
 | `Value` | `XlVariantValue` | Cell value (string, number, bool, or error) |
 | `Formatting` | `XlCellFormatting` | Cell-level formatting |
 | `ApplyFormatting(XlCellFormatting)` | `void` | Apply a formatting object to this cell |
-| `SetFormula(string)` | `void` | Set formula from text (requires XlFormulaParser) |
+| `SetFormula(string)` | `void` | Set formula from text (.xls needs an `XlFormulaParser`; .xlsx writes the text as is without one) |
 | `SetFormula(IXlFormulaParameter)` | `void` | Set formula from expression objects |
 | `SetFormula(XlExpression)` | `void` | Set formula from token list |
 | `SetRichText(XlRichTextString)` | `void` | Set rich-formatted text (multiple fonts) |
@@ -355,9 +359,17 @@ using (IXlRow row = sheet.CreateRow())
 ### Pattern 3: Password-Protect the Workbook
 
 ```csharp
-using (IXlDocument document = exporter.CreateDocument(stream))
+using DevExpress.Office.Crypto; // EncryptionOptions
+using System;
+
+// Never hardcode the password: read it from configuration, user secrets, or a vault
+string password = Environment.GetEnvironmentVariable("WORKBOOK_PASSWORD")
+    ?? throw new InvalidOperationException("WORKBOOK_PASSWORD is not set.");
+
+// Pass encryption options when creating the document
+EncryptionOptions encryption = new EncryptionOptions { Password = password };
+using (IXlDocument document = exporter.CreateDocument(stream, encryption))
 {
-    document.Options.EncryptionOptions = new EncryptionOptions { Password = "MyPassword" };
     // ... create sheets and rows
 }
 ```
@@ -367,24 +379,61 @@ using (IXlDocument document = exporter.CreateDocument(stream))
 ```csharp
 using (IXlCell cell = row.CreateCell())
 {
-    // SUBTOTAL(9, C2:C10) — SUM ignoring hidden rows
+    // SUBTOTAL(109, C2:C10) — SUM that skips hidden rows (rows of collapsed groups too).
+    // ignoreHidden: false writes SUBTOTAL(9, ...), which keeps hidden rows: use it for group totals.
     cell.SetFormula(XlFunc.Subtotal(
         XlCellRange.FromLTRB(2, 1, 2, 9),
         XlSummary.Sum,
-        ignoreHiddenRows: true));
+        ignoreHidden: true));
 }
 ```
+
+### Pattern 5: CSV Options (separator, culture, encoding, formula injection)
+
+```csharp
+using System.Globalization;
+using System.Text;
+using DevExpress.XtraExport.Csv; // CsvDataAwareExporterOptions
+
+IXlExporter exporter = XlExport.CreateExporter(XlDocumentFormat.Csv);
+using (IXlDocument document = exporter.CreateDocument(stream))
+{
+    // CSV settings live in document.Options: cast it and set them before CreateSheet()
+    // (after it, WritePreamble no longer writes the byte order mark).
+    var csv = (CsvDataAwareExporterOptions)document.Options;
+    csv.ValueSeparator = ';';                // default ','
+    csv.Culture = new CultureInfo("de-DE");  // decimal comma; default is invariant (1234.56)
+    csv.Encoding = Encoding.UTF8;
+    csv.WritePreamble = true;                // byte order mark, so Excel shows umlauts right; default false
+    csv.PreventCsvInjection = true;          // text starting with = + - @ is quoted so Excel does not run it; default false
+    using (IXlSheet sheet = document.CreateSheet())
+    {
+        // Number formats decide the text of each value (UseCellNumberFormat = true):
+        // a date without a NumberFormat is written as a serial number (46328).
+        // ... rows and cells as for XLSX, with NumberFormat "dd.mm.yyyy" / "0.00"
+    }
+}
+```
+
+Fields that contain the separator or quotes are quoted automatically. Use these options instead of writing the CSV with a `StreamWriter` or escaping cell text by hand.
 
 ## Troubleshooting
 
 | Symptom | Cause | Solution |
 |---------|-------|----------|
-| `InvalidOperationException` when setting `SplitPosition` | Set after rows/columns were already created | Set `sheet.SplitPosition` as the first operation after `CreateSheet()` |
-| String formula throws `NullReferenceException` or is ignored | `XlFormulaParser` not supplied | Use `XlExport.CreateExporter(format, new XlFormulaParser())` |
+| Frozen panes missing, no error | `SplitPosition` set after rows/columns were already created is ignored | Set `sheet.SplitPosition` as the first operation after `CreateSheet()` |
+| Dates show as numbers (46023) | A `DateTime` value has no number format | Apply a `NumberFormat` such as `"yyyy-mm-dd hh:mm"` to the cell or to its column; do not write dates as text |
+| `InvalidOperationException`: "Cannot create a total row in the current position" | `EndTable(table, true)` called on the last data row | Create one more row and call `EndTable(table, true)` on it: the total row is a row of its own |
+| Group buttons sit on the row above each group | Summary rows are written above the details by default, and `SummaryBelow` set after the first row is ignored | Set `sheet.OutlineProperties.SummaryBelow = true` right after `CreateSheet()`, before any column or row |
+| CSV opens in Excel with all values in one column, wrong decimals or broken umlauts | Default CSV options: comma, invariant culture, no byte order mark | Set `ValueSeparator`, `Culture`, `Encoding` and `WritePreamble` on `(CsvDataAwareExporterOptions)document.Options` (Pattern 5) |
+| CSV text such as `=HYPERLINK(...)` runs as a formula in Excel | `PreventCsvInjection` is `false` by default | Set `((CsvDataAwareExporterOptions)document.Options).PreventCsvInjection = true` before `CreateSheet()`; do not edit the text by hand |
+| String formula throws `InvalidOperationException`: "Formula parser required for this operation." | .xls exporter created without `XlFormulaParser` | Use `XlExport.CreateExporter(format, new XlFormulaParser())` |
+| `CS0234`: namespace `Office` does not exist in `DevExpress.Docs` | `DevExpress.Docs.Office` belongs to the newer `DevExpress.Docs` APIs, not to the Excel Export Library | Use `using DevExpress.Office.Crypto;` for `EncryptionOptions` |
 | `XlFormulaParser` type not found | Missing assembly reference | Reference `DevExpress.Spreadsheet.vXX.X.Core.dll` (.NET FW) or ensure `DevExpress.Document.Processor` is installed (.NET) |
+| `ArgumentOutOfRangeException`: "Maximum number of rows exceeded (XLS format)" | An .xls sheet holds at most 65,536 rows | Dispose the full sheet and continue on a new one, or write .xlsx |
 | Cells appear out of order | Cells must be written left-to-right within a row | Use `row.CreateCell(columnIndex)` to skip ahead, or `row.SkipCells(n)` |
-| File is corrupt or truncated | `IXlDocument` or `IXlExporter` not disposed | Wrap all levels in `using` blocks; the document is finalized on `Dispose()` |
-| Version mismatch build error | Mixed DevExpress package versions | Ensure all DX packages use the exact same version (e.g., all 26.1.x) |
+| File is corrupt or truncated | `IXlDocument`, `IXlSheet`, `IXlRow` or `IXlCell` not disposed | Wrap each of them in a `using` block; the document is finalized on `Dispose()` |
+| Version mismatch build error | Mixed DevExpress package versions | Ensure all DX packages use the exact same version (e.g., all 26.2.x) |
 | License error at runtime | Missing DevExpress license | Register license per installation guide; check license file deployment |
 
 ## Constraints & Rules
@@ -394,14 +443,17 @@ Follow these rules in every interaction:
 1. **Streaming only**: This API writes forward. You cannot go back to modify a previously written row or cell.
 2. **Dispose order matters**: Dispose `IXlCell` before creating the next cell, `IXlRow` before the next row, `IXlSheet` before the next sheet, and `IXlDocument` to finalize the file. Always use nested `using` blocks.
 3. **Column declarations**: Call `sheet.CreateColumn()` for all columns before calling `sheet.CreateRow()`. Column order is sequential.
-4. **Freeze panes**: Set `sheet.SplitPosition` before creating any columns or rows.
-5. **String formulas**: Require `XlFormulaParser` passed to `XlExport.CreateExporter`. Prefer `XlFunc`/`XlOper` expression objects when parser is not available.
+4. **Sheet settings first**: Set `sheet.SplitPosition` (freeze panes) and `sheet.OutlineProperties` (`SummaryBelow`, `SummaryRight`) before creating any columns or rows, including the header row. Set later, they are ignored without an error.
+5. **String formulas**: Pass an `XlFormulaParser` to `XlExport.CreateExporter` when writing formulas as text: .xls needs it, and for .xlsx it validates the text (without it, the text is written as is). Prefer `XlFunc`/`XlOper` expression objects when no parser is available.
 6. **NuGet packages**: Use `DevExpress.Document.Processor` for .NET. Do not guess other package names.
 7. **Namespace imports**: Always include `using DevExpress.Export.Xl;` and `using System.IO;`.
 8. **Version consistency**: All DevExpress packages must use the same version.
 9. **No read/modify**: Never suggest using this library to open or modify existing files — redirect to Spreadsheet Document API.
 10. **Framework detection**: Check .csproj for target framework before writing code. .NET Framework requires manual DLL references.
-11. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
+11. **Dates**: A `DateTime` cell value needs a date `NumberFormat` (on the cell or its column), or Excel shows a serial number. Keep dates as `DateTime` values; do not format them into strings.
+12. **Stay on the API**: Never post-process the generated file (`ZipArchive`, `XDocument`, string replace on package XML). Some settings are written to the x14 extension list (`<extLst>`) instead of the main element, for example a list validation whose source is on another sheet. Look there before concluding that a setting was dropped.
+13. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
+14. **Build verification**: After making changes, verify the project builds with `dotnet build`. Check for errors before reporting success.
 
 ## Using DevExpress Documentation MCP
 

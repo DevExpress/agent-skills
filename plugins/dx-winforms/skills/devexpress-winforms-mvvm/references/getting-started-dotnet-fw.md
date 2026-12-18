@@ -1,12 +1,14 @@
 # Getting Started with DevExpress WinForms MVVM (.NET Framework 4.6.2+)
 
-This guide is for **.NET Framework** projects. For .NET 8+, see [getting-started.md](getting-started.md). Most of this skill applies to both frameworks — the one important difference is the ViewModel approach (below).
+This guide is for **.NET Framework** projects. For .NET 10+, see [getting-started.md](getting-started.md). Most of this skill applies to both frameworks — the one important difference is the ViewModel approach (below).
 
 ## System Requirements
 
 - .NET Framework 4.6.2 or newer (Windows)
-- Visual Studio 2022+ (2019 also supported)
+- Visual Studio 2022+
 - A valid DevExpress license (for `MVVMContext` and UI integration; `DevExpress.Mvvm` itself is free)
+
+In an existing project, keep its target framework and DevExpress version. For a new .NET Framework project, target 4.6.2+ and use DevExpress `26.2.*`.
 
 ## Critical Difference — No Compile-Time Code Generation
 
@@ -27,9 +29,9 @@ Install-Package DevExpress.Mvvm          # framework (free, NuGet.org)
 
 ## Required Assemblies (Manual Reference)
 
-- `DevExpress.Mvvm.v26.1.dll` (commands, services, POCO, `ViewModelBase`)
-- `DevExpress.Utils.v26.1.dll` (`MVVMContext` and the WinForms fluent API)
-- `DevExpress.Data.v26.1.dll` (core dependency)
+- `DevExpress.Mvvm.v26.2.dll` (commands, services, POCO, `ViewModelBase`)
+- `DevExpress.Utils.v26.2.dll` (`MVVMContext` and the WinForms fluent API)
+- `DevExpress.Data.v26.2.dll` (core dependency)
 
 ## Minimal Example — Runtime POCO
 

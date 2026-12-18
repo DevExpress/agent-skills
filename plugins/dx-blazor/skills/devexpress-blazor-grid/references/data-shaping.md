@@ -1,6 +1,6 @@
 # Data Shaping — Blazor Grid
 
-When you need to: sort, group, filter, or summarize grid data; configure the filter row, filter panel, search box, or column filter menu; create total or group summaries.
+When you need to: sort, group, or filter grid data; configure the filter row and its editors, filter panel, search box, or column filter menu. Summaries are in [summaries.md](summaries.md).
 
 ## Sorting
 
@@ -69,7 +69,50 @@ Group by date interval:
 <DxGrid ShowFilterRow="true" ...>
 ```
 
-Users type values into filter cells below column headers.
+Users type values into filter cells below column headers. The Grid generates a filter-row editor from the column's data type.
+
+#### Customize Filter Row Editors
+
+Pick the lightest option that does the job:
+
+| Goal | Use |
+|---|---|
+| Replace the auto-generated editor with a drop-down list, masked input, etc. | Column `EditSettings`; see [columns-and-templates.md](columns-and-templates.md#editsettings--built-in-editor-settings). One declaration covers the edit cell and the filter row |
+| Tweak one setting of the auto-generated editor at runtime (clear button, list render mode) | `DxGrid.CustomizeFilterRowEditor` event (`e.FieldName`, `e.EditSettings`) |
+| Hide the filter editor for one column | `FilterRowEditorVisible="false"` on the column |
+| Set the initial value or operator | `FilterRowValue`, `FilterRowOperatorType` on the column |
+| Full control (predefined criteria, custom editor, extra buttons) | `FilterRowCellTemplate` on the column, or `DataColumnFilterRowCellTemplate` on the Grid for all columns |
+
+Set `FilterRowOperatorType="GridFilterRowOperatorType.Equal"` on a drop-down column to match the selected value exactly.
+
+`FilterRowCellTemplate` `context` members: `DataColumn`, `Grid`, `FilterCriteria` (bind to apply arbitrary criteria), `FilterRowValue` (bind an editor value; the editor must use a **nullable** value type).
+
+A numeric editor bound to `FilterRowValue`: `<DxSpinEdit Value="(decimal?)context.FilterRowValue" ValueChanged="(decimal? v) => context.FilterRowValue = v" ShowSpinButtons="false" />`.
+
+Predefined criteria in a drop-down, bound to `FilterCriteria` (requires `@using DevExpress.Data.Filtering`):
+
+```razor
+<DxGridDataColumn FieldName="UnitPrice" DisplayFormat="c">
+    <FilterRowCellTemplate>
+        <DxComboBox @bind-Value="context.FilterCriteria"
+                    Data="@PriceRanges"
+                    ValueFieldName="Criteria"
+                    TextFieldName="DisplayText"
+                    ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+    </FilterRowCellTemplate>
+</DxGridDataColumn>
+
+@code {
+    record PriceRange(string DisplayText, CriteriaOperator Criteria);
+
+    List<PriceRange> PriceRanges { get; } = new() {
+        new("Under $100", new BinaryOperator("UnitPrice", 100m, BinaryOperatorType.Less)),
+        new("$100 and over", new BinaryOperator("UnitPrice", 100m, BinaryOperatorType.GreaterOrEqual))
+    };
+}
+```
+
+Name the template context (`Context="filterContext"`) when a nested component declares its own `context` template; otherwise Razor reports a "same parameter name" error.
 
 ### Filter Panel & Filter Builder
 
@@ -145,65 +188,4 @@ Grid.SetFilterCriteria(new BinaryOperator("Price", 100, BinaryOperatorType.Great
 
 // Clear all filters
 Grid.ClearFilter();
-```
-
-## Summaries
-
-### Total Summaries (Footer Row)
-
-```razor
-<DxGrid Data="@Orders">
-    <Columns>
-        <DxGridDataColumn FieldName="Amount" />
-        <DxGridDataColumn FieldName="Quantity" />
-    </Columns>
-    <TotalSummary>
-        <DxGridSummaryItem SummaryType="GridSummaryItemType.Sum" FieldName="Amount" />
-        <DxGridSummaryItem SummaryType="GridSummaryItemType.Count" FieldName="Amount" />
-        <DxGridSummaryItem SummaryType="GridSummaryItemType.Average" FieldName="Amount" />
-    </TotalSummary>
-</DxGrid>
-```
-
-### Group Summaries
-
-```razor
-<GroupSummary>
-    <DxGridSummaryItem SummaryType="GridSummaryItemType.Sum" FieldName="Amount" />
-</GroupSummary>
-```
-
-### Summary Item Types
-
-| `GridSummaryItemType` | Description |
-|---|---|
-| `Sum` | Sum of values |
-| `Count` | Row count |
-| `Average` | Average of values |
-| `Min` | Minimum value |
-| `Max` | Maximum value |
-| `Custom` | Custom calculation via `CustomSummary` event |
-
-### Custom Summary
-
-```razor
-<DxGrid CustomSummary="OnCustomSummary">
-    <TotalSummary>
-        <DxGridSummaryItem SummaryType="GridSummaryItemType.Custom"
-                           FieldName="Amount"
-                           Name="aboveAverage" />
-    </TotalSummary>
-</DxGrid>
-
-@code {
-    void OnCustomSummary(GridCustomSummaryEventArgs e) {
-        if (e.SummaryStage == GridCustomSummaryStage.Start)
-            e.TotalValue = 0;
-        else if (e.SummaryStage == GridCustomSummaryStage.Calculate) {
-            var val = (decimal)e.GetValue("Amount");
-            if (val > 100)
-                e.TotalValue = (int)e.TotalValue + 1;
-        }
-    }
-}
 ```

@@ -226,23 +226,29 @@ scheduler.AppointmentRemoved += ProcessChanges;
 
 ## CreateSourceObject — Customize New-Appointment Creation
 
-When the user creates a new appointment, the Scheduler needs to instantiate your data class. By default it uses `Activator.CreateInstance` (requires a parameterless constructor). Override:
+When the user creates a new appointment, the Scheduler needs to instantiate your data class. By default it creates an instance of the bound collection's item type (requires a parameterless constructor). To create the object yourself, handle the `DataSource.CreateSourceObject` **event** and assign `e.Instance` (`CreateSourceObjectEventArgs`; `e.ItemType` is an `ItemType` value):
 
 ```csharp
 var schedulerDataSource = (DataSource)schedulerControl.DataSource;
-schedulerDataSource.CreateSourceObject = type => {
-    if (type == typeof(MedicalAppointment))
-        return new MedicalAppointment { Notes = "Created by user" };
-    return Activator.CreateInstance(type);
+schedulerDataSource.CreateSourceObject += (sender, e) => {
+    if (e.ItemType == ItemType.AppointmentItem)
+        e.Instance = new MedicalAppointment { Notes = "Created by user" };
 };
 ```
+
+If the handler leaves `e.Instance` as `null`, the Scheduler falls back to the default creation logic. `CreateSourceObject` is an event — do not assign a delegate to it.
 
 ## Load on Demand
 
 For very large data sets, load only the visible time range:
 
 1. Use `QueryStart` / `QueryEnd` mappings to tell the Scheduler which appointments are eligible (server-side filter).
-2. Set `DataSource.FetchMode` and handle `DataSource.FetchAppointments` to load the next chunk when the visible interval changes.
+2. Handle `DataSource.FetchAppointments` (and `FetchTimeRegions` for time regions) to load the next chunk when the visible interval changes. Leave `AppointmentsSource` / `TimeRegionsSource` unset — the Scheduler throws if a `*Source` and the matching fetch event are both used.
+3. In `Bound` fetch mode (`DataSource.FetchMode`, the default), the handler returns your data objects, so you must also:
+   - map `Id` in `AppointmentMappings` / `TimeRegionMappings`;
+   - handle `DataSource.CreateSourceObject` (see above) — without a source collection, the Scheduler cannot create data objects for new items on its own.
+
+   If either is missing, the Scheduler throws an `InvalidOperationException` when it fetches data.
 
 For the full pattern, search with `devexpress_docs_search` for "scheduler load data on demand".
 
@@ -255,6 +261,7 @@ For the full pattern, search with `devexpress_docs_search` for "scheduler load d
 - **`BindingList<T>` collection doesn't update the Scheduler** — not supported in some contexts. Prefer `ObservableCollection<T>`.
 - **Custom field shows `null`** — `CustomFieldMapping.Mapping` typo, or the property isn't `public`. Verify case and accessibility.
 - **Shared-resource appointment shows only one resource** — `DataSource.ResourceSharing="True"` isn't set, or `ResourceId` is mapped to a scalar instead of a collection / XML string.
+- **`InvalidOperationException` with `FetchAppointments`** — in the default `Bound` fetch mode, the `Id` mapping or a `CreateSourceObject` handler is missing, or `AppointmentsSource` is also set. See [Load on Demand](#load-on-demand).
 
 ## Source Material
 
@@ -263,3 +270,4 @@ For the full pattern, search with `devexpress_docs_search` for "scheduler load d
 - custom-fields: https://docs.devexpress.com/content/WPF/119962?md=true
 - mapping-converters: https://docs.devexpress.com/content/WPF/119833?md=true
 - load-data-on-demand: https://docs.devexpress.com/content/WPF/402187?md=true
+- create-source-object: https://docs.devexpress.com/WPF/DevExpress.Xpf.Scheduling.DataSource.CreateSourceObject

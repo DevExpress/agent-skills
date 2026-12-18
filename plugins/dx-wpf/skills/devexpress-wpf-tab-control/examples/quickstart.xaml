@@ -40,7 +40,7 @@
      ============================================================
 <dx:DXTabControl>
     <dx:DXTabControl.View>
-        <dx:ScrollableTabControlView/>
+        <dx:TabControlScrollView ScrollButtonShowMode="AutoHideBothButtons"/>
     </dx:DXTabControl.View>
     <dx:DXTabItem Header="Tab 1"><Label Content="Content 1"/></dx:DXTabItem>
     <dx:DXTabItem Header="Tab 2"><Label Content="Content 2"/></dx:DXTabItem>

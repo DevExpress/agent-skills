@@ -1,5 +1,7 @@
 # Getting Started with dxForm
 
+> **ASP.NET Core Controls:** In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
+
 ## Initialization (all frameworks)
 
 The Form auto-generates label-editor pairs from the `formData` object.

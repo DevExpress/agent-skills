@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-property-grid
-description: Build WPF property editors with the DevExpress PropertyGridControl — bind any object via SelectedObject (or multiple via SelectedObjects), define which properties show via PropertyDefinition, edit collections inline via CollectionDefinition (with NewItemInitializer for add/remove), group properties via [Category] attribute and CategoryDefinition (flat / Visible / Tabbed modes), and control expandability of nested objects via TypeConverter / ExpandableObjectConverter / AllowExpanding. Use when building visual designers, settings dialogs, diagram property panels, report designers, or any view that lets a user inspect and edit an arbitrary object's properties at runtime. Also use when someone mentions "PropertyGridControl", "PropertyDefinition", "CollectionDefinition", "CategoryDefinition", "ShowCategories", "ShowProperties", "ExpandableObjectConverter", "AllowExpanding", or "dxprg:". Covers .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Wpf.PropertyGrid` (or assembly reference `DevExpress.Xpf.PropertyGrid.v26.1.dll`). A valid DevExpress license is required.
+name: "devexpress-wpf-property-grid"
+description: "Build WPF property editors with the DevExpress PropertyGridControl — bind any object via SelectedObject (or multiple via SelectedObjects), define which properties show via PropertyDefinition, edit collections inline via CollectionDefinition (with NewItemInitializer for add/remove), group properties via [Category] attribute and CategoryDefinition (flat / Visible / Tabbed modes), and control expandability of nested objects via TypeConverter / ExpandableObjectConverter / AllowExpanding. Use when building visual designers, settings dialogs, diagram property panels, report designers, or any view that lets a user inspect and edit an arbitrary object's properties at runtime. Also use when someone mentions \"PropertyGridControl\", \"PropertyDefinition\", \"CollectionDefinition\", \"CategoryDefinition\", \"ShowCategories\", \"ShowProperties\", \"ExpandableObjectConverter\", \"AllowExpanding\", \"PropertyGridControl.TimeZone\", or \"dxprg:\". Covers .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Wpf.PropertyGrid` (or assembly reference `DevExpress.Xpf.PropertyGrid.v26.2.dll`). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Property Grid
@@ -86,6 +86,7 @@ When you need to:
 - Assign a custom editor per property (`EditSettings`)
 - Use `ShowProperties` to switch between "show all" and "only what's defined"
 - Mark properties read-only, add descriptions, change headers
+- Display and edit `DateTimeOffset` properties in one time zone (`TimeZone`, v26.2+)
 
 ### Collection Definitions
 Refer to [references/collection-definitions.md](references/collection-definitions.md)
@@ -220,6 +221,7 @@ The collection renders with built-in **Add Item** / **Remove Item** buttons.
 | `UseCollectionEditor` | Global on/off for inline collection editor |
 | `PropertyDefinitions` | The collection of `PropertyDefinition` / `CollectionDefinition` / `CategoryDefinition` |
 | `ReadOnly` | Make the entire grid read-only |
+| `TimeZone` | v26.2+. `TimeZoneInfo` used to display and edit `DateTimeOffset` properties. `null` (default) shows each value with its own offset. XAML accepts a Windows time zone ID (`TimeZone="Tokyo Standard Time"`). See [property-definitions.md](references/property-definitions.md) |
 | `CollectionButtonClick` (event) | Handle Add/Remove clicks |
 | `CollectionButtonsVisibility` (event) | Dynamically hide Add/Remove buttons |
 
@@ -230,7 +232,7 @@ The collection renders with built-in **Add Item** / **Remove Item** buttons.
 | `Path` | Property path on the bound object (use `*` as wildcard) |
 | `Scope` | Path to the parent property (for nested) |
 | `Type` | Match by property type instead of name (e.g. `sys:String`) |
-| `TypeMatchMode` | `Exact`, `Convertible` — how `Type` matching works |
+| `TypeMatchMode` | `Direct` (default), `Extended` — how `Type` matching works |
 | `EditSettings` | Editor configuration (`dxe:TextEditSettings`, `dxe:DateEditSettings`, ...) |
 | `IsReadOnly` | Make this property read-only |
 | `Header` | Custom row header (overrides property name) |
@@ -352,6 +354,7 @@ The `Address` row becomes an expandable group showing `City` and `Street` undern
 | Editing a property changes nothing in the bound object | Property is read-only (no setter), or `IsReadOnly="True"` | Add a setter; remove `IsReadOnly`; if multi-select, confirm the property exists on all selected objects. |
 | Property updates don't show up in the grid | Bound object doesn't implement `INotifyPropertyChanged` | Implement INPC, or call `pg.DataController.ResetCache()` after external updates. |
 | `Add Item` button creates an item with all-null properties | No `NewItemInitializer` and item type lacks a meaningful default constructor | Provide a `NewItemInitializer` (XamlInitializer or `IInstanceInitializer`), or handle `CollectionButtonClick` and call `e.DefaultAction(myItem)`. |
+| `DateTimeOffset` properties show mixed UTC offsets | `TimeZone` is `null` (default) — each value keeps its stored offset | v26.2+: set `PropertyGridControl.TimeZone` (for example, `TimeZoneInfo.Local`) to show all values in one zone. Stored values are not modified. |
 | `ApplyingMode` change doesn't update grid at runtime | Multiple definitions for the same `Path` with different `ApplyingMode` values — known limitation | Override `OnShowCategoriesChanged` on a custom `PropertyGridControl` descendant and call `DataController.ResetCache()`. |
 
 ## Constraints & Rules

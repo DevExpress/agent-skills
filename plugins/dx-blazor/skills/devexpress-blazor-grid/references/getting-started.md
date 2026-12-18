@@ -4,7 +4,7 @@ When you need to: set up the Grid from scratch, create your first grid with colu
 
 ## Prerequisites
 
-- .NET 8, 9, or 10
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
 - `DevExpress.Blazor` NuGet package from NuGet.org
 - A valid DevExpress license
 

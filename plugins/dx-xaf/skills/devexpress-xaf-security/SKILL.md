@@ -1,12 +1,11 @@
 ---
-name: devexpress-xaf-security
-description: >-
-    XAF Security System covering authentication (password, Windows, OAuth2), user and role setup for EF Core and XPO, authorization and Permission Policy, type/object/member/navigation permissions, current-user and role checks, security APIs including ApplicationUser, ISecurityUserWithRoles, ISecurityProvider, and IsGrantedExtensions, predefined users and roles, owner-based access patterns, Audit Trail, and security tiers (Integrated, Middle Tier, UI-level caveat).
-compatibility: Requires .NET 8+ (XAF v26.1). NuGet packages DevExpress.ExpressApp.Security, DevExpress.Persistent.BaseImpl.EF (EF Core) or DevExpress.Persistent.BaseImpl (XPO).
+name: "devexpress-xaf-security"
+description: "XAF Security System covering authentication (password, Windows, OAuth2), user and role setup for EF Core and XPO, authorization and Permission Policy, type/object/member/navigation permissions, current-user and role checks, security APIs including ApplicationUser, ISecurityUserWithRoles, ISecurityProvider, and IsGrantedExtensions, predefined users and roles, owner-based access patterns, Audit Trail, and security tiers (Integrated, Middle Tier, UI-level caveat)."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet packages DevExpress.ExpressApp.Security, DevExpress.Persistent.BaseImpl.EF (EF Core) or DevExpress.Persistent.BaseImpl (XPO)."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: d3734195aab7570aa015997a2feb349e3ebb34fa
+  source-commit: "d3734195aab7570aa015997a2feb349e3ebb34fa"
 ---
 
 # DevExpress XAF — Security System
@@ -61,17 +60,11 @@ For XPO, use `.AddSecuredXpo()` instead of `.AddSecuredEFCore()`.
 
 ### EF Core DbContext Registration
 
-Add security-related `DbSet` entries — `MySolution.Module\BusinessObjects\MySolutionEFCoreDbContext.cs`:
-
-```csharp
-public DbSet<PermissionPolicyRole> Roles { get; set; }
-public DbSet<ApplicationUser> Users { get; set; }
-public DbSet<ApplicationUserLoginInfo> UserLoginInfos { get; set; }
-```
+Add the security-related `DbSet` entries to `MySolution.Module\BusinessObjects\MySolutionEFCoreDbContext.cs` — see [Required EF Core DbContext Sets](#required-ef-core-dbcontext-sets).
 
 ### Seed Users and Roles
 
-Create default admin/user roles in `MySolution.Module\DatabaseUpdate\Updater.cs` via `UpdateDatabaseAfterUpdateSchema()`.
+Create the initial roles and users in `MySolution.Module\DatabaseUpdate\Updater.cs` via `UpdateDatabaseAfterUpdateSchema()` — see [Creating Predefined Users, Roles & Permissions](#creating-predefined-users-roles--permissions).
 
 ---
 
@@ -108,24 +101,8 @@ When you need to:
 - Configure `UseIntegratedMode` with `RoleType`, `UserType`, and `UserLoginInfoType` in Blazor or WinForms
 - Add password authentication via `AddPasswordAuthentication`
 - Add Windows authentication for domain/intranet scenarios
-- Configure OAuth2 providers with `ClientId`, `ClientSecret`, callback path, and scopes
-- Set up authentication middleware (`UseAuthentication` / `UseAuthorization`)
+- Configure OAuth2 / Microsoft Entra ID providers and where to keep their `ClientId` / `ClientSecret`
 - Register security-related `DbSet` entries in an EF Core `DbContext`
-
-```csharp
-builder.Security
-    .UseIntegratedMode(options => {
-        options.RoleType = typeof(PermissionPolicyRole);
-        options.UserType = typeof(ApplicationUser);
-        options.UserLoginInfoType = typeof(ApplicationUserLoginInfo); // EF Core path
-    })
-    .AddPasswordAuthentication(options => {
-        options.IsSupportChangePassword = true;
-    })
-    .AddWindowsAuthentication(options => {
-        options.CreateUserAutomatically();
-    });
-```
 
 For XPO integrated setup, configure `RoleType` and `UserType` without `UserLoginInfoType`.
 
@@ -186,34 +163,35 @@ Refer to [references/users-roles-permissions.md](references/users-roles-permissi
 
 When you need to:
 
-- Create an administrative user with `SetPassword` and `CreateUserLoginInfo` in `Updater.cs`
 - Create a non-administrative role with `PermissionPolicy`, type/object/member/navigation permissions
-- Guard against duplicates with `FirstOrDefault`/`FindObject` before create
-- Understand the `CommitChanges` → `CreateUserLoginInfo` ordering requirement
+
+The updater seeds the first users so that someone can log in to a new database. It runs on every startup, so guard each object with `FirstOrDefault`/`FindObject`. Commit the user before `CreateUserLoginInfo` (the login info needs the user's key):
 
 ```csharp
 var adminRole = ObjectSpace.FirstOrDefault<PermissionPolicyRole>(r => r.Name == "Administrators");
 if (adminRole == null) {
     adminRole = ObjectSpace.CreateObject<PermissionPolicyRole>();
     adminRole.Name = "Administrators";
-    adminRole.PermissionPolicy = SecurityPermissionPolicy.DenyAllByDefault;
     adminRole.IsAdministrative = true;
 }
 
-var adminUser = ObjectSpace.FirstOrDefault<ApplicationUser>(u => u.UserName == "admin");
+#if !RELEASE // Demo user for local development only
+var adminUser = ObjectSpace.FirstOrDefault<ApplicationUser>(u => u.UserName == "Admin");
 if (adminUser == null) {
     adminUser = ObjectSpace.CreateObject<ApplicationUser>();
-    adminUser.UserName = "admin";
-    adminUser.SetPassword("ChangeMe123$");
+    adminUser.UserName = "Admin";
+    adminUser.SetPassword(""); // Password authentication only; empty = development placeholder
     ObjectSpace.CommitChanges();
     ((ISecurityUserWithLoginInfo)adminUser).CreateUserLoginInfo(
         SecurityDefaults.PasswordAuthentication,
         ObjectSpace.GetKeyValueAsString(adminUser));
 }
-
 adminUser.Roles.Add(adminRole);
+#endif
 ObjectSpace.CommitChanges();
 ```
+
+Never write a password literal into seed code, and never ship an empty-password administrator in a release build. For production, create the first administrator through deployment-time configuration (the developer supplies the initial password from a secret store) or through an external provider (Windows, OAuth), where `SetPassword` is not needed.
 
 ### SecurityOperations Constants
 
@@ -279,19 +257,7 @@ var userWithRoles = (ISecurityUserWithRoles)security.User;
 bool isAdmin = userWithRoles.IsUserInRole("Administrators");
 ```
 
-```csharp
-public class PermissionAwareService {
-    private readonly ISecurityStrategyBase security;
-
-    public PermissionAwareService(ISecurityStrategyBase security) {
-        this.security = security;
-    }
-
-    public ApplicationUser GetCurrentUser() {
-        return security.User as ApplicationUser;
-    }
-}
-```
+In Blazor services, inject `ISecurityStrategyBase` and read `security.User`, or inject `ISecurityProvider` and read `securityProvider.GetSecurity().User`.
 
 ---
 
@@ -316,19 +282,13 @@ Refer to [references/auth-tiers-audit.md](references/auth-tiers-audit.md)
 
 When you need to:
 
-- Add OAuth2 providers (Microsoft, Google) or Windows Authentication with `CreateUserAutomatically`
+- Add Windows Authentication with `CreateUserAutomatically`, or plan OAuth2 / Entra ID providers
 - Choose between Integrated Mode (default), Middle Tier, or UI Level security tiers
 - Configure `UseMiddleTierMode` for EF Core or XPO clients needing server-side security enforcement
 - Enable the Audit Trail module to log object creation, changes, and deletion
 
 ```csharp
-builder.Modules.AddAuditTrailEFCore();
-// or
-builder.Modules.AddAuditTrailXpo();
-
-builder.Modules.AddAuditTrailEFCore(options => {
-    options.AuditDataItemPersistentType = typeof(AuditDataItemPersistent);
-});
+builder.Modules.AddAuditTrailEFCore(); // or AddAuditTrailXpo()
 ```
 
 UI Level can hide UI elements but does not protect data from direct DB/API access.
@@ -342,7 +302,8 @@ Audit Trail tracks object creation, modification (including before/after values)
 | Symptom | Cause | Solution |
 |---------|-------|----------|
 | Permissions denied unexpectedly | Role uses strict default policy and missing grants | Verify `PermissionPolicy`, role assignment, and specific grants |
-| Admin cannot log in | Seed user or password/login info not created correctly | Use duplicate guards, `SetPassword`, commit, then `CreateUserLoginInfo` |
+| Admin cannot log in | Seed user or password/login info not created correctly, or the demo user was compiled out (`#if !RELEASE`) | Use duplicate guards, `SetPassword`, commit, then `CreateUserLoginInfo`; in release builds, provision the first administrator from deployment configuration |
+| External sign-in fails with a missing client ID/secret | Provider settings not configured for this environment | Set the values with Secret Manager (development) or environment variables / a vault (production) |
 | Object-level rule seems ignored | Permission specificity misunderstood | Remember priority: Object > Member > Type |
 | `SecuritySystem.CurrentUser` is null | Accessed too early in lifecycle | Access current user in activated controller/service scope after authentication |
 | Bypass setter missing in EF Core entity | Wrong entity/API path | Use `BaseObject.SetPropertyValueWithSecurityBypass` or static `SecuredPropertySetter` |
@@ -350,10 +311,13 @@ Audit Trail tracks object creation, modification (including before/after values)
 
 ## Constraints & Rules
 
-1. **Code-first configuration only**: Configure security via C# code in `Startup.cs` and `Updater.cs`.
-2. **Always use `SetPropertyValueWithSecurityBypass`** for `CreatedBy`/`UpdatedBy` to bypass write restrictions.
-3. **Commit before `CreateUserLoginInfo`**: The user object must be persisted first.
-4. **Version consistency**: All DevExpress packages must use the same version.
+1. **Consult the XAF documentation when this skill is insufficient**: This skill covers the common Security System patterns, not every API. For any Security System task the skill does not fully cover — an API, overload, provider, or scenario not shown here, or a build/runtime error the skill does not explain — search the DevExpress XAF documentation before writing code (see [Using DevExpress Documentation MCP](#using-devexpress-documentation-mcp)). Do not guess security APIs.
+2. **No credentials in code or committed configuration**: Never write passwords, `ClientSecret` values, or other secrets into C# code, `appsettings*.json`, or other files under source control. Use Secret Manager (`dotnet user-secrets`) in development and environment variables or a secret vault in production. Only reference configuration keys.
+3. **Code-first configuration only**: Configure security via C# code in `Startup.cs` and `Updater.cs`.
+4. **Always use `SetPropertyValueWithSecurityBypass`** for `CreatedBy`/`UpdatedBy` to bypass write restrictions.
+5. **Commit before `CreateUserLoginInfo`**: The user object must be persisted first.
+6. **Version consistency**: All DevExpress packages must use the same version.
+7. **Build verification**: Run `dotnet build` after changes and fix all errors.
 
 ## Common Namespaces
 
@@ -364,7 +328,7 @@ Audit Trail tracks object creation, modification (including before/after values)
 
 ## Using DevExpress Documentation MCP
 
-Check your available tools for `devexpress_docs_search` / `devexpress_docs_get_content` — installing this skill as a full plugin registers the `dxdocs` MCP server automatically, but skills copied in directly may not have it connected, and the tool name may carry a host-specific prefix. If present (match on any tool whose name contains `devexpress_docs_search`/`devexpress_docs_get_content`), use it to verify API details before writing code; if not, rely on this skill's own reference files.
+Check your available tools for `devexpress_docs_search` / `devexpress_docs_get_content` — installing this skill as a full plugin registers the `dxdocs` MCP server automatically, but skills copied in directly may not have it connected, and the tool name may carry a host-specific prefix. If present (match on any tool whose name contains `devexpress_docs_search`/`devexpress_docs_get_content`), use it to verify API details before writing code. If not, start with this skill's reference files, and when they do not cover the task, read the relevant page on https://docs.devexpress.com/eXpressAppFramework/113366/data-security-and-safety/security-system (or the links below) with any web-fetch tool you have.
 
 - Search: devexpress_docs_search(technologies=["eXpressAppFramework"], question="<your question>")
 - Fetch: devexpress_docs_get_content(url="<documentation URL>")

@@ -59,10 +59,11 @@ Wire `RestoreStateKeyFieldName` (often the entity's primary key field) so focuse
 
 | Bindable Property | What It Holds |
 |---|---|
-| `DataControlBase.FocusedRow` (TwoWay) | The selected entity in the bound source |
-| `GridControl.CurrentItem` | Active record (alias / sometimes equivalent) |
+| `DataControlBase.SelectedItem` (TwoWay by default) | The selected entity in the bound source (first item of `SelectedItems`) |
+| `DataControlBase.CurrentItem` (TwoWay by default) | The focused record (may differ from the selected one in multi-select modes) |
 | `DataControlBase.SelectedItems` | Multi-select collection |
-| `GridControl.GroupOperations` (paraphrase) | Group expansion state |
+
+Do not use `DataViewBase.FocusedRow` — it is `[Obsolete]` in favor of `DataControlBase.SelectedItem` / `CurrentItem`.
 
 ```xaml
 <dxg:GridControl ItemsSource="{Binding Orders}"

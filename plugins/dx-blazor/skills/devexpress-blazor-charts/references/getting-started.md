@@ -2,8 +2,8 @@
 
 ## System Requirements
 
-- .NET 8.0+ (NuGet package targets .NET 8+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
+- Visual Studio 2026 or JetBrains Rider
 - DevExpress packages available on NuGet.org
 
 ## Installation

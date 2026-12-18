@@ -1,6 +1,7 @@
 # DFM Format Rules — DevExpress VCL
 
-The `.dfm` text format, the `.dfm` ↔ source contract, and form-load errors. This file is identical in every
+The `.dfm` text format, the `.dfm` ↔ source contract, form-load errors, and the DevExpress counterparts of
+standard components. This file is identical in every
 DevExpress VCL skill; the verified form for this skill's components is in [design-time-dfm.md](design-time-dfm.md).
 
 ## When You Need This
@@ -9,6 +10,50 @@ DevExpress VCL skill; the verified form for this skill's components is in [desig
 - Add the matching fields, handlers, `uses`/`#include`/`#pragma link` lines to the form unit
 - Find a verified block for a class this skill does not show
 - Diagnose a form-load error (`Property … does not exist`, `Class … not found`, `RLINK32`)
+- Pick the DevExpress counterpart of a standard control, dataset, menu, or toolbar
+- Arrange a form's labels, editors, sections, and tabs (layout control, not coordinates)
+
+## DevExpress Counterparts of Standard Components
+
+In a project that uses any DevExpress component, add the counterpart instead of the standard component, in the
+`.dfm` and in code (the rule is in SKILL.md).
+
+| Standard component | DevExpress counterpart | Unit |
+|---|---|---|
+| `TClientDataSet`, `TFDMemTable` | `TdxMemData` | `dxmdaset` |
+| `TDBGrid`, `TStringGrid` | `TcxGrid` | `cxGrid` |
+| A new menu or toolbar | `TdxBarManager` | `dxBar` |
+| `TEdit` | `TcxTextEdit` | `cxTextEdit` |
+| `TMaskEdit` | `TcxMaskEdit` | `cxMaskEdit` |
+| `TMemo` | `TcxMemo` | `cxMemo` |
+| `TComboBox` | `TcxComboBox` | `cxDropDownEdit` |
+| `TCheckBox` | `TcxCheckBox` | `cxCheckBox` |
+| `TRadioGroup` | `TcxRadioGroup` | `cxRadioGroup` |
+| `TListBox` | `TcxListBox` | `cxListBox` |
+| `TLabel` | `TcxLabel` | `cxLabel` |
+| `TSpinEdit` | `TcxSpinEdit` | `cxSpinEdit` |
+| `TDateTimePicker` | `TcxDateEdit` | `cxCalendar` |
+| `TTrackBar` | `TcxTrackBar` | `cxTrackBar` |
+| `TProgressBar` | `TcxProgressBar` | `cxProgressBar` |
+| `TImage` | `TcxImage` | `cxImage` |
+| `TTreeView` | `TcxTreeView` | `cxTreeView` |
+| `TButton` | `TcxButton` | `cxButtons` |
+| `TGroupBox` | `TcxGroupBox` | `cxGroupBox` |
+| `TPanel` | `TdxPanel` | `dxPanel` |
+| `TSplitter` | `TcxSplitter` | `cxSplitter` |
+| `TPageControl` | `TcxPageControl` | `cxPC` |
+| `TImageList` | `TcxImageList` | `cxGraphics` |
+| `TStatusBar` | `TdxStatusBar` | `dxStatusBar` |
+
+### Arrange Forms with the Layout Control
+
+When a form or a panel holds several captioned editors, buttons, sections, or tabs, build it on a
+`TdxLayoutControl` (units `dxLayoutControl`, `dxLayoutContainer`; `devexpress-vcl-layout` skill) whenever
+possible: an editor's caption is its layout item caption, a section is a layout group, and tabs are a tabbed
+layout group. Do not compose such forms from standalone labels, group boxes, panels, or page controls placed
+by `Left`/`Top`: they do not adapt to caption lengths, localization, or high DPI, and their text gets clipped.
+Use a separate container only for what the layout does not provide (for example, the `TcxPageControl` features
+listed in the page-control skill, or a `TcxTabControl`).
 
 ## DFM Text Format
 

@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-grid-datasource
-description: Selects and implements the right DevExpress WPF GridControl or TreeListControl data source — ObservableCollection<T>, Server Mode, Instant Feedback, Virtual Sources, or RealTimeSource — by inspecting the project first. Use when binding GridControl or TreeListControl to data, a database, or REST API, or building a real-time/large-dataset grid. Covers .NET 8+ and 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). A valid DevExpress license is required. Requires the DevExpress Documentation MCP server to be configured — this skill has no bundled fallback for source-type code/namespaces/NuGet package names.
+name: "devexpress-wpf-grid-datasource"
+description: "Selects and implements the right DevExpress WPF GridControl or TreeListControl data source — ObservableCollection, Server Mode, Instant Feedback, Virtual Sources, or RealTimeSource — by inspecting the project first. Use when binding GridControl or TreeListControl to data, a database, or REST API, or building a real-time/large-dataset grid. Covers .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). A valid DevExpress license is required. Requires the DevExpress Documentation MCP server to be configured — this skill has no bundled fallback for source-type code/namespaces/NuGet package names."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: cee8c4ea6d99f54d28bd6996d88e71d7f4e2ffda
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "cee8c4ea6d99f54d28bd6996d88e71d7f4e2ffda"
 ---
 
 # Step 1 — Learn the decision criteria
@@ -56,7 +56,7 @@ Pass nothing else — the agent file supplies all steps, self-checks, and the ou
 - Inspect before asking — never open with a questionnaire.
 - Never invent a DevExpress API name or guess from prior knowledge. Every symbol must come from a `doc-fetch`/`doc-search` result or already-read project code, verbatim — if neither covers it, use Step 6 (`doc-search`) rather than filling the gap yourself.
 - POCO ViewModel prerequisite: `[Command]`-based CRUD (`ValidateRowCommand`/`ValidateRowDeletionCommand`) only produces working commands when the ViewModel is created via `DevExpress.Mvvm.POCO.ViewModelSource.Create(...)`, not a plain `new`. Applies regardless of source family — tell the developer if you can't see the instantiation site.
-- `GridControl`/`TreeListControl` is Windows-only — `.csproj` must target `net8.0-windows` (or earlier) with `<UseWPF>true</UseWPF>`.
+- `GridControl`/`TreeListControl` is Windows-only. An SDK-style .NET project must target a `-windows` TFM (for example, `net10.0-windows`) with `<UseWPF>true</UseWPF>`. A classic .NET Framework project keeps its `TargetFrameworkVersion` (4.6.2+) and needs neither setting.
 - All DevExpress packages in a project must share one version.
 - Preserve existing `using` directives, XAML namespaces, and unrelated controls.
 - Adding `DevExpress.Wpf.Grid.Core` can transitively set `<UseWindowsForms>true</UseWindowsForms>`, which combined with `<ImplicitUsings>enable</ImplicitUsings>` injects a `System.Windows.Forms` global using that collides with `System.Windows.Application` in `App.xaml.cs` (`CS0104`). Fix proactively: `public partial class App : System.Windows.Application`.

@@ -9,6 +9,7 @@ Use this when you need to:
 - Pick between cell, row, interface-based, and attribute-based validation
 - Wire MVVM validation commands (`ValidateCellCommand` / `ValidateRowCommand`)
 - Surface errors with custom messages, icons, and severity levels
+- Hide, resize, or replace cell error icons (`ShowCellValidationError`, `CellValidationErrorTemplateSelector`, v26.2+)
 - Validate existing data on load (not just on user input)
 - Override the default error window or error tooltip
 - Allow / prevent posting an invalid value to the data source
@@ -161,7 +162,69 @@ new ValidationErrorInfo("Error message", ValidationErrorType.None);
 
 - **Cell errors**: error icon inside the cell, tooltip on hover. The icon style depends on `ValidationErrorType` (red ✕ for Critical, yellow ⚠ for Warning, etc.).
 - **Row errors**: error icon to the left of the row, tooltip on hover.
+- **Row indicator**: the Row Indicator Panel (`ShowIndicator="True"`) marks rows with invalid cells by an error icon. `TableView.RowIndicatorValidationErrorBackground` / `TreeListView.RowIndicatorValidationErrorBackground` (v26.1+) paints those indicator cells.
 - **Error window** (rows only): on row commit, a `MessageBox`-style dialog asking "Do you want to correct the value?". Yes → focus the row; No → discard changes (requires `IEditableObject` on the data class for true rollback).
+
+## Customize Cell Error Icons (v26.2+)
+
+`TableView` and `TreeListView` (same property names on both) control the error icon displayed inside cells:
+
+| Property | Type, default | Effect |
+|---|---|---|
+| `ShowCellValidationError` (view) | `bool`, `true` | Show / hide cell error icons in the view. |
+| `ColumnBase.ShowCellValidationError` | `DefaultBoolean`, `Default` | Per-column override; `Default` uses the view value. |
+| `CellValidationErrorTemplateSelector` (view) | `DataTemplateSelector`, `null` | Replaces predefined icons with custom elements based on the error. |
+| `CellValidationErrorSize` (view) | `Size?`, `null` (theme size) | Size of predefined icons. Ignored by custom templates. |
+| `CellValidationErrorMargin` (view) | `Thickness?`, `null` (theme margin) | Margin around predefined icons and custom templates. The cell clips the icon to its bounds. |
+
+Hide error icons in all columns except **Salary**:
+
+```xaml
+<dxg:GridControl ItemsSource="{Binding Employees}">
+    <dxg:GridControl.View>
+        <dxg:TableView ShowCellValidationError="False"/>
+    </dxg:GridControl.View>
+    <dxg:GridColumn FieldName="Name"/>
+    <dxg:GridColumn FieldName="Salary" ShowCellValidationError="True"/>
+</dxg:GridControl>
+```
+
+Enlarge predefined icons: `<dxg:TableView CellValidationErrorSize="20,20" CellValidationErrorMargin="4,0,4,0"/>`.
+
+Custom icon for warnings — the selector receives a `DevExpress.Xpf.Editors.Validation.BaseValidationError` as `item` (it is also the template's data context; use its `ErrorType` and `ErrorContent`). Return `null` to keep the predefined icon:
+
+```csharp
+using System.Windows;
+using System.Windows.Controls;
+using DevExpress.Xpf.Editors.Validation;
+using DevExpress.XtraEditors.DXErrorProvider;
+
+public class ErrorTypeGlyphSelector : DataTemplateSelector {
+    public DataTemplate WarningTemplate { get; set; }
+
+    public override DataTemplate SelectTemplate(object item, DependencyObject container) {
+        if (item is BaseValidationError error && error.ErrorType == ErrorType.Warning)
+            return WarningTemplate;
+        return null;   // predefined icon
+    }
+}
+```
+
+```xaml
+<local:ErrorTypeGlyphSelector x:Key="ErrorTypeGlyphSelector">
+    <local:ErrorTypeGlyphSelector.WarningTemplate>
+        <DataTemplate>
+            <Ellipse Width="10" Height="10" Fill="Orange" ToolTip="{Binding ErrorContent}"/>
+        </DataTemplate>
+    </local:ErrorTypeGlyphSelector.WarningTemplate>
+</local:ErrorTypeGlyphSelector>
+
+<dxg:TableView CellValidationErrorTemplateSelector="{StaticResource ErrorTypeGlyphSelector}"/>
+```
+
+- The settings apply to errors from every source: `ValidateCell` / `ValidateCellCommand`, DataAnnotations, `IDataErrorInfo`, and `IDXDataErrorInfo`.
+- Hiding the icon does not disable validation — users still cannot leave an invalid editor unless `AllowLeaveInvalidEditor="True"`.
+- `CardView` does not support these properties.
 
 ## Customize Row Error Behavior — `InvalidRowExceptionCommand`
 
@@ -381,6 +444,7 @@ Use when you have a form mixing editors inside and outside the grid, and want a 
 | `GridViewBase.ValidateCell` event / `ValidateCellCommand` | `TreeListView.ValidateCell` / `ValidateCellCommand` |
 | `GridViewBase.ValidateRow` event / `ValidateRowCommand` | `TreeListView.ValidateNode` event / **`ValidateNodeCommand`** |
 | `GridViewBase.InvalidRowExceptionCommand` | `TreeListView.InvalidNodeExceptionCommand` (verify exact name) |
+| `TableView.ShowCellValidationError`, `CellValidationErrorTemplateSelector`, `CellValidationErrorSize`, `CellValidationErrorMargin` (v26.2+) | `TreeListView` properties with the same names |
 | `IDXDataErrorInfo`, `IDataErrorInfo`, DataAnnotations | identical |
 
 The naming switches from "Row" to "Node" for tree-list. Source: `row-validation.md` table at lines 23-35.

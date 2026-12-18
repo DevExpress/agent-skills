@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-editors
+name: "devexpress-winforms-editors"
 description: "DevExpress WinForms Editors suite — every editor under DevExpress.XtraEditors: the BaseEdit hierarchy (TextEdit, ButtonEdit, MemoEdit, ComboBoxEdit, ImageComboBoxEdit, CheckedComboBoxEdit, LookUpEdit, GridLookUpEdit, SearchLookUpEdit, TreeListLookUpEdit, SpinEdit, DateEdit, TimeEdit, TimeSpanEdit, CalcEdit, ColorEdit, ColorPickEdit, CheckEdit, ToggleSwitch, PictureEdit, ProgressBarControl, RadioGroup, RatingControl, TokenEdit, TrackBarControl) plus non-BaseEdit controls (LabelControl, SimpleButton, DropDownButton, ListBoxControl, CheckedListBoxControl). Covers EditValue binding, the RepositoryItem and live-editor pattern, input masks (DateTime, Numeric, RegEx, Simple, TimeSpan, MaskSettings.Configure, EditMask attributes, UseMaskAsDisplayFormat), and editor buttons (EditorButton, ButtonPredefines, Properties.Buttons, ButtonClick, SVG/raster glyphs, TextEditStyle). Use for any standalone WinForms editor, value formatting, mask validation, or ButtonEdit customization."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. Primary NuGet package — `DevExpress.Win.Navigation` (ships `DevExpress.XtraEditors.v*.dll`, `DevExpress.Utils.v*.dll`, all editor classes and repository items). Lookup-with-grid editors additionally require `DevExpress.Win.Grid`; tree-list lookups require `DevExpress.Win.TreeList`. Path-picker / browse dialogs require `DevExpress.Win.Dialogs`. DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. Primary NuGet package — `DevExpress.Win.Navigation` (`DevExpress.XtraEditors.v*.dll`, `DevExpress.Utils.v*.dll`, all editors and repository items). Grid lookups need `DevExpress.Win.Grid`; tree-list lookups, `DevExpress.Win.TreeList`; browse dialogs, `DevExpress.Win.Dialogs`. From nuget.org or the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Data Editors
@@ -69,7 +69,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to: install the right NuGet package, understand the `BaseEdit` / `BaseControl` hierarchy at a glance, choose between standalone vs embedded use, and set the focused/leaving behavior (`EnterMoveNextControl`).
 
 ### Editor Variants (BaseEdit Descendants)

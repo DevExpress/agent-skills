@@ -92,7 +92,7 @@ public class DataPoint {
 //         </dxc:SecondaryAxisY2D.Title>
 //       </dxc:SecondaryAxisY2D>
 //     </dxc:XYDiagram2D.SecondaryAxesY>
-//     <dxc:BarSideBySideSeries2D .../>
+//     <dxc:BarSideBySideSeries2D ... />
 //     <dxc:LineSeries2D ... AxisY="{Binding ElementName=axisPercent}"/>
 //   </dxc:XYDiagram2D>
 // ------------------------------------------------------------------

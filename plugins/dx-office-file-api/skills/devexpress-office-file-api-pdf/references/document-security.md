@@ -8,6 +8,7 @@ Use this when you need to:
 - Protect a PDF with a user password (prevents unauthorized opening)
 - Protect a PDF with an owner password and restrict permissions (printing, copying, editing)
 - Apply a digital signature using a PFX/PKCS#12 certificate file
+- Certify a document (signature that allows no changes, or only form filling)
 - Apply a PAdES-BES signature with OCSP and CRL validation
 - Add a timestamp to a signature (TSA server)
 - Sign with a document-level timestamp
@@ -45,9 +46,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
     processor.LoadDocument("input.pdf");
 
-    PdfEncryptionOptions encryption = new PdfEncryptionOptions(
-        ownerPassword: "OwnerSecret123",
-        userPassword: "UserSecret456");
+    PdfEncryptionOptions encryption = new PdfEncryptionOptions();
+    encryption.OwnerPasswordString = "OwnerSecret123";
+    encryption.UserPasswordString = "UserSecret456";
 
     // Specify the encryption algorithm (AES-256 recommended)
     encryption.Algorithm = PdfEncryptionAlgorithm.AES256;
@@ -88,8 +89,8 @@ using (PdfDocumentSigner signer = new PdfDocumentSigner("input.pdf"))
 {
     // Create a PKCS#7 signer from a PFX file
     Pkcs7Signer pkcs7 = new Pkcs7Signer(
-        certificatePath: "certificate.pfx",
-        password: "cert_password",
+        fileName: "YOUR_CERTIFICATE.pfx",
+        password: "YOUR_CERTIFICATE_PASSWORD",
         hashAlgorithm: HashAlgorithmType.SHA256);
 
     // Define the signature field location
@@ -107,12 +108,28 @@ using (PdfDocumentSigner signer = new PdfDocumentSigner("input.pdf"))
 }
 ```
 
+### Certify a Document
+
+A certification signature tells viewers which changes are allowed after signing. Set `CertificationLevel` on the builder; without it the signature is an ordinary approval signature.
+
+```csharp
+var signatureBuilder = new PdfSignatureBuilder(pkcs7, fieldInfo)
+{
+    Name = "John Doe",
+    Reason = "Final version",
+    CertificationLevel = PdfCertificationLevel.NoChangesAllowed  // or FillForms, FillFormsAndAnnotate
+};
+signer.SaveDocument("certified.pdf", signatureBuilder);
+```
+
+A document can have only one certification signature, and it must be the first signature.
+
 ### Sign with an Existing Signature Field
 
 ```csharp
 using (PdfDocumentSigner signer = new PdfDocumentSigner("form_with_sigfield.pdf"))
 {
-    Pkcs7Signer pkcs7 = new Pkcs7Signer("cert.pfx", "password", HashAlgorithmType.SHA256);
+    Pkcs7Signer pkcs7 = new Pkcs7Signer("YOUR_CERTIFICATE.pfx", "YOUR_CERTIFICATE_PASSWORD", HashAlgorithmType.SHA256);
 
     // Reference an existing field by name
     var signatureBuilder = new PdfSignatureBuilder(pkcs7, "ExistingSignatureField");
@@ -136,7 +153,7 @@ using (PdfDocumentSigner signer = new PdfDocumentSigner("input.pdf"))
         HashAlgorithmType.SHA256);
 
     Pkcs7Signer pkcs7 = new Pkcs7Signer(
-        "testcert.pfx", "123",
+        "YOUR_CERTIFICATE.pfx", "YOUR_CERTIFICATE_PASSWORD",
         HashAlgorithmType.SHA256,
         tsaClient, ocspClient, crlClient,
         PdfSignatureProfile.PAdES_BES);
@@ -153,8 +170,10 @@ using (PdfDocumentSigner signer = new PdfDocumentSigner("input.pdf"))
 ### Add a Signature Timestamp (TSA)
 
 ```csharp
+using DevExpress.Office.Tsp; // TsaClient
+
 Pkcs7Signer pkcs7 = new Pkcs7Signer(
-    "cert.pfx", "password",
+    "YOUR_CERTIFICATE.pfx", "YOUR_CERTIFICATE_PASSWORD",
     HashAlgorithmType.SHA256,
     new TsaClient(new Uri("https://tsa.example.com"), HashAlgorithmType.SHA256));
 ```
@@ -167,7 +186,7 @@ Pass the `TsaClient` as the fourth argument to `Pkcs7Signer`. The timestamp is e
 var appearance = new PdfSignatureAppearance();
 // Set a custom image (left side of signature panel)
 appearance.SetImageData(File.ReadAllBytes("signature_image.png"));
-appearance.AppearanceType = PdfSignatureAppearanceType.ImageAndDetails;
+appearance.AppearanceType = PdfSignatureAppearanceType.Image; // Image on the left, details on the right
 
 signatureBuilder.SetSignatureAppearance(appearance);
 ```
@@ -181,7 +200,7 @@ using (PdfDocumentSigner signer = new PdfDocumentSigner("signed.pdf"))
     signer.ClearSignatureField("MainSignature");
 
     // Apply new signature
-    Pkcs7Signer newPkcs7 = new Pkcs7Signer("newcert.pfx", "pass", HashAlgorithmType.SHA256);
+    Pkcs7Signer newPkcs7 = new Pkcs7Signer("YOUR_NEW_CERTIFICATE.pfx", "YOUR_CERTIFICATE_PASSWORD", HashAlgorithmType.SHA256);
     var newBuilder = new PdfSignatureBuilder(newPkcs7, "MainSignature");
     signer.SaveDocument("re_signed.pdf", newBuilder);
 }
@@ -190,21 +209,23 @@ using (PdfDocumentSigner signer = new PdfDocumentSigner("signed.pdf"))
 ### Validate an Existing Signature
 
 ```csharp
-using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
-{
-    processor.LoadDocument("signed.pdf");
+using DevExpress.Pdf;
 
-    // Access signatures via the document model
-    foreach (var page in processor.Document.Pages)
+using (PdfDocumentSigner signer = new PdfDocumentSigner("signed.pdf"))
+{
+    foreach (PdfSignatureInfo info in signer.GetSignatureInfo())
     {
-        // Use PdfPkcs7Signature to verify — obtain via form field facade
+        PdfPkcs7Signature signature = signer.GetPdfPkcs7Signature(info.FieldName);
+
+        // True if the signed content has not changed since signing
+        bool isValid = signature.VerifySignature();
+        Console.WriteLine($"{info.FieldName}: signed by {info.SignerName} " +
+            $"at {info.SigningTime}, valid = {isValid}");
     }
 }
-// For detailed signature validation, use the DevExpress documentation MCP
-// or search for PdfPkcs7Signature in the DevExpress docs.
 ```
 
-> **Note**: Detailed signature validation uses `PdfPkcs7Signature` class methods. Use the DxDocs MCP server (`devexpress_docs_get_content`) with the "Validate Signature" article URL for the exact code pattern, or consult: https://docs.devexpress.com/OfficeFileAPI/404728
+`VerifySignature()` checks the signature itself, not whether the certificate is trusted. To check the certificate's revocation status, use `PdfPkcs7Signature.CheckCertificateRevocation`. For timestamps, use `GetTimeStampDate()` and `VerifyTimeStamp()`. See https://docs.devexpress.com/OfficeFileAPI/404728 for the full validation workflow.
 
 ### Deferred/External Signing (Azure Key Vault, Hardware Tokens)
 
@@ -218,18 +239,20 @@ using (PdfDocumentSigner signer = new PdfDocumentSigner("input.pdf"))
     var fieldInfo = new PdfSignatureFieldInfo(1) { Name = "DeferredSig" };
     fieldInfo.SignatureBounds = new PdfRectangle(10, 10, 200, 80);
 
-    var deferredBuilder = new PdfDeferredSignatureBuilder(fieldInfo,
-        new ExternalSignerInfo(HashAlgorithmType.SHA256));
+    // Reserve 8 KB in the file for the PKCS#7 signature
+    var signerInfo = new ExternalSignerInfo(PdfSignatureType.Pkcs7, 8192, HashAlgorithmType.SHA256);
+    var deferredBuilder = new PdfDeferredSignatureBuilder(signerInfo, fieldInfo);
 
     // Get the document hash for external signing
     PdfDeferredSigner deferredSigner = signer.SignDeferred(deferredBuilder);
-    byte[] documentHash = deferredSigner.Hash;
+    byte[] documentHash = deferredSigner.HashValue;
 
     // --- Sign documentHash externally (Azure Key Vault, HSM, etc.) ---
+    // Must return a PKCS#7 (CMS) signature that fits in the reserved size
     byte[] signatureBytes = SignExternally(documentHash); // your implementation
 
     // Embed the signature and save
-    deferredSigner.Sign(signatureBytes, "output.pdf");
+    deferredSigner.Sign("output.pdf", signatureBytes);
 }
 ```
 

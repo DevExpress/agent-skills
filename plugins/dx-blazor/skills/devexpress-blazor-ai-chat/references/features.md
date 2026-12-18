@@ -8,6 +8,8 @@
 - Configuring Markdown rendering
 - Handling message events
 - Understanding available `IAIChat` methods
+- Implementing tool calling
+- Handling untrusted content and prompt injection
 
 ## Prompt Suggestions
 
@@ -116,13 +118,7 @@ Enable the file upload button and configure validation rules:
 
 ## Markdown Rendering
 
-By default, AI responses are displayed as plain text. To render Markdown (headers, bold, code blocks, lists):
-
-```razor
-<DxAIChat ResponseContentFormat="ResponseContentFormat.Markdown" />
-```
-
-When using Markdown, sanitize the output if you render it as HTML to prevent XSS attacks:
+By default, AI responses are displayed as plain text. To render Markdown (headers, bold, code blocks, lists), set `ResponseContentFormat` to `Markdown` **and** add a `MessageContentTemplate` that converts Markdown to HTML and sanitizes it. The property alone shows the Markdown as raw text (`**`, `#`). See [Rich Formatted Chat Responses](https://docs.devexpress.com/Blazor/405971).
 
 ```razor
 @using Markdig
@@ -144,7 +140,7 @@ When using Markdown, sanitize the output if you render it as HTML to prevent XSS
 }
 ```
 
-> Requires `Markdig` and `HtmlSanitizer` NuGet packages.
+> Requires `Markdig` and `HtmlSanitizer` NuGet packages. Blazor does not encode `MarkupString`: without `Sanitize`, HTML in a response (or in a user message the template renders) runs in the page.
 
 ## Custom Message Template
 
@@ -153,14 +149,14 @@ Use `MessageContentTemplate` to completely customize how messages are rendered:
 ```razor
 <DxAIChat>
     <MessageContentTemplate>
-        <div class="my-message @(context.Role == Microsoft.Extensions.AI.ChatRole.User ? "user" : "ai")">
+        <div class="my-message @(context.Role == ChatMessageRole.User ? "user" : "ai")">
             @context.Text
         </div>
     </MessageContentTemplate>
 </DxAIChat>
 ```
 
-The template context is a `BlazorChatMessage` with `Text` and `Role` properties.
+The template context is a `BlazorChatMessage` with `Text` and `Role` properties. `Role` is a `ChatMessageRole` (`User`, `Assistant`, `System`, `Tool`, `Error`) from `DevExpress.AIIntegration.Blazor.Chat` — compare it with `ChatMessageRole` values, not `Microsoft.Extensions.AI.ChatRole`.
 
 ## IAIChat Methods
 
@@ -182,8 +178,8 @@ Handle `MessageSending` to intercept user messages before they reach the AI serv
 
 @code {
     async Task OnMessageSending(MessageSendingEventArgs args) {
-        // Read the user's message text
-        Console.WriteLine(args.Text);
+        // Read the user's message text; log metadata, not the text itself
+        Console.WriteLine($"User message: {args.Text.Length} characters");
 
         // Append a hidden system instruction before sending
         await args.Chat.AppendMessageAsync(
@@ -206,13 +202,13 @@ Handle `ResponseReceived` to process AI responses after they arrive:
 
 @code {
     void OnResponseReceived(ResponseReceivedEventArgs args) {
-        // Log the response or inspect tool-call records
-        Console.WriteLine($"AI replied: {args.Message.Text}");
+        // Log metadata or inspect tool-call records; avoid logging the full response text
+        Console.WriteLine($"AI replied: {args.Message?.Text?.Length ?? 0} characters");
     }
 }
 ```
 
-> **Timing**: When `UseStreaming="true"` (default), this event fires after the full streamed response is assembled. When `UseStreaming="false"`, it fires before the message appears in the chat.
+> **Timing**: When `UseStreaming="true"`, this event fires after the full streamed response is assembled. When `UseStreaming="false"` (default), it fires before the message appears in the chat.
 
 ## Manual Message Processing (via @ref)
 
@@ -251,8 +247,11 @@ Persist conversation history across page navigations using `SaveMessages` and `L
     IEnumerable<BlazorChatMessage> savedHistory = Array.Empty<BlazorChatMessage>();
 
     async Task ChatInitialized(IAIChat iChat) {
-        // Restore saved history on load
-        iChat.LoadMessages(savedHistory);
+        // Restore only user and assistant messages: a stored System message
+        // would act as a hidden instruction to the model
+        iChat.LoadMessages(savedHistory.Where(m =>
+            m.Role == ChatMessageRole.User ||
+            m.Role == ChatMessageRole.Assistant));
     }
 
     void SaveHistory() {
@@ -261,6 +260,8 @@ Persist conversation history across page navigations using `SaveMessages` and `L
     }
 }
 ```
+
+> Keep saved conversations on the server (for example, per signed-in user). The user can edit browser storage such as `localStorage`.
 
 ## Chat Appearance
 
@@ -306,3 +307,17 @@ Use `Resources` to provide named documents or data that users can optionally att
 ```
 
 When at least one resource is defined, the chat input shows a picker. Users select which resources to attach to each message for contextual grounding.
+
+## Tool Calling
+
+Complete page with `Program.cs` setup: 📄 [../examples/tool-calling.razor](../examples/tool-calling.razor). API details: [AI Tool Calling](https://docs.devexpress.com/Blazor/405972).
+
+- Expose only the tools the scenario needs, and check the current user's permissions inside each tool — the model picks the arguments.
+- Tools that change data, send messages, or call external systems must run only after the user confirms the call: see the [AI Tool Approval demo](https://demos.devexpress.com/blazor/AI/Chat#ToolApproval) and the [Tool Call Confirmation example](https://github.com/DevExpress-Examples/blazor-ai-chat-confirm-tool-calls).
+
+## Untrusted Content and Prompt Injection
+
+For background on indirect prompt injection and the built-in protection in DevExpress text-based AI-powered extensions, see [Prompt Injection Protection in AI Extensions](https://docs.devexpress.com/GeneralInformation/405921). In `DxAIChat`, the conversation, attachments, `Resources`, saved history, and tool results come from your app, so also apply these rules:
+
+- Keep secrets, keys, and internal data out of the system prompt — a user can ask the model to repeat it.
+- Enforce permissions in code (tools, APIs, data access); the system prompt alone does not block an action.

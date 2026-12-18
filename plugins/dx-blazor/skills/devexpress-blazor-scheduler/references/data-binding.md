@@ -8,8 +8,8 @@ When you need to: connect your appointment data model to the scheduler; load app
 
 | Mapping Property | Expected Data Type | Description |
 |---|---|---|
-| `Id` | any | Unique identifier for the appointment |
-| `Type` | `int` | Appointment type: `0`=regular, `1`=recurring pattern, `2`=occurrence, `3`=exception |
+| `Id` | any | Unique identifier for the appointment. Optional: documented samples omit it; map it when you need to identify appointments |
+| `Type` | `int` | Appointment type: `0`=one-time, `1`=pattern, `2`=occurrence, `3`=changed occurrence, `4`=deleted occurrence. Map it together with `RecurrenceInfo` for recurring appointments |
 | `Start` | `DateTime` | Appointment start |
 | `End` | `DateTime` | Appointment end |
 | `Subject` | `string` | Appointment title shown in the UI |
@@ -29,21 +29,27 @@ public class AppointmentData {
     public int AppointmentType { get; set; }    // 0 = regular
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
-    public string Caption { get; set; }
-    public string Description { get; set; }
-    public string Location { get; set; }
+    public string? Caption { get; set; }
+    public string? Description { get; set; }
+    public string? Location { get; set; }
     public bool AllDay { get; set; }
     public int Label { get; set; }              // optional — label color
     public int Status { get; set; }             // optional — busy/free
-    public string Recurrence { get; set; }      // optional — recurrence rule XML
+    public string? Recurrence { get; set; }     // optional — recurrence rule XML
 }
 ```
+
+> **The appointment class needs a public parameterless constructor.** The Scheduler creates new appointment objects itself (for example, when a user creates an appointment), so a class without one fails at runtime with `ArgumentException: Type '...' does not have a default constructor`. A positional `record` without an explicit parameterless constructor does not qualify. Use a class with settable properties, or add `public MyAppointment() { }` (for a record, `public MyAppointment() : this(default, default, ...) { }`).
+
+### Immutable records
+
+If the user requires an immutable `record`, say that immutability is not preserved: with an added parameterless constructor the Scheduler still writes edits into the existing instance through the property setters (reflection bypasses `init`). A fully immutable design needs a mutable adapter class bound to the Scheduler plus `AppointmentInserted` / `AppointmentUpdated` / `AppointmentRemoved` handlers that replace records (`with { ... }`) in the page's own list; mention the extra complexity and let the user choose.
 
 ## Full DataStorage Configuration
 
 ```razor
 @code {
-    DxSchedulerDataStorage DataStorage;
+    DxSchedulerDataStorage DataStorage = null!;
 
     protected override void OnInitialized() {
         DataStorage = new DxSchedulerDataStorage {
@@ -76,7 +82,7 @@ public class AppointmentData {
 </DxScheduler>
 
 @code {
-    DxSchedulerDataStorage DataStorage;
+    DxSchedulerDataStorage DataStorage = null!;
 
     protected override async Task OnInitializedAsync() {
         var appointments = await AppointmentService.GetAppointmentsAsync();

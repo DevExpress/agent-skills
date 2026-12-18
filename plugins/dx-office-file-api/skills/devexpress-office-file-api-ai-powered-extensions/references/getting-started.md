@@ -6,7 +6,7 @@ This guide walks you through setting up the DevExpress AI-Powered Extensions, re
 
 Use this when you need to:
 - Install all required NuGet packages for Azure OpenAI, OpenAI, Ollama, or another provider
-- Understand what runtime is required (.NET 8 or .NET Framework 4.7.2)
+- Understand what runtime is required (.NET 10+ or .NET Framework 4.7.2+)
 - Register an `IChatClient` and create the `AIExtensionsContainerDefault`
 - Create the `IAIDocProcessingService` in a console app or ASP.NET Core / Blazor app
 - Run your first proofread or translate operation
@@ -14,10 +14,12 @@ Use this when you need to:
 
 ## System Requirements
 
-- **.NET 8.0+** or **.NET Framework 4.7.2** (earlier .NET Framework versions are not supported)
-- Visual Studio 2022+ or JetBrains Rider
+- **.NET 10+** or **.NET Framework 4.7.2+** (earlier .NET Framework versions are not supported)
+- Visual Studio 2026+ or JetBrains Rider
 - An active Universal Subscription or Office File API Subscription
 - An AI provider account/endpoint (see provider options below)
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Step 1: Install NuGet Packages
 
@@ -167,6 +169,9 @@ var app = builder.Build();
 Then inject `IAIDocProcessingService` into your controllers or Razor components:
 
 ```csharp
+using DevExpress.AIIntegration.Docs; // IAIDocProcessingService
+using Microsoft.AspNetCore.Mvc;      // ControllerBase
+
 public class MyDocumentController : ControllerBase
 {
     private readonly IAIDocProcessingService _docService;
@@ -243,7 +248,7 @@ using (var wordProcessor = new RichEditDocumentServer())
 
 ## Notes on Async Patterns and Culture Codes
 
-**All AI operations are async.** Every method on `IAIDocProcessingService` returns a `Task` or `Task<string>`. Always `await` them in an `async` method. For console apps on .NET 8, use a top-level `await` or mark `Main` as `async Task`.
+**All AI operations are async.** Every method on `IAIDocProcessingService` returns a `Task` or `Task<string>`. Always `await` them in an `async` method. For console apps on .NET 10, use a top-level `await` or mark `Main` as `async Task`.
 
 **CancellationToken**: All methods accept an optional `CancellationToken` as the last parameter. Pass one to support graceful cancellation in long-running operations:
 

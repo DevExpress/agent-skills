@@ -13,6 +13,7 @@
 @page "/toolbar-split-dropdown"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <PageTitle>Toolbar — Split Drop-Down Buttons</PageTitle>
 <h1>Toolbar — Split Drop-Down Buttons</h1>
@@ -25,7 +26,7 @@
               - Right area → opens the drop-down with sub-items
         -->
         <DxToolbarItem Text="Paste"
-                       IconCssClass="oi oi-clipboard"
+                       IconUrl="@Icons.Clipboard"
                        SplitDropDownButton="true"
                        Click="@(_ => Log("Paste"))">
             <Items>
@@ -46,7 +47,7 @@
 
         <!-- Another split button for Save actions -->
         <DxToolbarItem Text="Save"
-                       IconCssClass="oi oi-cloud-upload"
+                       IconUrl="@Icons.Save"
                        SplitDropDownButton="true"
                        Click="@(_ => Log("Save"))">
             <Items>

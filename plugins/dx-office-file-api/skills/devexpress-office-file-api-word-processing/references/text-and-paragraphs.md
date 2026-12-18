@@ -18,7 +18,7 @@ Use this when you need to:
 
 | Class/Interface | Purpose |
 |----------------|---------|
-| `Document` | Root document object; implements `ISubDocument` |
+| `Document` | Root document object; implements `SubDocument` |
 | `Paragraph` | A single paragraph; has `Range`, `Style`, and index in `Document.Paragraphs` |
 | `ParagraphCollection` | Zero-indexed collection; use `Append()` to add paragraphs |
 | `CharacterProperties` | Character format session object (font, size, color, bold, italic, etc.) |
@@ -48,9 +48,26 @@ using (var server = new RichEditDocumentServer())
     DocumentPosition pos = doc.Paragraphs[0].Range.Start;
     doc.InsertText(pos, "Prefix: ");
 
+    // Insert a new paragraph after the first one (there is no Document.InsertParagraph).
+    // Do not use the Paragraph that Insert returns: it can be the new paragraph or the next one.
+    int newIndex = doc.Paragraphs[0].Index + 1;
+    doc.Paragraphs.Insert(doc.Paragraphs[0].Range.End);
+    Paragraph inserted = doc.Paragraphs[newIndex];
+    // The new paragraph copies the style and paragraph properties of the paragraph it splits.
+    // Setting Style does not clear direct properties such as PageBreakBefore.
+    inserted.Style = doc.ParagraphStyles["Normal"];
+    inserted.PageBreakBefore = false;
+    doc.InsertText(inserted.Range.Start, "Inserted paragraph");
+
     server.SaveDocument("output.docx", DocumentFormat.Docx);
 }
 ```
+
+`Paragraphs.Insert(position)` splits the paragraph at the position. The new empty paragraph comes first and copies that paragraph's style and properties:
+- Before paragraph `k`: `Insert(Paragraphs[k].Range.Start)`. The new paragraph is `Paragraphs[k]`. Before a heading, it is a heading too, with the heading's "page break before".
+- After paragraph `k`: `Insert(Paragraphs[k].Range.End)`. The new paragraph is `Paragraphs[k + 1]`, a copy of the paragraph that followed `k`.
+
+`DocumentPosition` is not an `int`. Convert with `position.ToInt()`, and create a position from an offset with `doc.CreatePosition(offset)`.
 
 ## Character Formatting
 
@@ -72,7 +89,7 @@ cp.Bold = true;
 cp.ForeColor = Color.DarkBlue;
 cp.Italic = false;
 cp.Underline = UnderlineType.Single;
-cp.StrikeoutType = StrikeoutType.None;
+cp.Strikeout = StrikeoutType.None;
 
 doc.EndUpdateCharacters(cp);
 ```
@@ -88,7 +105,7 @@ doc.EndUpdateCharacters(cp);
 | `ForeColor` | `Color` | Text color |
 | `BackColor` | `Color` | Text highlight/background color |
 | `Underline` | `UnderlineType` | Underline style (None, Single, Double, etc.) |
-| `StrikeoutType` | `StrikeoutType` | Strikethrough (None, Single, Double) |
+| `Strikeout` | `StrikeoutType` | Strikethrough (None, Single, Double) |
 | `Subscript` / `Superscript` | `bool` | Subscript or superscript |
 | `AllCaps` | `bool` | Display all characters in capitals |
 | `SmallCaps` | `bool` | Display lowercase as small capitals |
@@ -150,7 +167,7 @@ doc.DefaultParagraphProperties.Alignment = ParagraphAlignment.Justify;
 
 ## Document Styles
 
-`RichEditDocumentServer` has no predefined styles in a new blank document. Load a template or create styles manually. When loading an existing document, its styles are available via `Document.ParagraphStyles` and `Document.CharacterStyles`.
+A new blank document has only the "Normal" paragraph style. Load a template or create styles manually. When loading an existing document, its styles are available via `Document.ParagraphStyles` and `Document.CharacterStyles`.
 
 ### Create and Apply a Paragraph Style
 
@@ -173,6 +190,11 @@ doc.EndUpdate();
 // Apply to paragraph
 doc.Paragraphs[0].Style = titleStyle;
 ```
+
+- A blank document has only "Normal": `doc.ParagraphStyles["Heading 1"]` is null, and assigning it throws `ArgumentException`. Create the heading styles you use (name them "Heading 1", "Heading 2", ... so Word and a `TOC` field recognize them).
+- `OutlineLevel` is 1-based: `OutlineLevel = 1` is heading level 1.
+- A paragraph added after a heading (`Paragraphs.Append()`, or a paragraph break inside it) takes the heading's style. Set `Style = doc.ParagraphStyles["Normal"]` on the body paragraphs.
+- Do not keep a `Paragraph` object for the last paragraph across `Paragraphs.Append()`: it moves to the new last paragraph. For example, `title = doc.Paragraphs[0]` in a new document, then `Append()` three times, then `title.Style = heading1` styles the last paragraph, not the title. Set the style before you append, or get the paragraph again by index (`doc.Paragraphs[0].Style = heading1`).
 
 ### Apply an Existing Style (from a Loaded Document)
 
@@ -232,9 +254,30 @@ doc.EndUpdateCharacters(cp);
 
 ## Lists
 
-Lists use `ListLevelProperties` accessed through paragraph numbering. Refer to the DevExpress documentation for detailed list API — the pattern uses `Document.AbstractNumberingLists` and `Document.NumberingLists`.
+A list is a numbering definition (`AbstractNumberingList`) plus a numbering list that uses it. A blank document has no list styles, so build the list:
 
-Common shortcut — apply built-in list styles via paragraph style:
+```csharp
+using DevExpress.Office.Utils;
+
+AbstractNumberingList bulletDefinition = doc.AbstractNumberingLists.Add();
+bulletDefinition.NumberingType = NumberingType.Bullet;
+ListLevel level = bulletDefinition.Levels[0];
+level.DisplayFormatString = "•"; // bullet character
+level.ParagraphProperties.LeftIndent = Units.InchesToDocumentsF(0.25f);
+level.ParagraphProperties.FirstLineIndentType = ParagraphFirstLineIndent.Hanging;
+level.ParagraphProperties.FirstLineIndent = Units.InchesToDocumentsF(0.25f);
+NumberingList bullets = doc.NumberingLists.Add(bulletDefinition.Index);
+
+foreach (string text in new[] { "First point", "Second point" })
+{
+    Paragraph item = doc.Paragraphs.Append();
+    doc.InsertText(item.Range.Start, text);
+    item.ListIndex = bullets.Index;
+    item.ListLevel = 0;
+}
+```
+
+Shortcut when the document already has the built-in list styles:
 
 ```csharp
 // If the document was loaded with built-in styles:
@@ -252,6 +295,18 @@ if (found.Length > 0)
     Hyperlink link = doc.Hyperlinks.Create(found[0]);
     link.NavigateUri = "https://www.devexpress.com";
     link.ToolTip = "DevExpress website";
+}
+```
+
+`Hyperlinks.Create` inserts a `HYPERLINK` field code before the text, so every position after it moves. Offsets or `DocumentRange`s computed before the call point to the wrong text afterward. To link several ranges, create the links from the last range to the first, or find each range again after the previous link:
+
+```csharp
+// Link each contents line to its chapter bookmark, last line first
+for (int i = chapterNames.Count - 1; i >= 0; i--)
+{
+    Paragraph line = doc.Paragraphs[firstContentsIndex + i];
+    DocumentRange text = doc.CreateRange(line.Range.Start, line.Range.Length - 1); // without the paragraph mark
+    doc.Hyperlinks.Create(text).Anchor = chapterNames[i];
 }
 ```
 
@@ -276,8 +331,28 @@ if (targetRanges.Length > 0)
 ```csharp
 // Insert a comment on the first paragraph
 DocumentRange commentRange = doc.Paragraphs[0].Range;
-doc.Comments.Create(commentRange, "ReviewerName", "This paragraph needs revision.");
+Comment comment = doc.Comments.Create(commentRange, "ReviewerName", DateTime.Now);
+
+// Comment text is a separate sub-document
+SubDocument commentDoc = comment.BeginUpdate();
+commentDoc.AppendText("This paragraph needs revision.");
+comment.EndUpdate(commentDoc);
+
+// Read the comments (Comment has Author, Date, Name, Range and ParentComment, but no text property)
+foreach (Comment c in doc.Comments)
+{
+    SubDocument body = c.BeginUpdate();
+    string text = body.GetText(body.Range);
+    c.EndUpdate(body);
+    Console.WriteLine($"{c.Author}: {text.Trim()} (on \"{doc.GetText(c.Range)}\")");
+}
+
+// Delete all comments (iterate backwards)
+for (int i = doc.Comments.Count - 1; i >= 0; i--)
+    doc.Comments.Remove(doc.Comments[i]);
 ```
+
+To keep the comments in the document but leave them out of a PDF, set `server.Options.Comments.Visibility = RichEditCommentVisibility.Hidden` (see [export.md](export.md)).
 
 ## Troubleshooting
 

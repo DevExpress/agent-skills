@@ -1,17 +1,9 @@
 ---
-name: devextreme-theming
-description: >
-  Apply, customize, and switch DevExtreme themes (Generic, Material, Fluent) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Covers
-  predefined theme CSS import, ThemeBuilder UI and CLI, SCSS variables, custom CSS overrides,
-  color swatches, and runtime theme switching.
-  Use when someone asks about theme setup, dark mode, light mode, theme switching, color swatches,
-  applying a theme, changing colors/branding, or any scenario involving DevExtreme theming.
-  Trigger phrases: "DevExtreme theme", "dark mode", "light mode", "theme switch", "theme switcher",
-  "toggle theme", "color swatch", "generate a swatch", "apply a swatch", "ThemeBuilder", "custom theme",
-  "brand colors", "runtime theme switching", "change theme at runtime".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-theming"
+description: "Apply, customize, and switch DevExtreme themes (Generic, Material, Fluent, Fluent Next) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Covers predefined theme CSS import, Fluent Next accent colors and Design System variables, ThemeBuilder UI and CLI, SCSS variables, custom CSS overrides, color swatches, and runtime theme switching. Use when someone asks about theme setup, dark mode, light mode, theme switching, color swatches, applying a theme, changing colors/branding, or any scenario involving DevExtreme theming. Trigger phrases: \"DevExtreme theme\", \"dark mode\", \"light mode\", \"theme switch\", \"theme switcher\", \"toggle theme\", \"accent color\", \"Fluent Next\", \"color swatch\", \"generate a swatch\", \"apply a swatch\", \"ThemeBuilder\", \"custom theme\", \"brand colors\", \"runtime theme switching\", \"change theme at runtime\"."
+compatibility: "DevExtreme 26.1+ (Fluent Next themes: 26.2+). Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -30,12 +22,16 @@ metadata:
 
 ## Before You Start
 
+For initial installation or dependency repair, use
+devextreme-app-setup. Return here for theme
+customization and switching in an installed application.
+
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use DevExtreme theme CSS imports and `themes.current()` from `devextreme/ui/themes` for runtime switching. Never manually swap CSS classes on `document.body`, use Bootstrap, Ant Design, Material UI, or any other theming system. For scoped section overrides, use `.dx-swatch-*` wrapper classes — do not edit DevExtreme's internal CSS files directly.**
+> This skill covers DevExtreme theming. Switch themes at runtime with DevExtreme theme CSS imports and `themes.current()` from `devextreme/ui/themes`; do not swap CSS classes on `document.body` by hand. The exception is Fluent Next (26.2+): toggle light and dark with the `dx-theme-mode-*` classes on `<html>`, as [references/fluent-next.md](references/fluent-next.md) describes. For scoped section overrides, use `.dx-swatch-*` wrapper classes — do not edit DevExtreme's internal CSS files directly.
 
 1. **Which framework?** Angular, React, Vue, jQuery, or ASP.NET Core Controls?
-2. **Predefined theme or custom?** A stock Generic/Material/Fluent theme, or a custom palette/swatch built with ThemeBuilder?
+2. **Predefined theme or custom?** A stock Generic/Material/Fluent/Fluent Next theme, or a custom palette/swatch built with ThemeBuilder?
 3. **Build-time CSS or runtime switching?** A single fixed theme (CSS import) vs. letting the user toggle themes/swatches while the app is running?
 
 Skip the framework question if the request or project already identifies the framework. If the reply leaves it unresolved, re-ask once with the list: Angular, React, Vue, jQuery, or ASP.NET Core Controls. If it remains unresolved, default to React + Vite + TypeScript and state that assumption.
@@ -63,6 +59,7 @@ DevExtreme Theme Pipeline
 | Generic | `generic.light`, `generic.dark`, `generic.contrast`, `generic.carmine`, etc. | Also compact variants: `generic.light.compact` |
 | Material Design | `material.blue.light`, `material.blue.dark`, `material.teal.light`, etc. | Color + mode segments |
 | Fluent | `fluent.blue.light`, `fluent.blue.dark`, etc. | Requires icon archive when exporting |
+| Fluent Next (26.2+) | CSS files such as `dx.fluent-next.blue.light.css` | Accent colors, Design System variables, light/dark mode classes. See [references/fluent-next.md](references/fluent-next.md) |
 
 **CSS file name pattern:** `dx.[theme-family].[color-variant].css`  
 Examples: `dx.light.css`, `dx.dark.css`, `dx.material.blue.light.css`, `dx.fluent.blue.light.css`
@@ -76,6 +73,7 @@ Examples: `dx.light.css`, `dx.dark.css`, `dx.material.blue.light.css`, `dx.fluen
 | Topic | Reference File |
 |---|---|
 | Predefined themes — applying and CSS file names | [references/predefined-themes.md](references/predefined-themes.md) |
+| Fluent Next (26.2+) — accent colors, light/dark modes, Design System variables | [references/fluent-next.md](references/fluent-next.md) |
 | ThemeBuilder UI and CLI — creating custom themes | [references/themebuilder.md](references/themebuilder.md) |
 | Custom CSS overrides — classes, elementAttr, defaultOptions | [references/custom-css.md](references/custom-css.md) |
 | Runtime theme switching and color swatches | [references/runtime-switching.md](references/runtime-switching.md) |
@@ -198,6 +196,7 @@ Conventions that still hold:
 10. **Use `devextreme-cli`, not `devextreme-themebuilder`**: The CLI tool for generating themes is `devextreme-cli`. The correct invocation is `npx -p devextreme-cli devextreme build-theme ...`. Do not use `devextreme-themebuilder` — it is a separate, older package with a different interface and different option names.
 11. **`--output-color-scheme` is NOT a color.** It is the name for the output file's color scheme (e.g., `pink` → `dx.material.pink.css`). To set actual colors (accent, text, background, etc.) you MUST create a metadata JSON file with `items` containing SCSS token key/value pairs (e.g., `"$base-accent": "#e91e63"`) and pass it via `--input-file`. See [references/themebuilder.md](references/themebuilder.md) for the full pattern.
 12. **Never mix the two theme-link `rel` conventions.** A single fixed theme uses `<link rel="stylesheet" href="dx.[theme].css">` (see [references/predefined-themes.md](references/predefined-themes.md)). Multi-theme registration for `themes.current()` switching uses `<link rel="dx-theme" data-theme="..." data-active="...">` instead (see [references/runtime-switching.md](references/runtime-switching.md)) — a *different* attribute set, not an addition to the first. Never combine them into `rel="dx-theme stylesheet"` or otherwise merge the two patterns on one `<link>` — DevExtreme's theme loader matches on the exact convention and a merged/malformed `rel` causes the theme to silently fail to load, surfacing as warning **W0004** ("theme loading timeout") often well after the actual mistake. If you hit W0004: check for exactly this merge, then verify the CSS file path is correct and reachable, and that any name passed to `themes.current()` matches one of DevExtreme's predefined theme names.
+13. **Fluent Next needs DevExtreme 26.2+.** Read the DevExtreme version from `devextreme` or `devextreme-dist` in `package.json`, or from the CDN URL, before you choose a Fluent Next theme. On 26.1 or earlier the stylesheets do not exist: use a Fluent theme.
 
 ---
 
