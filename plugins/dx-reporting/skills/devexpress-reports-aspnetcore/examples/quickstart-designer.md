@@ -16,7 +16,7 @@ dotnet add package Microsoft.Web.LibraryManager.Build
 dotnet add package DevExpress.Drawing.Skia
 ```
 
-Run `npm install` **before** `dotnet build` — LibMan's `filesystem` provider reads from `node_modules/` at build time (missing it fails the build with LIB002).
+Run `npm install --ignore-scripts` **before** `dotnet build` — LibMan's `filesystem` provider reads from `node_modules/` at build time (missing it fails the build with LIB002).
 
 ## package.json
 
@@ -27,9 +27,9 @@ Run `npm install` **before** `dotnet build` — LibMan's `filesystem` provider r
   "private": true,
   "dependencies": {
     "bootstrap": "^4.3.1",
-    "devextreme-dist": "26.1-stable",
-    "@devexpress/analytics-core": "26.1-stable",
-    "devexpress-reporting": "26.1-stable"
+    "devextreme-dist": "26.2-stable",
+    "@devexpress/analytics-core": "26.2-stable",
+    "devexpress-reporting": "26.2-stable"
   }
 }
 ```

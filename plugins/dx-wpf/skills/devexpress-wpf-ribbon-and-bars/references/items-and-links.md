@@ -9,6 +9,8 @@ Use this when you need to:
 - Add a button, check button, split button, sub-menu, separator, editor, static text to a Ribbon group or bar
 - Decide whether to write `BarButtonItem` or `BarButtonItemLink`
 - Set glyphs and the small/medium/large icon variants
+- Use icons from the DevExpress Icon Library (Fluent / DesktopClassic) by name, or switch the whole app to Fluent icons (v26.2+)
+- Show a badge (count, dot, status icon) on a bar item or Ribbon page
 - Switch the item between glyph-only, content-only, or both
 - Wire an item to a ViewModel command vs an event handler
 - Generate items from a `ViewModel` collection
@@ -45,7 +47,7 @@ In simple XAML, the link is **created implicitly** when you place an item direct
 ```xaml
 <dxr:RibbonPageGroup Caption="Clipboard">
     <dxb:BarButtonItem Content="Paste"
-                       Glyph="{dx:DXImage Image=Paste_16x16.png}"
+                       Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                        Command="{Binding PasteCommand}"/>
 </dxr:RibbonPageGroup>
 ```
@@ -59,7 +61,7 @@ You **must** write the link explicitly when:
 <dxb:BarManager>
     <dxb:BarManager.Items>
         <dxb:BarButtonItem x:Name="bPaste" Content="Paste"
-                           Glyph="{dx:DXImage Image=Paste_16x16.png}"
+                           Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                            KeyGesture="Ctrl+V"
                            Command="{Binding PasteCommand}"/>
     </dxb:BarManager.Items>
@@ -98,9 +100,9 @@ This split lets the same item appear as a large button on one Ribbon page and as
 ```xaml
 <dxb:BarButtonItem
     Content="Paste"
-    Glyph="{dx:DXImage Image=Paste_16x16.png}"
-    LargeGlyph="{dx:DXImage Image=Paste_32x32.png}"
-    MediumGlyph="{dx:DXImage Image=Paste_20x20.png}"
+    Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
+    LargeGlyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
+    MediumGlyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
     BarItemDisplayMode="ContentAndGlyph"
     GlyphAlignment="Left"
     KeyGesture="Ctrl+V"
@@ -121,7 +123,58 @@ This split lets the same item appear as a large button on one Ribbon page and as
 | `LargeGlyph` | 32×32 large icon (used by Ribbon when group is wide) |
 | `MediumGlyph` | 20×20 medium icon (used by Simplified Ribbon mode) |
 
-Use `{dx:DXImage Image=...png}` for raster icons or `{dx:DXImage SvgImages/...svg}` for SVG. The Ribbon **automatically swaps** between small and large glyphs as the page resizes.
+Use `{dx:DXImage SvgImages/...svg}` for SVG icons from the `DevExpress.Images` NuGet package — add it if glyphs don't appear. In v26.2+, you can use icon names instead (see the next section). The Ribbon **automatically swaps** between small and large glyphs as the page resizes.
+
+### Icons from the DevExpress Icon Library (v26.2+)
+
+The DevExpress Icon Library has two icon sets: **Fluent** (matches the Fluent theme, usable with any theme) and **DesktopClassic** (classic DevExpress icons). Reference an icon by its **name** in `{dx:DXImage}`:
+
+```xaml
+<!-- One Glyph serves small and large Ribbon items: the control picks the SVG file for the rendered size -->
+<dxb:BarButtonItem Content="Open" Glyph="{dx:DXImage folder_open}" RibbonStyle="Large"/>
+<!-- Neutral palette: a one-color icon that follows the theme foreground and item states (hover, selected) -->
+<dxb:BarButtonItem Content="Add" Glyph="{dx:DXImage Icon=add_circle, Palette=Neutral}"/>
+<!-- Pin the icon set and the file size for one icon -->
+<dxb:BarButtonItem Content="Save" Glyph="{dx:DXImage save, Set=Fluent, Size=Size16}"/>
+```
+
+| `DXImageExtension` property | Values | Default |
+|---|---|---|
+| `Icon` (or the positional argument) | Icon name, e.g. `add_circle`. A positional value that contains `/`, `\`, or `.` is a `DevExpress.Images` path instead (`SvgImages/...svg`). | — |
+| `Set` | `Fluent`, `DesktopClassic`, `Default` (the application icon set) — `XpfIconSet` enum | `Default` |
+| `Palette` | `Colored`, `Neutral`, `Default` (Colored; Neutral if the icon has no colored variant) — `IconPalette` enum | `Default` |
+| `Size` | `Size12`, `Size16`, `Size20`, `Size24`, `Size28`, `Size32`, `Size48` — selects the icon **file**, not the rendered size — `IconSize` enum | `Default` (file picked for the rendered size) |
+
+Because the file is picked for the rendered size, you don't need separate `Glyph` / `LargeGlyph` values for icon-library icons — small and large Ribbon items show the same icon with the same line thickness.
+
+Switch the whole application to Fluent icons — built-in SVG icons of DevExpress controls and `{dx:DXImage}` images, including `SvgImages/...` paths that have a Fluent counterpart. Set the property before the first window is created (displayed images are not updated later):
+
+```csharp
+// App.xaml.cs
+protected override void OnStartup(StartupEventArgs e) {
+    ApplicationThemeHelper.ActiveIconSet = XpfIconSet.Fluent;
+    base.OnStartup(e);
+}
+```
+
+If `ActiveIconSet` is `Default`, the icon set follows the theme: `LightweightTheme.FluentLight` uses Fluent icons, other themes keep classic icons. Raster (`.png`) images and images without a Fluent counterpart keep their look. `ApplicationThemeHelper.ActualIconSet` returns the set in effect.
+
+In code, call `DXImageExtension.CreateImageSource` (the `IconPalette` and `IconSize` enums are in the `DevExpress.IconLibrary` namespace):
+
+```csharp
+using DevExpress.IconLibrary;
+using DevExpress.Xpf.Bars;
+using DevExpress.Xpf.Core;
+
+var bAdd = new BarButtonItem {
+    Content = "Add",
+    Glyph = DXImageExtension.CreateImageSource("add_circle", palette: IconPalette.Neutral)
+};
+```
+
+- Use icon names — never URIs of icon files (their file names and locations are internal and may change).
+- `DesktopClassic` lacks some Fluent icons. If the set in effect has no icon with the name, nothing is displayed — add `Set=Fluent` to such icons.
+- Icon names require v26.2+. On earlier versions, use `SvgImages/...svg` paths.
 
 ### Display Mode (`BarItemDisplayMode`)
 
@@ -288,11 +341,43 @@ public class ActionTemplateSelector : DataTemplateSelector {
 
 Assign to `ItemTemplateSelector`.
 
+## Badges on Bar Items and Ribbon Pages
+
+Assign a `dx:Badge` to `BarItem.Badge` or `RibbonPage.Badge` to show a count, a short string, or a status marker. If the item has a glyph, the badge appears in the glyph area; otherwise, in the content area.
+
+```xaml
+<!-- Badge is in the core namespace: xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core" -->
+<dxb:BarButtonItem Content="Inbox" Glyph="{dx:DXImage SvgImages/Outlook Inspired/Glyph_Mail.svg}">
+    <dxb:BarButtonItem.Badge>
+        <dx:Badge Content="12"/>
+    </dxb:BarButtonItem.Badge>
+</dxb:BarButtonItem>
+
+<dxr:RibbonPage Caption="Review">
+    <dxr:RibbonPage.Badge>
+        <dx:Badge Content="New" BadgeKind="Success"/>
+    </dxr:RibbonPage.Badge>
+    ...
+</dxr:RibbonPage>
+```
+
+| `Badge` member | Use |
+|---|---|
+| `Content` | Count or short text (`ContentStringFormat` / `ContentFormatProvider` format it) |
+| `BadgeKind` | Status color: `Information` (default), `Success`, `Warning`, `Error`, `None`, `Neutral` (v26.2+) |
+| `Glyph` (v26.2+) | A Segoe Fluent Icons symbol (`char?`) in a round badge. `dx:BadgeGlyphs` has presets: `Attention`, `Informational`, `Success`, `Caution`, `Critical`. `Content` wins if both are set. |
+| `dx:Badge.ControlStyle` (v26.2+) | Inherited attached property: one `Style` (`TargetType="dxi:BadgeControl"`, `xmlns:dxi="http://schemas.devexpress.com/winfx/2008/xaml/core/internal"`) for all badges in a panel or window |
+
+```xaml
+<!-- v26.2+: a red status icon -->
+<dx:Badge BadgeKind="Error" Glyph="{x:Static dx:BadgeGlyphs.Critical}"/>
+```
+
 ## Common Issues
 
 - **`BarItemLink` shows nothing** — `BarItemName` doesn't match any `x:Name`, or the item is outside the scope of the `BarManager` owning the link.
 - **Same item appears multiple times when generating** — used `Items` instead of `ItemsSource`, or `ItemLinks` instead of `ItemLinksSource`. The `*Source` properties are MVVM; the non-`*Source` are imperative collections.
-- **Glyph not displayed** — `Glyph` set to a wrong path; use `{dx:DXImage Image=...png}` markup extension or a pack URI.
+- **Glyph not displayed** — `Glyph` set to a wrong path, or the `DevExpress.Images` package is missing; use the `{dx:DXImage SvgImages/...svg}` markup extension or a pack URI. A legacy raster icon needs the `Image=` form (`{dx:DXImage Image=Paste_16x16.png}`): a bare file name (`{dx:DXImage Paste_16x16.png}`) is treated as a path and doesn't resolve. An icon name (`{dx:DXImage add_circle}`) needs v26.2+ and must exist in the icon set in effect.
 - **Command fires but `IsEnabled` doesn't update** — verify the command implements `ICommand.CanExecuteChanged` (DevExpress `DelegateCommand` does this automatically).
 - **Three-state check button doesn't have an indeterminate state** — set `BarCheckItem.IsThreeState="True"`.
 - **`MediumGlyph` ignored** — only used in Simplified Ribbon mode (`AllowSimplifiedRibbon="True"` + `IsSimplified="True"`). Always provide `Glyph` and `LargeGlyph` too.
@@ -302,4 +387,6 @@ Assign to `ItemTemplateSelector`.
 - items-and-links: https://docs.devexpress.com/content/WPF/118282?md=true
 - the-list-of-bar-items-and-links: https://docs.devexpress.com/content/WPF/6646?md=true
 - displaying-glyphs: https://docs.devexpress.com/content/WPF/117633?md=true
+- devexpress-image-picker (icon library, application icon set): https://docs.devexpress.com/content/WPF/120093?md=true
+- DxDocs API: `DevExpress.Xpf.Core.DXImageExtension` (`Icon`, `Set`, `Palette`, `Size`, `CreateImageSource`), `DevExpress.Xpf.Core.ApplicationThemeHelper.ActiveIconSet`, `DevExpress.Xpf.Core.Badge`
 - mvvm-support: https://docs.devexpress.com/content/WPF/10434?md=true

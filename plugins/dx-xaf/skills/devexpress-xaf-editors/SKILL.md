@@ -1,12 +1,11 @@
 ---
-name: devexpress-xaf-editors
-description: >-
-  XAF editors covering Property Editors, List Editors, and View Items; data-type-to-editor mappings; accessing and customizing editor controls with CustomizeViewItemControl and OnViewControlsCreated; and implementing custom Property Editors, List Editors, and View Items for Blazor and WinForms.
-compatibility: Requires .NET 8+ (XAF v26.1). NuGet packages DevExpress.ExpressApp, DevExpress.ExpressApp.Blazor, DevExpress.ExpressApp.Win. Platform-specific editors belong in the Blazor.Server or Win project.
+name: "devexpress-xaf-editors"
+description: "XAF editors covering Property Editors, List Editors, and View Items; data-type-to-editor mappings; accessing and customizing editor controls with CustomizeViewItemControl and OnViewControlsCreated; and implementing custom Property Editors, List Editors, and View Items for Blazor and WinForms."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet packages DevExpress.ExpressApp, DevExpress.ExpressApp.Blazor, DevExpress.ExpressApp.Win. Platform-specific editors belong in the Blazor.Server or Win project."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: d3734195aab7570aa015997a2feb349e3ebb34fa
+  source-commit: "d3734195aab7570aa015997a2feb349e3ebb34fa"
 ---
 
 # DevExpress XAF — Editors (Property Editors, List Editors & View Items)

@@ -18,7 +18,7 @@ Use this when you need to:
 
 ## The Five Format-Condition Classes
 
-All live in `DevExpress.Xpf.Grid` (within the `DevExpress.Xpf.Grid.ConditionalFormatting` namespace, but accessible via the `dxg:` prefix). All derive from `FormatConditionBase`.
+All live in the `DevExpress.Xpf.Grid` namespace (`dxg:` prefix). All derive from `FormatConditionBase`. The `ConditionRule` and `TopBottomRule` enums are in `DevExpress.Xpf.Core.ConditionalFormatting` — add `using DevExpress.Xpf.Core.ConditionalFormatting;` in C#. Do not use `DevExpress.Xpf.Grid.ConditionalFormatting.TopBottomRule`: it is `[Obsolete]` and is not the type of `TopBottomRuleFormatCondition.Rule`.
 
 | Class | Use for | Distinctive properties |
 |---|---|---|
@@ -26,7 +26,7 @@ All live in `DevExpress.Xpf.Grid` (within the `DevExpress.Xpf.Grid.ConditionalFo
 | `ColorScaleFormatCondition` | 2- / 3-color scale (heat map) | `Format` (`ColorScaleFormat`), `MinValue`, `MaxValue` |
 | `DataBarFormatCondition` | Bar visualizing magnitude inside cell | `Format` (`DataBarFormat`), `MinValue`, `MaxValue` |
 | `IconSetFormatCondition` | Icons (arrows, traffic lights, stars) per value bucket | `Format` (`IconSetFormat`), `MinValue`, `MaxValue` |
-| `TopBottomRuleFormatCondition` | Highlight top / bottom N items or percent | `Rule` (`TopBottomRule` enum), `Threshold` |
+| `TopBottomRuleFormatCondition` | Highlight top / bottom N items or percent | `Rule` (`DevExpress.Xpf.Core.ConditionalFormatting.TopBottomRule` enum), `Threshold` |
 
 **Container collection**: `TableView.FormatConditions` (or `TreeListView.FormatConditions` for trees).
 
@@ -214,6 +214,9 @@ When `ElementThresholdType="Percent"`, `MinValue`/`MaxValue` define the 0–100%
 ```
 
 ```csharp
+using DevExpress.Xpf.Core.ConditionalFormatting;   // TopBottomRule
+using DevExpress.Xpf.Grid;                         // TopBottomRuleFormatCondition
+
 view.FormatConditions.Add(new TopBottomRuleFormatCondition {
     Rule = TopBottomRule.TopItems,
     Threshold = 20,
@@ -318,6 +321,7 @@ Users can add rules at runtime via:
 
 - **Conditional Formatting Menu** — column header context menu → "Conditional Formatting" → choose rule type. Limited to predefined formats from the `Predefined*` catalogues.
 - **Conditional Formatting Rules Manager** — full UI for creating / editing / reordering / deleting rules. Supports custom expressions and the **Format Cells Dialog** for custom appearance.
+  - v26.2+: the **Duplicate Rule** split button copies the selected rule for the same column (change it afterwards via the **Column** combo box or **Edit Formatting Rule** dialog); its drop-down arrow copies the rule to another column. The button is always shown — no property enables or hides it.
 
 ```xaml
 <dxg:TableView AllowConditionalFormattingMenu="True"

@@ -139,6 +139,7 @@ Lets end users drag-and-drop items between groups, hide items (which then appear
 | `Foo/Bar` | Nested: `Bar` inside `Foo` |
 | `Foo\|` | Items arranged **vertically** inside the group |
 | `Foo-` | Items arranged **horizontally** inside the group |
+| `<Foo->`, `[Foo]\|`, `{Foo}-` | Markers combine: the view marker is read first, then the trailing orientation mark (`<Name->` = borderless + horizontal) |
 
 Without orientation markers, the group orients itself perpendicular to its parent (so nested groups create the typical alternating layout).
 
@@ -485,13 +486,14 @@ Press `Ctrl+Tab` to bring up the document selector — a list of currently open 
 - **DockLayoutControl items overlap** — dock order matters. The last child without `Dock` (or with `Dock="Client"`) fills the remainder.
 - **DockLayoutManager DocumentPanel content not visible** — `DocumentPanel` must live inside a `DocumentGroup`, not directly inside a `LayoutGroup`.
 - **Flow items don't wrap** — `BreakFlowToFit="False"`. Set it to `true` (default) to wrap.
-- **Tab content not loaded when tab is inactive** — by default, only the active tab loads. For initialization at startup, set `LayoutGroup.TabContentCacheMode="CacheAllTabs"` (DockLayoutManager) or equivalent on the LayoutControl tabs.
+- **Tab content not loaded when tab is inactive** — by default, only the active tab loads. For initialization at startup, set `TabContentCacheMode="CacheAllTabs"` on the `dxdo:LayoutGroup` / `DocumentGroup` (DockLayoutManager), or `CacheAllTabsDelayed` (v26.2+) to render the selected tab first and cache the others afterwards. `dxlc:LayoutGroup` has no `TabContentCacheMode` property.
 
 ## Source Material
 
 - layout-control: https://docs.devexpress.com/content/WPF/8147?md=true
 - data-layout-control: https://docs.devexpress.com/content/WPF/11540?md=true
 - layout-items-and-groups: https://docs.devexpress.com/content/WPF/8150?md=true
+- DxDocs API: `DevExpress.Xpf.Docking.LayoutGroup.TabContentCacheMode`
 - tile-layout-control: https://docs.devexpress.com/content/WPF/11541?md=true
 - flow-layout-control: https://docs.devexpress.com/content/WPF/8148?md=true
 - dock-layout-control: https://docs.devexpress.com/content/WPF/8149?md=true

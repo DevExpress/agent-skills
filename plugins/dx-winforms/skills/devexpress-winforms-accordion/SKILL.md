@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-accordion
-description: Expert skill for the DevExpress WinForms AccordionControl (DevExpress.XtraBars.Navigation.AccordionControl, DevExpress.Win.Navigation NuGet). Covers creating and populating accordion menus, data-driven element generation from collections, AccordionControlElement groups and items, content containers with embedded controls, header layout customization via HeaderTemplate, view types (Default accordion vs HamburgerMenu), Hamburger Menu display modes (Inline/Overlay/Minimal), minimize/expand state, Footer root-element mode, built-in and external search/filter panel, AI Smart Search, expand/collapse behavior, animations, appearance and HTML-CSS templates, context buttons, custom drawing, and guidance on choosing between AccordionControl, NavBarControl, and Hamburger Menu style. Use this skill when a user asks about WinForms side navigation, accordion menus, hamburger menus, collapsible navigation bars, AccordionControlElement configuration, NavigationFrame integration, or FluentDesignForm navigation setup.
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. NuGet package `DevExpress.Win.Navigation`. DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+name: "devexpress-winforms-accordion"
+description: "Expert skill for the DevExpress WinForms AccordionControl (DevExpress.XtraBars.Navigation.AccordionControl, DevExpress.Win.Navigation NuGet). Covers creating and populating accordion menus, data-driven element generation from collections, AccordionControlElement groups and items, content containers with embedded controls, header layout customization via HeaderTemplate, view types (Default accordion vs HamburgerMenu), Hamburger Menu display modes (Inline/Overlay/Minimal), minimize/expand state, Footer root-element mode, built-in and external search/filter panel, AI Smart Search, expand/collapse behavior, animations, appearance and HTML-CSS templates, context buttons, custom drawing, and guidance on choosing between AccordionControl, NavBarControl, and Hamburger Menu style. Use this skill when a user asks about WinForms side navigation, accordion menus, hamburger menus, collapsible navigation bars, AccordionControlElement configuration, NavigationFrame integration, or FluentDesignForm navigation setup."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Win.Navigation`. DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Accordion Control
@@ -65,7 +65,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started — Setup and Installation
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to:
 - Add `AccordionControl` to a project for the first time
 - Choose the right host form type (`XtraForm`, `RibbonForm`, `FluentDesignForm`)
@@ -305,7 +305,7 @@ mySettingsItem.ContentContainer = container;
 Follow these rules in every interaction:
 
 1. After any code changes, run `dotnet build` and report errors before claiming success.
-2. Target .NET Framework 4.6.2+ or .NET 8+ (Windows only). Do not generate code that targets cross-platform `net8.0` without `-windows` suffix.
+2. Target .NET Framework 4.6.2+ or .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions), Windows only. Do not generate code that targets cross-platform `net10.0` without the `-windows` suffix.
 3. Always reference `DevExpress.Win.Navigation` — never reference individual assemblies by path. Keep **all** DevExpress NuGet packages in the project on the **same version number** (mismatched versions cause runtime assembly-binding conflicts).
 4. Do not use `DataSource` or `ItemsSource` on `AccordionControl` — these properties do not exist. Items are added via `Elements.Add()`.
 5. Always host `AccordionControl` on `XtraForm`, `RibbonForm`, or `FluentDesignForm` — not plain `Form`.

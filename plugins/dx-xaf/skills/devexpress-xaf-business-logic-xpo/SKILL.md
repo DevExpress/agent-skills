@@ -1,11 +1,11 @@
 ---
-name: devexpress-xaf-business-logic-xpo
-description: XPO-specific CRUD and business logic patterns for XAF applications. Sub-skill of devexpress-xaf-business-logic — load this when XPO ORM is detected. Covers UnitOfWork, Session, XPCollection, XPQuery (LINQ to XPO), XPView, NestedUnitOfWork, XPObjectSpace.Session access, AfterConstruction/OnSaving/OnDeleting/OnLoaded overrides, SetPropertyValue, GetCollection, connection pooling, XPInstantFeedbackSource, XPServerCollectionSource. Use when someone mentions "UnitOfWork", "Session", "XPCollection", "XPQuery", "NestedUnitOfWork", "SetPropertyValue", "AfterConstruction", "Session.FindObject", or asks about XPO data operations in XAF.
-compatibility: Requires .NET 8+ (XAF v26.1). NuGet packages DevExpress.ExpressApp.Xpo, DevExpress.Persistent.BaseImpl.Xpo, DevExpress.Xpo.
+name: "devexpress-xaf-business-logic-xpo"
+description: "XPO-specific CRUD and business logic patterns for XAF applications. Sub-skill of devexpress-xaf-business-logic — load this when XPO ORM is detected. Covers UnitOfWork, Session, XPCollection, XPQuery (LINQ to XPO), XPView, NestedUnitOfWork, XPObjectSpace.Session access, AfterConstruction/OnSaving/OnDeleting/OnLoaded overrides, SetPropertyValue, GetCollection, connection pooling, XPInstantFeedbackSource, XPServerCollectionSource. Use when someone mentions \"UnitOfWork\", \"Session\", \"XPCollection\", \"XPQuery\", \"NestedUnitOfWork\", \"SetPropertyValue\", \"AfterConstruction\", \"Session.FindObject\", or asks about XPO data operations in XAF."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet packages DevExpress.ExpressApp.Xpo, DevExpress.Persistent.BaseImpl.Xpo, DevExpress.Xpo."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: d3734195aab7570aa015997a2feb349e3ebb34fa
+  source-commit: "d3734195aab7570aa015997a2feb349e3ebb34fa"
 ---
 
 # DevExpress XAF — Business Logic (XPO Sub-Skill)

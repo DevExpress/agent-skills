@@ -11,13 +11,15 @@
 - Choosing the host form and enabling skins
 - Binding a self-referential tree end-to-end
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 ```
 DevExpress.Win.TreeList
 ```
 
-This package ships `DevExpress.XtraTreeList.v26.1.dll`. For print preview / export, also add `DevExpress.Win.Printing`.
+This package ships `DevExpress.XtraTreeList.v26.2.dll`. For print preview / export, also add `DevExpress.Win.Printing`.
 
 > **Install the package:**
 > ```powershell

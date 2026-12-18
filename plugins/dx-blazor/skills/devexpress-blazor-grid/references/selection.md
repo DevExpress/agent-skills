@@ -1,6 +1,6 @@
 # Selection — Blazor Grid
 
-When you need to: enable single or multiple row selection; get selected items; add checkboxes; select rows programmatically.
+When you need to: enable single or multiple row selection; get selected items; add checkboxes; select rows programmatically; read or move the focused row.
 
 ## Selection Modes
 
@@ -73,8 +73,8 @@ Keyboard shortcuts when `AllowSelectRowByClick` is true:
 |---|---|
 | `SelectRow(visibleIndex)` | Select a row by visible index |
 | `DeselectRow(visibleIndex)` | Deselect a row by visible index |
-| `SelectDataItem(dataItem)` | Select by data item reference |
-| `DeselectDataItem(dataItem)` | Deselect by data item reference |
+| `SelectDataItem(dataItem)` | Select by data item (matched by key fields if set, otherwise by standard .NET equality) |
+| `DeselectDataItem(dataItem)` | Deselect by data item (matched by key fields if set, otherwise by standard .NET equality) |
 | `SelectAllAsync()` | Select all rows (async) |
 | `DeselectAllAsync()` | Deselect all rows (async) |
 
@@ -101,9 +101,13 @@ React when selection changes:
 }
 ```
 
+## Focused Row
+
+Set `FocusedRowEnabled="true"` to highlight one row on click. Read the focused row with `GetFocusedRowIndex()` / `GetFocusedDataItem()`, move it with `SetFocusedRowIndex(int)` / `SetFocusedDataItemAsync(object)`, and react in `FocusedRowChanged`.
+
 ## KeyFieldName Requirement
 
-Always specify `KeyFieldName` (or `KeyFieldNames` for composite keys) when using selection. Without it, the Grid uses reference equality which may produce inconsistent results when data is reloaded:
+Specify `KeyFieldName` (or `KeyFieldNames` for composite keys) when using selection — it is the recommended way to identify data items. Without it, the Grid falls back to standard .NET equality comparison (value equality), which may produce inconsistent results when data is reloaded:
 
 ```razor
 <DxGrid KeyFieldName="ProductId" ...>

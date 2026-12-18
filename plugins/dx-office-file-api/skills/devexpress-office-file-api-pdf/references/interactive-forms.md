@@ -43,31 +43,26 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     processor.LoadDocument("form_template.pdf");
 
     // Create a text box
+    // PdfRectangle(left, bottom, right, top) in the page coordinate system
     PdfAcroFormTextBoxField textBox = PdfAcroFormField.CreateTextBox(
-        pageNumber: 1,
-        name: "FullName",
-        bounds: new PdfRectangle(100, 650, 400, 675));  // page coordinate system
+        "FullName", 1, new PdfRectangle(100, 650, 400, 675));
     textBox.Text = "Jane Doe";
 
     // Create a check box
     PdfAcroFormCheckBoxField checkBox = PdfAcroFormField.CreateCheckBox(
-        pageNumber: 1,
-        name: "Agree",
-        bounds: new PdfRectangle(100, 620, 120, 640));
-    checkBox.Checked = true;
+        "Agree", 1, new PdfRectangle(100, 620, 120, 640));
+    checkBox.IsChecked = true;
 
-    // Create a combo box
+    // Create a combo box: AddValue(displayValue, exportValue)
     PdfAcroFormComboBoxField comboBox = PdfAcroFormField.CreateComboBox(
-        pageNumber: 1,
-        name: "Country",
-        bounds: new PdfRectangle(100, 590, 300, 610));
-    comboBox.Items.Add(new PdfAcroFormComboBoxItem("United States", "US"));
-    comboBox.Items.Add(new PdfAcroFormComboBoxItem("United Kingdom", "UK"));
-    comboBox.SelectedIndex = 0;
+        "Country", 1, new PdfRectangle(100, 590, 300, 610));
+    comboBox.AddValue("United States", "US");
+    comboBox.AddValue("United Kingdom", "UK");
+    comboBox.SelectValue("US");
 
     // Create a radio group
     PdfAcroFormRadioGroupField radioGroup = PdfAcroFormField.CreateRadioGroup(
-        pageNumber: 1, name: "Gender");
+        "Gender", 1);
     radioGroup.AddButton("Male",   new PdfRectangle(100, 560, 120, 580));
     radioGroup.AddButton("Female", new PdfRectangle(180, 560, 200, 580));
     radioGroup.SelectedIndex = 0;
@@ -118,6 +113,27 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
 Use `PdfDocumentFacade` and `PdfAcroFormFacade` to access field properties without accessing the inner document model.
 
+Each typed getter (`GetTextFormField`, `GetComboBoxFormField`, `GetCheckBoxFormField`, ...) returns `null` when the field has another type, so a wrong guess silently leaves the field empty (all getters throw `KeyNotFoundException` when no field has that name). Check the field types first, or get the field with `GetFormField` and switch on its facade type:
+
+```csharp
+PdfAcroFormFacade acroForm = processor.DocumentFacade.AcroForm;
+
+// List the fields and their types
+foreach (PdfFormFieldFacade field in acroForm.GetFields())
+    Console.WriteLine($"{field.FullName}: {field.Type}");   // Text, ComboBox, CheckBox, RadioGroup, ...
+
+// Set a value whatever the field type is
+void SetValue(string name, string value)
+{
+    switch (acroForm.GetFormField(name))
+    {
+        case PdfTextFormFieldFacade text: text.Value = value; break;
+        case PdfComboBoxFormFieldFacade combo: combo.Value = value; break;
+        case PdfFormFieldFacade other: throw new NotSupportedException($"'{name}' is a {other.Type} field.");
+    }
+}
+```
+
 ```csharp
 using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
@@ -126,26 +142,25 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     PdfAcroFormFacade acroForm = facade.AcroForm;
 
     // Get all field names
-    IList<string> names = acroForm.GetNames();
+    IEnumerable<string> names = acroForm.GetNames();
 
-    // Read a text field
-    PdfTextFormFieldFacade visaField = acroForm.GetTextFormField("VisaNo");
-    if (visaField != null)
-    {
-        visaField.Text = "A1234567";
-        visaField.MaxLength = 8;
-        visaField.InputType = PdfTextFieldInputType.Comb;  // equal-spaced characters
-    }
+    // A typed getter returns null when the field has another type: fail instead of skipping the value
+    // Set a text field
+    PdfTextFormFieldFacade visaField = acroForm.GetTextFormField("VisaNo")
+        ?? throw new InvalidOperationException("'VisaNo' is not a text field.");
+    visaField.Value = "A1234567";
+    visaField.MaxLength = 8;
+    visaField.InputType = PdfTextFieldInputType.Comb;  // equal-spaced characters
 
-    // Read a check box
-    PdfCheckBoxFormFieldFacade agreeBox = acroForm.GetCheckBoxFormField("AgreeToTerms");
-    if (agreeBox != null)
-        agreeBox.Checked = true;
+    // Set a check box
+    PdfCheckBoxFormFieldFacade agreeBox = acroForm.GetCheckBoxFormField("AgreeToTerms")
+        ?? throw new InvalidOperationException("'AgreeToTerms' is not a check box.");
+    agreeBox.IsChecked = true;
 
-    // Read a combo box
-    PdfComboBoxFormFieldFacade countryField = acroForm.GetComboBoxFormField("Country");
-    if (countryField != null)
-        countryField.SelectedIndex = 1;
+    // Set a combo box: Value is the export value of the selected item
+    PdfComboBoxFormFieldFacade countryField = acroForm.GetComboBoxFormField("Country")
+        ?? throw new InvalidOperationException("'Country' is not a combo box.");
+    countryField.Value = countryField.Items[1].Value;
 
     processor.SaveDocument("filled.pdf");
 }
@@ -194,8 +209,8 @@ processor.SaveDocument("Result.pdf");
 |----------|-------------|
 | `PdfAcroFormTextBoxField.Text` | Current text value |
 | `PdfAcroFormTextBoxField.MaxLength` | Maximum number of characters |
-| `PdfAcroFormCheckBoxField.Checked` | Checked state |
-| `PdfAcroFormComboBoxField.SelectedIndex` | Selected item (0-based) |
+| `PdfAcroFormCheckBoxField.IsChecked` | Checked state |
+| `PdfAcroFormComboBoxField.AddValue(display, export)` / `SelectValue(export)` | Add items / select an item by its export value |
 | `PdfAcroFormRadioGroupField.SelectedIndex` | Selected button (0-based) |
 | `PdfGraphicsAcroFormField.Appearance.FontSize` | Field text font size |
 | `PdfGraphicsAcroFormField.Appearance.BackgroundColor` | Field background fill color |
@@ -207,6 +222,6 @@ processor.SaveDocument("Result.pdf");
 
 - **Field does not appear in viewer**: Ensure `AddFormFields` is called and `SaveDocument` is called after. Verify page number (1-based) is correct.
 - **Field name collision exception**: Use `CheckFormFieldNameCollisions` before `AddFormFields`, and rename conflicting fields.
-- **Combo box has no items**: Add items to `comboBox.Items` (or via `PdfComboBoxFormFieldFacade.Items`) before saving.
+- **Combo box has no items**: Add items with `comboBox.AddValue(...)` before you call `AddFormFields`. For an existing field, read the items from `PdfComboBoxFormFieldFacade.Items`.
 - **Flattened document still shows fields**: Ensure `processor.FlattenForm()` is called on the `PdfDocumentProcessor` instance, not on individual field facades.
 - **Signature field not visible**: Signature fields require a visual bounds rectangle (`SignatureBounds`). See [document-security.md](document-security.md) for digital signature field setup.

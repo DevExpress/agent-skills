@@ -1,6 +1,6 @@
 # Troubleshooting — Blazor Reporting
 
-**Prevent most issues by reviewing** 📄 [SKILL.md — Antipatterns to Avoid](../SKILL.md#antipatterns-to-avoid) **first.** This section covers diagnostic steps for issues that still occur.
+**Prevent most issues by reviewing** 📄 [SKILL.md — Constraints & Rules](../SKILL.md#constraints--rules) **first.** This section covers diagnostic steps for issues that still occur.
 
 ## Quick Diagnostic Checklist
 
@@ -33,16 +33,20 @@
 | Report parameters panel does not appear | Parameters are hidden on the report instance | Remove `report.Parameters["X"].Visible = false` or use the Parameters tab in the viewer |
 | `XtraSerializationSecurityTrace+NonTrustedTypeDeserializationException: The <YourType> type is not in the list of trusted types` | Custom data source type not registered with DevExpress deserialization security | Add to Program.cs **before** `var builder = WebApplication.CreateBuilder(args)`: `DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(YourDataSourceClass));` per type (see **Antipatterns A7 & A8**) |
 | Reports saved via designer don't appear in native viewer | Both `IReportProvider` and `ReportStorageWebExtension` registered | Remove `IReportProvider` registration; use `ReportStorageWebExtension` only (see **Antipattern A1** in `resolving-report-names.md`) |
+| JS-based components: `Uncaught TypeError: <expr> is not a function` (for example, `e.Popup.width is not a function`) in a customization script | v26.2+: client API properties are plain values, not Knockout observables; code calls them as functions or uses `.subscribe` | Plain property access and `events.on("<prop>Changed", ...)` — see [../SKILL.md](../SKILL.md) Constraint 14 |
+| JS-based components: `DevExpress.Reporting.Designer.Controls.ReportViewModel is not a constructor` (or another `*ViewModel` / `*Model` class) | v26.2+: client classes were renamed to match server classes | Rename by the **Renamed Classes** table in section **Update Client-Side Code to v26.2**: `devexpress_docs_get_content(url="https://docs.devexpress.com/XtraReports/402395/web-reporting/version-upgrade-guide")` (for example, `ReportViewModel` → `XtraReport`, `StyleModel` → `XRControlStyle`) |
+| JS-based components, v26.2+: custom command always looks selected, or ignores enable/disable/show/hide | `selected` / `disabled` / `visible` is a `ko.observable` | Create the command with `new DevExpress.Reporting.CustomAction({...})` and assign the property — see [../SKILL.md](../SKILL.md) Constraint 14 |
 
-## Data Source Trust Registration Errors (Designer & Viewer + Storage)
+## Data Source Trust Registration Errors (Designer, Storage, JS-Based Viewer)
 
-When Report Designer components or Viewer components loading reports from storage deserialize report XML, DevExpress validates custom types against the trusted-types list. If your custom data source classes are not trusted, you will encounter these errors:
+DevExpress validates custom data source types against the trusted-types list in the Report Designer, in any viewer that loads reports from storage, and in JS-based viewers (`DxDocumentViewer`, `DxWasmDocumentViewer`) that show a report class built in code with an `ObjectDataSource`. The native `DxReportViewer` does not validate code-built reports. If a data source class is not trusted, you see these errors:
 
 ### Error Symptoms and Fixes
 
 | Error Message | When It Occurs | Cause | Fix |
 |---|---|---|---|
 | `XtraSerializationSecurityTrace+NonTrustedTypeDeserializationException: The SalesData type is not in the list of trusted types` | Designer save/load/preview; Viewer loading from storage | Custom data source class not registered | Add `DeserializationSettings.RegisterTrustedClass(typeof(SalesData));` before `CreateBuilder()` |
+| `Error when trying to populate the datasource` in the viewer instead of the document | JS-based viewer showing a report class built in code whose `DataSource` is an `ObjectDataSource` | The `ObjectDataSource` data source class is not registered | Add `DeserializationSettings.RegisterTrustedClass(typeof(SalesData));` (and `SalesData[]`) before the host builder |
 | `The SalesData[] type is not in the list of trusted types` | Designer save/load/preview; Viewer loading from storage | Array variant of data source not registered separately | Also add `DeserializationSettings.RegisterTrustedClass(typeof(SalesData[]))` |
 | `Internal Server Error` during designer/viewer operations | Designer preview/save with custom data sources; Viewer opening report from storage | One or more custom data source types not trusted | Systematically register each data source class; check browser DevTools → Network tab for detailed error |
 
@@ -81,7 +85,7 @@ DeserializationSettings.RegisterTrustedClass(typeof(SalesReport));  // NOT NEEDE
 DeserializationSettings.RegisterTrustedClass(typeof(SalesData));  // ← What the report USES
 ```
 
-The report class (`SalesReport`) is instantiated in memory by your code; deserialization security only validates types **embedded in saved report XML**, which are the data source types.
+The report class (`SalesReport`) itself never needs registration. Its data source types do: in saved report XML, and in a code-built report with an `ObjectDataSource` shown in a JS-based viewer.
 
 ## Enable Development Mode (JS-based viewer)
 

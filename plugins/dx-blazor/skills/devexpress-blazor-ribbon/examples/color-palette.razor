@@ -2,8 +2,8 @@
    File: Pages/RibbonColorPalette.razor
 
    Demonstrates:
-   - DxRibbonColorGroup + DxRibbonColorPaletteItem for inline color picking
-   - Custom IconTemplate showing current color as a swatch
+   - DxRibbonColorPaletteItem directly inside DxRibbonGroup for color picking
+   - IconUrl with DevExpress Icon Library icons; the item draws the selected-color swatch under the icon
    - ShowNoColorTile for "no color" / reset option
    - Binding palette selection to component state and applying it as inline CSS
 
@@ -13,6 +13,7 @@
 @page "/ribbon-color-palette"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <PageTitle>Ribbon — Color Palette</PageTitle>
 
@@ -20,52 +21,30 @@
     <DxRibbonTab Text="Format">
 
         <DxRibbonGroup Text="Text Color">
-            <DxRibbonColorGroup>
-                <!--
-                    @bind-Value  — two-way binding to the selected color string (CSS hex or name)
-                    Colors       — list of swatches shown in the palette grid
-                    ShowNoColorTile — prepends a "no color" tile that sets the value to null/"none"
-                    IconTemplate — customizes the button icon; shows current color as an underline swatch
-                -->
-                <DxRibbonColorPaletteItem @bind-Value="textColor"
-                                           Colors="@StandardColors"
-                                           ShowNoColorTile="true">
-                    <IconTemplate>
-                        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
-                            <span style="font-size:14px;font-weight:bold;font-family:serif">A</span>
-                            <span style="height:4px;width:18px;display:block;
-                                         background:@(string.IsNullOrEmpty(textColor) ? "transparent" : textColor);
-                                         border:1px solid #ccc;"></span>
-                        </div>
-                    </IconTemplate>
-                </DxRibbonColorPaletteItem>
-            </DxRibbonColorGroup>
+            <!--
+                @bind-Value  — two-way binding to the selected color string (CSS hex or name)
+                Colors       — list of swatches shown in the palette grid
+                ShowNoColorTile — prepends a "no color" tile that sets the value to null/"none"
+                IconUrl      — Icon Library icon; the item draws the selected-color swatch under it
+            -->
+            <DxRibbonColorPaletteItem @bind-Value="textColor"
+                                       Colors="@StandardColors"
+                                       ShowNoColorTile="true"
+                                       IconUrl="@Icons.TextColor" />
         </DxRibbonGroup>
 
         <DxRibbonGroup Text="Highlight Color">
-            <DxRibbonColorGroup>
-                <DxRibbonColorPaletteItem @bind-Value="highlightColor"
-                                           Colors="@HighlightColors"
-                                           ShowNoColorTile="true">
-                    <IconTemplate>
-                        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
-                            <span class="oi oi-pencil" style="font-size:12px"></span>
-                            <span style="height:4px;width:18px;display:block;
-                                         background:@(string.IsNullOrEmpty(highlightColor) ? "transparent" : highlightColor);
-                                         border:1px solid #ccc;"></span>
-                        </div>
-                    </IconTemplate>
-                </DxRibbonColorPaletteItem>
-            </DxRibbonColorGroup>
+            <DxRibbonColorPaletteItem @bind-Value="highlightColor"
+                                       Colors="@HighlightColors"
+                                       ShowNoColorTile="true"
+                                       IconUrl="@Icons.Highlight" />
         </DxRibbonGroup>
 
         <DxRibbonGroup Text="Background">
-            <DxRibbonColorGroup>
-                <DxRibbonColorPaletteItem @bind-Value="backgroundColor"
-                                           Colors="@StandardColors"
-                                           ShowNoColorTile="true"
-                                           PaletteCssClass="my-palette" />
-            </DxRibbonColorGroup>
+            <DxRibbonColorPaletteItem @bind-Value="backgroundColor"
+                                       Colors="@StandardColors"
+                                       ShowNoColorTile="true"
+                                       PaletteCssClass="my-palette" />
         </DxRibbonGroup>
 
     </DxRibbonTab>

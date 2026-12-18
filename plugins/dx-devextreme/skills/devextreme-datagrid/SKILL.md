@@ -1,17 +1,9 @@
 ---
-name: devextreme-datagrid
-description: >
-  Help developers use the DevExtreme DataGrid component (dxDataGrid) in Angular, React, Vue, jQuery, and ASP.NET Core Controls.
-  Use when someone asks about DataGrid configuration, columns, data binding, editing, filtering,
-  sorting, grouping, selection, paging, scrolling, summaries, export, toolbar customization,
-  column templates, master-detail, remote operations, AI columns, or any scenario involving dxDataGrid or DataGrid.
-  Trigger phrases: "DataGrid", "dxDataGrid", "data grid", "grid columns", "grid editing",
-  "grid filtering", "grid paging", "grid export", "grid selection", "grid grouping",
-  "row editing", "cell editing", "inline edit", "grid toolbar", "master detail", "remote operations",
-  "AI column", "AI insights", "grid AI".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-datagrid"
+description: "Help developers use the DevExtreme DataGrid component (dxDataGrid) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Use when someone asks about DataGrid configuration, columns, data binding, editing, filtering, sorting, grouping, selection, paging, scrolling, summaries, export, toolbar customization, column templates, master-detail, remote operations, AI columns, or any scenario involving dxDataGrid or DataGrid. Trigger phrases: \"DataGrid\", \"dxDataGrid\", \"data grid\", \"grid columns\", \"grid editing\", \"grid filtering\", \"grid paging\", \"grid export\", \"grid selection\", \"grid grouping\", \"row editing\", \"cell editing\", \"inline edit\", \"grid toolbar\", \"master detail\", \"remote operations\", \"AI column\", \"AI insights\", \"grid AI\"."
+compatibility: "DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -34,7 +26,7 @@ A skill for building and configuring the DevExtreme DataGrid UI component (`dxDa
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use the DevExtreme DataGrid (`dxDataGrid` / `DataGrid`). Never use ag-Grid, react-table, TanStack Table, or any other grid library.**
+> This skill covers the DevExtreme DataGrid (`dxDataGrid` / `DataGrid`). Use it when the user asks for a DevExtreme data grid or the project already uses DevExtreme components.
 
 1. **Which framework?** Angular, React, Vue, jQuery, or ASP.NET Core Controls?
 2. **What is the data source?** Local array, OData, or custom REST? → See `devextreme-datasource` skill.
@@ -69,7 +61,7 @@ Use the ASP.NET Core wrapper for server-integrated DataGrid configuration.
 | [references/columns.md](references/columns.md) | Configure columns: captions, types, formats, fixed, and lookup |
 | [references/templates.md](references/templates.md) | Customize cells, editors, headers, rows, and master-detail content; understand template data scope in every framework |
 | [references/editing.md](references/editing.md) | Enable editing modes, validation, and row-level access control |
-| [references/filtering-and-sorting.md](references/filtering-and-sorting.md) | filterRow, searchPanel, headerFilter, filterPanel, sorting |
+| [references/filtering-and-sorting.md](references/filtering-and-sorting.md) | filterRow, searchPanel, headerFilter, filterPanel, sorting, AI semantic search via searchPanel |
 | [references/grouping-and-summaries.md](references/grouping-and-summaries.md) | Group by columns, display total/group summaries |
 | [references/selection.md](references/selection.md) | Single and multiple row selection, reading selected data |
 | [references/paging-and-scrolling.md](references/paging-and-scrolling.md) | Pager UI, virtual/infinite scrolling, remoteOperations |
@@ -83,7 +75,7 @@ Use the ASP.NET Core wrapper for server-integrated DataGrid configuration.
 | Option | Type | Description |
 |---|---|---|
 | `dataSource` | `Array \| DataSource \| Store \| string` | Data to display |
-| `keyExpr` | `String \| Array` | Primary key field(s) — required for editing and selection |
+| `keyExpr` | `String \| Array` | Primary key field(s) for an array `dataSource`; for a Store, set `key` on the store (Constraint 16) |
 | `columns` | `Array` | Column configuration (see [references/columns.md](references/columns.md)) |
 | `editing` | `Object` | Editing config: `mode`, `allowAdding`, `allowUpdating`, `allowDeleting` |
 | `filterRow` | `Object` | `{ visible: true }` — per-column filter row |
@@ -176,7 +168,7 @@ Conventions that still hold:
 ## Constraints & Rules
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
-2. **`keyExpr` is mandatory** for editing and selection. Without it, the grid cannot identify rows and edits will fail silently. **Exception (ASP.NET Core):** when `.DataSource()` is given a plain array/`IEnumerable`, DevExtreme wraps it in an `ArrayStore`, whose key belongs on the store — use the `.DataSource(data, "KeyField")` overload instead of pairing `.DataSource(data)` with `.KeyExpr(...)`, or editing/selection will misbehave (warning `W1011`).
+2. **A row key is mandatory** for editing and selection. Without it, the grid cannot identify rows and edits will fail silently. Use `keyExpr` for a plain array; for a Store or `DataSource`, see Constraint 16. **Exception (ASP.NET Core):** when `.DataSource()` is given a plain array/`IEnumerable`, DevExtreme wraps it in an `ArrayStore`, whose key belongs on the store — use the `.DataSource(data, "KeyField")` overload instead of pairing `.DataSource(data)` with `.KeyExpr(...)`, or editing/selection will misbehave (warning `W1011`).
 3. **Framework conventions matter**:
    - Angular: `<dx-data-grid>`, `<dxi-data-grid-column>`, `<dxo-data-grid-editing>`, `<dxo-data-grid-paging>`, etc. — prefixes are `dxi-data-grid-` (array items) or `dxo-data-grid-` (single object).
    - Vue: imports from `devextreme-vue/data-grid`; all options are separate named components (`DxColumn`, `DxEditing`, etc.).
@@ -187,14 +179,14 @@ Conventions that still hold:
 6. **No fabricated API**: Never guess option names. Use the DxDocs MCP or official docs to verify.
 7. **Toolbar customization requires re-declaring built-in items**: Declaring `toolbar.items` replaces the default toolbar. Explicitly re-include any built-in items you still need (see [references/toolbar.md](references/toolbar.md)).
 8. **TypeScript by default**: For Angular, React (TSX), and Vue, generate TypeScript unless explicitly asked otherwise.
-9. **AI columns require `keyExpr`**: Without a primary key, the grid cannot match AI responses to rows. Always set `keyExpr` or a key on the DataSource/Store when using AI columns.
+9. **AI columns require a row key**: Without a primary key, the grid cannot match AI responses to rows. Set `keyExpr` for an array `dataSource`, or `key` on the Store (Constraint 16).
 10. **AI columns are read-only**: AI-generated values are not saved to the data source and do not support editing, filtering, sorting, or exporting.
 11. **AI Assistant vs AI Columns**: These are two separate features. AI Columns (`type: 'ai'`) add per-row insights. The AI Assistant (`aiAssistant.enabled`) adds a chat panel for data exploration. They share `aiIntegration` but use different events — `onAIColumnRequestCreating` (`e.data`) vs `onAIAssistantRequestCreating` (`e.context`). See [references/ai-assistant.md](references/ai-assistant.md).
 12. **React — no inline objects or functions in JSX**: Define event handlers with `useCallback` and configuration objects with `useMemo` or as module-level constants. Never pass `() => {}` or `{}` literals directly as JSX props.
 13. **Angular — standalone imports**: Import `DxDataGridComponent` from `devextreme-angular/ui/data-grid` into the component's `imports` array. Do not use `DxDataGridModule` or NgModule — Angular 20+ is fully standalone.
 14. **jQuery — always output both HTML and JS**: Every jQuery snippet must include the container element (e.g. `<div id="data-grid"></div>`) alongside the JavaScript initializer.
 15. **jQuery `createStore` namespace**: In jQuery, the DevExtreme-ASP.NET-Data helper is accessed via `DevExpress.data.AspNet.createStore()` — NOT `DevExpress.AspNet.createStore()`.
-16. **`keyExpr` and store-backed data sources**: When the grid's `dataSource` is a `CustomStore` or `ODataStore` that already defines a `key`, do NOT also set `keyExpr` on the grid — doing so triggers the W1011 warning. Remove `keyExpr` from the grid and let the store's `key` take precedence.
+16. **Row key for store-backed data sources**: When the grid's `dataSource` is a Store or `DataSource` (`CustomStore`, `ODataStore`, `ArrayStore`), set the row key with the store's `key` and leave the grid's `keyExpr` unset. DataGrid reads `keyExpr` only for a plain array; with any other `dataSource` it ignores it and logs `W1011`.
 17. **ASP.NET Core — remote API on a different origin needs `.RemoteController()`, not `.WebApi()`**: `.Mvc()` and `.WebApi()` generate relative routes against the *current* app. If the load/insert/update/delete endpoints are absolute URLs on another site, use `.RemoteController()` with `.LoadUrl()`/`.InsertUrl()`/`.UpdateUrl()`/`.DeleteUrl()` instead — see the `devextreme-datasource` skill's "Binding to an API on a different site" section. Using `.WebApi()` with full URLs in `.LoadAction()`/etc. produces wrong local routes (404s), not cross-origin requests.
 18. **Prefer `NamedTemplate` over inline templates for advanced/master-detail templates**: Inline `CellTemplate`/row templates work but become hard to read and maintain once the template has conditional branches or nested editors (multiple `if`/`else` blocks, master-detail content, several nested widgets). For anything beyond a one- or two-line template, extract it as a `NamedTemplate` and reference it by name — it's easier to review and reuse than a large inline `@<text>...@</text>` block.
 19. **`.AiIntegration(...)` vs `.AIAssistant(...)` — casing is genuinely inconsistent, don't guess**: On the Razor builder, the AI-integration method is `.AiIntegration(...)` (lowercase `i`), but the AI Assistant panel method is `.AIAssistant(...)` (all-caps `AI`) — confirmed against the DataGridBuilder API reference. Do not "fix" one to match the other's casing.

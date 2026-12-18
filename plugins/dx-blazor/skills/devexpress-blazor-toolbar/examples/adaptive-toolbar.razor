@@ -5,7 +5,7 @@
    - AdaptivityAutoCollapseItemsToIcons — hides text, keeps icons when space is tight
    - AdaptivityAutoHideRootItems        — moves root items to overflow submenu
    - AdaptivityMinRootItemCount         — keeps N items always visible
-   - AdaptivePriority per item          — lower value = hidden first
+   - AdaptivePriority per item          — higher value = hidden first
    - AdaptiveText                       — label used in the overflow submenu
 
    Resize the browser window to see the toolbar adapt in real time.
@@ -16,6 +16,7 @@
 @page "/toolbar-adaptive"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <PageTitle>Toolbar — Adaptive Layout</PageTitle>
 <h1>Toolbar — Adaptive Layout</h1>
@@ -27,53 +28,54 @@
            AdaptivityMinRootItemCount="2">
     <Items>
         <!--
-            Priority 1 = highest priority (stays visible longest).
-            Priority 5 = lowest priority (moves to overflow first).
-            Items without icons collapse to the overflow menu when AdaptivityAutoCollapseItemsToIcons is true.
+            AdaptivePriority = 1: lowest value (stays visible longest).
+            AdaptivePriority = 5: highest value (moves to overflow first).
+            AdaptivityAutoCollapseItemsToIcons only hides the text of items that have icons;
+            moving items to the overflow menu is controlled by AdaptivityAutoHideRootItems.
         -->
 
-        <!-- Always-visible: high priority, has icon -->
+        <!-- AdaptivePriority="1": stays visible longest, has icon -->
         <DxToolbarItem Text="Save"
-                       IconCssClass="oi oi-cloud-upload"
+                       IconUrl="@Icons.Save"
                        AdaptivePriority="1"
                        AdaptiveText="Save document"
                        Click="@(_ => Log("Save"))" />
 
-        <!-- Medium priority — visible until space runs short -->
+        <!-- AdaptivePriority="2": stays visible until space runs short -->
         <DxToolbarItem Text="Open"
-                       IconCssClass="oi oi-folder-open"
+                       IconUrl="@Icons.FolderOpen"
                        AdaptivePriority="2"
                        AdaptiveText="Open file"
                        Click="@(_ => Log("Open"))" />
 
         <DxToolbarItem Text="Undo"
-                       IconCssClass="oi oi-action-undo"
+                       IconUrl="@Icons.ArrowUndo"
                        AdaptivePriority="3"
                        AdaptiveText="Undo"
                        BeginGroup="true"
                        Click="@(_ => Log("Undo"))" />
 
         <DxToolbarItem Text="Redo"
-                       IconCssClass="oi oi-action-redo"
+                       IconUrl="@Icons.ArrowRedo"
                        AdaptivePriority="3"
                        AdaptiveText="Redo"
                        Click="@(_ => Log("Redo"))" />
 
-        <!-- Lower priority — collapses early -->
+        <!-- Higher AdaptivePriority value (4) — hidden earlier -->
         <DxToolbarItem Text="Print"
-                       IconCssClass="oi oi-print"
+                       IconUrl="@Icons.Printer"
                        AdaptivePriority="4"
                        AdaptiveText="Print document"
                        BeginGroup="true"
                        Click="@(_ => Log("Print"))" />
 
         <DxToolbarItem Text="Share"
-                       IconCssClass="oi oi-share"
+                       IconUrl="@Icons.Share"
                        AdaptivePriority="4"
                        AdaptiveText="Share"
                        Click="@(_ => Log("Share"))" />
 
-        <!-- Lowest priority — collapses first; text-only items move to overflow -->
+        <!-- Highest AdaptivePriority value (5) — hidden first (moved to the overflow menu by AdaptivityAutoHideRootItems) -->
         <DxToolbarItem Text="Properties"
                        AdaptivePriority="5"
                        AdaptiveText="Document properties"
@@ -81,7 +83,7 @@
                        Click="@(_ => Log("Properties"))" />
 
         <!-- Right-aligned — always stays in place -->
-        <DxToolbarItem IconCssClass="oi oi-cog"
+        <DxToolbarItem IconUrl="@Icons.SettingsGear"
                        Tooltip="Settings"
                        Alignment="ToolbarItemAlignment.Right"
                        Click="@(_ => Log("Settings"))" />

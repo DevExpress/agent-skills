@@ -1,13 +1,15 @@
 # Getting Started with the DevExpress WPF Pivot Grid (.NET Framework 4.6.2+)
 
-This guide is for **.NET Framework** projects. For .NET 8+, see [getting-started.md](getting-started.md).
+This guide is for **.NET Framework** projects. For .NET 10+, see [getting-started.md](getting-started.md).
 
 ## System Requirements
 
 - .NET Framework 4.6.2 or newer
-- Visual Studio 2022+ (2019 also supported)
+- Visual Studio 2022+
 - DevExpress WPF subscription with the [Unified Component Installer](https://www.devexpress.com/Products/Try/) for the designer-first workflow, or DevExpress NuGet packages from nuget.org
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new .NET Framework project, target 4.6.2+ and use DevExpress `26.2.*`.
 
 ## Two Installation Paths
 
@@ -20,7 +22,7 @@ This guide is for **.NET Framework** projects. For .NET 8+, see [getting-started
 2. File → New → Project → DevExpress Template Gallery → **Blank MVVM Application (.NET Framework)**.
 3. Drag a **PivotGridControl** from the **DX.{version}: Data & Analytics** toolbox tab onto `MainView.xaml`.
 4. Right-click the PivotGrid → **Layout → Reset All** to stretch it to fill the window.
-5. Use Quick Actions to bind `DataSource` via the **Items Source Configuration Wizard** (supports SQL, OLAP, ADO.NET DataSets, Entity Framework, OData, and more).
+5. Set `DataSource` and add fields in code-behind (see [getting-started.md § Step 6](getting-started.md)). Quick Actions offer **Add Data/Column/Row/Filter Area Field** commands but not the Items Source Configuration Wizard.
 
 ## Path 2: NuGet Package
 
@@ -30,7 +32,7 @@ Install-Package DevExpress.Wpf.PivotGrid
 
 ## Required Assemblies (Manual Reference)
 
-If you reference assemblies directly (no NuGet, no installer), add references to (replace `<:xx.x:>` with your DevExpress version, e.g., `26.1`):
+If you reference assemblies directly (no NuGet, no installer), add references to (replace `<:xx.x:>` with your DevExpress version, e.g., `26.2`):
 
 - `DevExpress.Data.v<:xx.x:>.dll`
 - `DevExpress.Data.Desktop.v<:xx.x:>.dll`
@@ -56,12 +58,12 @@ If you reference assemblies directly (no NuGet, no installer), add references to
 </Window>
 ```
 
-The code-behind for binding and field setup is identical to the .NET 8+ version — see [getting-started.md § Step 6](getting-started.md).
+The code-behind for binding and field setup is identical to the .NET 10+ version — see [getting-started.md § Step 6](getting-started.md).
 
 ## .NET Framework–Specific Notes
 
 - **MDB binding**: requires the [Microsoft Access Database Engine Redistributable](https://www.microsoft.com/en-us/download/details.aspx?id=54920) — install the bitness matching your process target (x86 or x64).
-- **Items Source Configuration Wizard**: supports `Connect to Database` (SQL), `Bind to OLAP`, `Bind to a Microsoft Excel Data Source`, and others. Available via Quick Actions in the designer.
+- **Items Source Configuration Wizard**: a legacy Smart Tag designer feature. The new WPF XAML Designer (Quick Actions) does not support it, and v26.2 removed the legacy Smart Tag designer. Bind data in code — see [data-binding.md](data-binding.md#items-source-configuration-wizard-legacy-design-time).
 - **Licensing**: `licenses.licx` is added automatically by the installer. NuGet-only projects need to add it manually.
 
 The remaining references ([data-binding.md](data-binding.md), [data-shaping.md](data-shaping.md), etc.) apply identically to both .NET and .NET Framework once the project is configured.

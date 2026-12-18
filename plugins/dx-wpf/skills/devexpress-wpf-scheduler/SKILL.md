@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-scheduler
-description: Build WPF applications with the DevExpress Scheduler Control (SchedulerControl) — an Outlook-style calendar control for displaying and editing appointments, time regions, and resources. Use when adding SchedulerControl to a WPF project; binding to a DataSource with AppointmentsSource / ResourcesSource / AppointmentLabelsSource / AppointmentStatusesSource / TimeRegionsSource; configuring AppointmentMappings, ResourceMappings, custom field mappings; switching between Day, Work Week, Week, Month, Timeline, Agenda, List views; customizing appointment appearance via templates (AppointmentContentTemplate), styles (AppointmentStyle), brushes (BrushSet, BrushProvider); managing recurrence, reminders, labels, statuses, time regions, time zones. Also use when someone asks about "DevExpress WPF scheduler", "dxsch:SchedulerControl", "DevExpress.Xpf.Scheduling", "AppointmentItem", "ResourceItem", "TimelineView", "GroupType". Covers .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). A valid DevExpress license is required.
+name: "devexpress-wpf-scheduler"
+description: "Build WPF applications with the DevExpress Scheduler Control (SchedulerControl) — an Outlook-style calendar control for displaying and editing appointments, time regions, and resources. Use when adding SchedulerControl to a WPF project; binding to a DataSource with AppointmentsSource / ResourcesSource / AppointmentLabelsSource / AppointmentStatusesSource / TimeRegionsSource; configuring AppointmentMappings, ResourceMappings, custom field mappings; switching between Day, Work Week, Week, Month, Timeline, Agenda, List views; customizing appointment appearance via templates (AppointmentContentTemplate), styles (AppointmentStyle), brushes (BrushSet, BrushProvider); managing recurrence, reminders, labels, statuses, time regions, time zones. Also use when someone asks about \"DevExpress WPF scheduler\", \"dxsch:SchedulerControl\", \"DevExpress.Xpf.Scheduling\", \"AppointmentItem\", \"ResourceItem\", \"TimelineView\", \"GroupType\". Covers .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Scheduler Control
@@ -37,17 +37,17 @@ Use this skill when you need to:
 
 `DevExpress.Wpf.Scheduling` transitively brings `DevExpress.Wpf.Core` (themes, MVVM helpers).
 
-### .NET 8+
+### .NET
 
 ```bash
 dotnet add package DevExpress.Wpf.Scheduling
 ```
 
-Add to `.csproj`:
+For a new project, add to `.csproj` (in an existing project, keep its `-windows` target framework):
 
 ```xml
 <PropertyGroup>
-  <TargetFramework>net8.0-windows</TargetFramework>
+  <TargetFramework>net10.0-windows</TargetFramework>
   <UseWPF>true</UseWPF>
 </PropertyGroup>
 ```
@@ -58,7 +58,7 @@ All DevExpress packages in a project must share the same version. A valid DevExp
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **Bound or unbound**: Does the scheduler persist data to an external source (DB, file, EF), or run with in-memory data created at runtime?
 3. **Data model**: What classes represent appointments and resources? Map their fields to the Scheduler's properties via `AppointmentMappings` / `ResourceMappings`. See [data-binding.md](references/data-binding.md).
 4. **Grouping**: `None` (a single timeline), `Resource` (one lane per resource), `Date` (lanes by date)?
@@ -126,7 +126,7 @@ When you need to:
 - Bind appointments, resources, labels, statuses, time regions
 - Define mappings — `AppointmentMappings`, `ResourceMappings`, etc.
 - Use `CustomFieldMapping` for project-specific extra fields
-- Implement load-on-demand for large data sets
+- Implement load-on-demand for large data sets (`FetchAppointments`; in `Bound` fetch mode also map `Id` and handle the `CreateSourceObject` event)
 - Use Mapping Converters for custom storage formats (e.g., `string` ↔ `RecurrenceInfo`)
 
 ### Data Items (Appointments, Resources, Labels, Statuses, Time Regions, Reminders)
@@ -338,4 +338,4 @@ Use MCP for: Outlook 365 integration, drag-and-drop customization, custom edit d
 
 ## Next Steps
 
-Start with **[Getting Started](references/getting-started.md)** for .NET 8+ project setup, or **[Getting Started (.NET Framework)](references/getting-started-dotnet-fw.md)** for .NET Framework 4.6.2+ projects. Then use **[Data Binding](references/data-binding.md)** for the mappings, **[Data Items](references/data-items.md)** to understand the model, **[Views](references/views.md)** to pick a view, and **[Styles and Templates](references/styles-and-templates.md)** for appearance.
+Start with **[Getting Started](references/getting-started.md)** for .NET project setup, or **[Getting Started (.NET Framework)](references/getting-started-dotnet-fw.md)** for .NET Framework 4.6.2+ projects. Then use **[Data Binding](references/data-binding.md)** for the mappings, **[Data Items](references/data-items.md)** to understand the model, **[Views](references/views.md)** to pick a view, and **[Styles and Templates](references/styles-and-templates.md)** for appearance.

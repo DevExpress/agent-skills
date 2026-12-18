@@ -4,9 +4,11 @@ DevExpress layout-management splits across two packages: **`DevExpress.Wpf.Docki
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Pick a Package (or Both)
 
@@ -29,7 +31,7 @@ Both transitively pull in `DevExpress.Wpf.Core`. All DevExpress packages in a pr
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -53,9 +55,9 @@ In `MainWindow.xaml`:
 
 | Prefix | URI | For |
 |---|---|---|
-| `dxdo:` | `.../winfx/2008/xaml/docking` | `DockLayoutManager` and its panels/groups |
-| `dxlc:` | `.../winfx/2008/xaml/layoutcontrol` | All five `*LayoutControl` variants, `LayoutItem`, `LayoutGroup`, `Tile`, `GroupBox` |
-| `dxe:` | `.../winfx/2008/xaml/editors` | Editors (`TextEdit`, `ComboBoxEdit`, etc.) often used inside layout controls |
+| `dxdo:` | `http://schemas.devexpress.com/winfx/2008/xaml/docking` | `DockLayoutManager` and its panels/groups |
+| `dxlc:` | `http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol` | All five `*LayoutControl` variants, `LayoutItem`, `LayoutGroup`, `Tile`, `GroupBox` |
+| `dxe:` | `http://schemas.devexpress.com/winfx/2008/xaml/editors` | Editors (`TextEdit`, `ComboBoxEdit`, etc.) often used inside layout controls |
 
 > **Critical**: `LayoutGroup` exists in both `dxdo:` and `dxlc:` namespaces and refers to different types. Always check which namespace you're in.
 

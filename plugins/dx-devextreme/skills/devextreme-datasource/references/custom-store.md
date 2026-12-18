@@ -7,10 +7,9 @@ Use `CustomStore` when your data comes from any backend not covered by the built
 | Mode | When to use | `loadMode` value |
 |---|---|---|
 | **Client-side** | You can load all data at once; DevExtreme handles paging/sorting/filtering locally | `'raw'` |
-| **Server-side** | Large datasets; the server handles paging, sorting, and filtering | `'processed'` (default) |
+| **Server-side** | Large datasets; the server handles paging, sorting, and filtering | `'processed'` (the `CustomStore` default) |
 
-> DataGrid, TreeList, PivotGrid, and Scheduler default to server-side mode — omit `loadMode` for these.
-> List, SelectBox, TagBox, DropDownBox, and other editor components default to `'processed'` but should use `'raw'` when loading all data from a simple endpoint.
+> `loadMode` describes what `load()` returns. The component's own options decide whether it sends paging, sorting, and filtering to the server: see Constraint 3 in `SKILL.md` for each component, and **Server-Side Mode** below for DataGrid and TreeList.
 
 ---
 
@@ -67,9 +66,11 @@ export class AppComponent {
 
 ---
 
-## Server-Side Mode (default)
+## Server-Side Mode (`loadMode: 'processed'`)
 
 The component passes a `LoadOptions` object to `load()` describing the current paging, sorting, filtering, and grouping state. The server must apply these and return the data (plus metadata).
+
+> DataGrid and TreeList fill `LoadOptions` only for the operations enabled in `remoteOperations`. Bind this store with `remoteOperations: true`, for example `<dx-data-grid [dataSource]="dataSource" [remoteOperations]="true">`. Without it, the grid sends no `skip`, `take`, `sort`, or `filter`, and processes the returned data on the client.
 
 ### Expected server response shape
 

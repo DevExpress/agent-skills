@@ -1,13 +1,15 @@
-# Getting Started with the DevExpress WPF Data Grid (.NET 8+)
+# Getting Started with the DevExpress WPF Data Grid (.NET)
 
-This guide walks you through adding the `DevExpress.Xpf.Grid.GridControl` to a .NET 8+ WPF project and binding it to data. For .NET Framework 4.x, see [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md).
+This guide walks you through adding the `DevExpress.Xpf.Grid.GridControl` to a .NET WPF project and binding it to data. For .NET Framework 4.x, see [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md).
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows
-- Visual Studio 2022+ (recommended) or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions)
+- Visual Studio 2026 or JetBrains Rider
 - Access to a NuGet source that has DevExpress packages — see Step 1
 - A valid DevExpress license (TRIAL is OK for evaluation builds; production needs a valid subscription key matching the package version)
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: NuGet Source
 
@@ -26,7 +28,7 @@ Your WPF `.csproj` must target Windows and enable WPF:
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>

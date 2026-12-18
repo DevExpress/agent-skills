@@ -1,16 +1,16 @@
 # AI Agent Skills for DevExpress WinForms Controls
 
-This plugin contains AI agent skills for [DevExpress WinForms Controls](https://www.devexpress.com/products/net/controls/winforms/) (Windows Forms controls for .NET 8+ and .NET Framework 4.6.2+).
+This plugin contains AI agent skills for [DevExpress WinForms Controls](https://www.devexpress.com/products/net/controls/winforms/) (Windows Forms controls for .NET and .NET Framework 4.6.2+).
 
 ---
 
 ## Prerequisites
 
-- .NET 8+ (`net8.0-windows`) or .NET Framework 4.6.2+ (Windows)
+- .NET 10+ (`net10.0-windows`; DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ (Windows)
 - DevExpress WinForms NuGet packages v26.1+ (feature-specific packages such as `DevExpress.Win.PivotGrid`, `DevExpress.Win.Navigation`, `DevExpress.Win.Charts`, and `DevExpress.Win.Scheduler`)
 - [DevExpress subscription license](https://www.devexpress.com/buy/winforms-wpf-blazor-asp-net-maui/) (WinForms Subscription, DXperience Subscription, or Universal Subscription)
 - A DevExpress form host (`XtraForm`, `RibbonForm`, or `FluentDesignForm`) recommended for consistent skinning
-- The AI Chat skill additionally requires .NET 8+ and the `DevExpress.AIIntegration.WinForms.Chat` package
+- The AI Chat skill additionally requires .NET (not .NET Framework) and the `DevExpress.AIIntegration.WinForms.Chat` package
 
 ---
 
@@ -26,7 +26,7 @@ This plugin contains AI agent skills for [DevExpress WinForms Controls](https://
 | [devexpress-winforms-property-grid](skills/devexpress-winforms-property-grid/) | `PropertyGridControl` (VerticalGrid) — bind an object via `SelectedObject`, auto- and manually-defined rows (`EditorRow`/`CategoryRow`), in-place editors, categories and Office-style view tabs, expandable/nested complex properties, the built-in collection editor, the search/find panel, and value-change events | [Property Grid Documentation](https://docs.devexpress.com/WindowsForms/119885/controls-and-libraries/property-grid) |
 | [devexpress-winforms-charts](skills/devexpress-winforms-charts/) | `ChartControl` — series and diagram types, data binding, axes (titles, labels, ranges), legends, selection, tooltips and crosshair, and aggregation/summary | [Chart Control Documentation](https://docs.devexpress.com/WindowsForms/8117/controls-and-libraries/chart-control) |
 | [devexpress-winforms-scheduler](skills/devexpress-winforms-scheduler/) | `SchedulerControl` with `SchedulerDataStorage` — bound and unbound modes, appointment/resource field mappings, views (Day, Work Week, Full Week, Month, Year, Timeline, Agenda, Gantt), recurrence, reminders, labels, statuses, resource grouping, time scales and rulers, and appearance customization (custom draw, display text) | [Scheduler Documentation](https://docs.devexpress.com/WindowsForms/1971/controls-and-libraries/scheduler) |
-| [devexpress-winforms-ai-chat](skills/devexpress-winforms-ai-chat/) | `AIChatControl` (`DevExpress.AIIntegration.WinForms.Chat`) — register an AI client (OpenAI / Azure OpenAI / Ollama), Markdown rendering (`ContentFormat`), message interception (`MessageSending`), prompt suggestions, and Razor message/content templates (`SetMessageTemplate`, `SetMessageContentTemplate`). Requires v26.1+ and .NET 8+ | [AI Chat Control Documentation](https://docs.devexpress.com/WindowsForms/405218/ai-powered-extensions/ai-chat-control) |
+| [devexpress-winforms-ai-chat](skills/devexpress-winforms-ai-chat/) | `AIChatControl` (`DevExpress.AIIntegration.WinForms.Chat`) — register an AI client (OpenAI / Azure OpenAI / Ollama), Markdown rendering (`ContentFormat`), message interception (`MessageSending`), prompt suggestions, and Razor message/content templates (`SetMessageTemplate`, `SetMessageContentTemplate`). Requires v26.1+ and .NET (not .NET Framework) | [AI Chat Control Documentation](https://docs.devexpress.com/WindowsForms/405218/ai-powered-extensions/ai-chat-control) |
 
 ---
 

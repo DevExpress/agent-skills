@@ -16,7 +16,8 @@ Control which property is validated with `ValidateBy`:
 
 | `ComboBoxValidateBy` | Description |
 |---|---|
-| `Value` (default) | Validates the `Value` property |
+| `Auto` (default) | Validates by `Text` and/or `Value`, depending on which of them is specified (bound) |
+| `Value` | Validates the `Value` property |
 | `Text` | Validates the `Text` property (useful with `AllowUserInput`) |
 
 ---
@@ -63,9 +64,9 @@ public class OrderModel {
 
 ---
 
-## Validating a Key Field
+## Validating a Value Field
 
-When `TData != TValue` (binding to a key field), validate the `Value` property which holds the key:
+When `TData != TValue` (binding to a value field), validate the `Value` property which holds the scalar:
 
 ```csharp
 public class OrderModel {
@@ -77,7 +78,7 @@ public class OrderModel {
 ```razor
 <DxComboBox Data="@Products"
             TextFieldName="@nameof(Product.Name)"
-            KeyFieldName="@nameof(Product.Id)"
+            ValueFieldName="@nameof(Product.Id)"
             @bind-Value="@Model.ProductId"
             NullText="Select a product…" />
 <ValidationMessage For="@(() => Model.ProductId)" />

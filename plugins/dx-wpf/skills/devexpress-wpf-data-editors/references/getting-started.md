@@ -1,13 +1,15 @@
 # Getting Started — DevExpress WPF Data Editors
 
-This guide walks you through adding DevExpress Data Editors (`TextEdit`, `DateEdit`, `ComboBoxEdit`, etc.) to a .NET 8+ WPF project. The same NuGet packages also work on .NET Framework 4.6.2+.
+This guide walks you through adding DevExpress Data Editors (`TextEdit`, `DateEdit`, `ComboBoxEdit`, etc.) to a .NET WPF project. The same NuGet packages also work on .NET Framework 4.6.2+.
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions)
+- Visual Studio 2026 or JetBrains Rider
 - A NuGet source providing DevExpress packages
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: NuGet Source
 
@@ -19,7 +21,7 @@ Install the DevExpress packages from nuget.org — it's registered by default in
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -64,9 +66,9 @@ Namespace cheat sheet:
 
 | Prefix | URI | Use for |
 |---|---|---|
-| `dxe:` | `.../winfx/2008/xaml/editors` | Most editors (`TextEdit`, `DateEdit`, `ComboBoxEdit`, `ButtonEdit`, etc.) and simple controls in `DevExpress.Xpf.Editors` |
-| `dxg:` | `.../winfx/2008/xaml/grid` | `LookUpEdit` and its style-settings variants |
-| `dx:` | `.../winfx/2008/xaml/core` | `SimpleButton`, `DropDownButton`, `SplitButton`, `ThemeManager`, `ThemedWindow` |
+| `dxe:` | `http://schemas.devexpress.com/winfx/2008/xaml/editors` | Most editors (`TextEdit`, `DateEdit`, `ComboBoxEdit`, `ButtonEdit`, etc.) and simple controls in `DevExpress.Xpf.Editors` |
+| `dxg:` | `http://schemas.devexpress.com/winfx/2008/xaml/grid` | `LookUpEdit` and its style-settings variants |
+| `dx:` | `http://schemas.devexpress.com/winfx/2008/xaml/core` | `SimpleButton`, `DropDownButton`, `SplitButton`, `ThemeManager`, `ThemedWindow` |
 
 ## Step 5: Place Editors
 

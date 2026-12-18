@@ -27,7 +27,7 @@ Checked against the DevExpress sources; use them without a documentation lookup.
 | Facts | Decision |
 |---|---|
 | A `ServiceCollection` or Host already exists | Register into it and hand its provider to DevExpress. Do not create a second container |
-| The request or the project needs configuration files, logging, `IOptions`, hosted/background services, `HttpClient` factory | Generic Host: `Host.CreateApplicationBuilder` (.NET 8+) |
+| The request or the project needs configuration files, logging, `IOptions`, hosted/background services, `HttpClient` factory | Generic Host: `Host.CreateApplicationBuilder` (.NET only) |
 | Otherwise | `new ServiceCollection()` … `BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true })` |
 
 ## 3. Composition root

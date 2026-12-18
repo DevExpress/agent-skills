@@ -6,8 +6,8 @@ This plugin contains AI agent skills for [DevExpress Office & PDF File API](http
 
 ## Prerequisites
 
-- .NET 8+ or .NET Framework 4.6.2+ application
-- DevExpress v26.1+ NuGet packages: unified package with all APIs (`DevExpress.Document.Processor`) or individual API packages (such as `DevExpress.Docs.Pdf`, `DevExpress.Docs.Presentation`, `DevExpress.Docs.Barcode`)
+- .NET 10+ or .NET Framework 4.6.2+ application
+- DevExpress v26.2+ NuGet packages: unified package with all APIs (`DevExpress.Document.Processor`) or individual API packages (such as `DevExpress.Docs.Pdf`, `DevExpress.Docs.Presentation`, `DevExpress.Docs.Barcode`)
 - [DevExpress subscription license](https://www.devexpress.com/buy/winforms-wpf-blazor-asp-net-maui/) (Office File API Subscription or Universal Subscription)
 - AI provider credentials - Azure OpenAI, OpenAI, Ollama, Google Gemini, or another supported provider (if using AI-powered extensions skill `devexpress-office-file-api-ai-powered-extensions`)
 
@@ -18,9 +18,11 @@ This plugin contains AI agent skills for [DevExpress Office & PDF File API](http
 | Skill | Capabilities | Docs |
 | --- | --- | --- |
 | [devexpress-office-file-api-spreadsheet](skills/devexpress-office-file-api-spreadsheet/) | Spreadsheet Document API: worksheets, cells, formulas, formatting, charts, pivot tables, import/export, protection | [Overview](https://docs.devexpress.com/OfficeFileAPI/14912) |
+| [devexpress-office-file-api-spreadsheet-new](skills/devexpress-office-file-api-spreadsheet-new/) | New Spreadsheet Document API (`DevExpress.Docs.Spreadsheet`, CTP): cells, formulas, formatting, tables, charts, PDF export, protection | [Get Started](https://docs.devexpress.com/OfficeFileAPI/406131) |
+| [devexpress-office-file-api-word-new](skills/devexpress-office-file-api-word-new/) | New Word Processing Document API (`DevExpress.Docs.Word`, CTP): paragraphs, styles, tables, headers and footers, fields, mail merge, comments, PDF export, protection | [Get Started](https://docs.devexpress.com/OfficeFileAPI/406224) |
 | [devexpress-office-file-api-word-processing](skills/devexpress-office-file-api-word-processing/) | Word Processing API: paragraphs, styles, tables, mail merge, export | [Overview](https://docs.devexpress.com/OfficeFileAPI/17488) |
 | [devexpress-office-file-api-pdf](skills/devexpress-office-file-api-pdf/) | Legacy PDF File API (`PdfDocumentProcessor`): content, forms, annotations, security | [Overview](https://docs.devexpress.com/OfficeFileAPI/16491) |
-| [devexpress-office-file-api-pdf-new](skills/devexpress-office-file-api-pdf-new/) | New PDF File API (`DevExpress.Docs.Pdf`) CTP: content, forms, annotations, security | [Overview](https://docs.devexpress.com/OfficeFileAPI/405907/pdf-document-api-new/overview?v=26.1) |
+| [devexpress-office-file-api-pdf-new](skills/devexpress-office-file-api-pdf-new/) | New PDF File API (`DevExpress.Docs.Pdf`, v26.2+): content, forms, annotations, security | [Overview](https://docs.devexpress.com/OfficeFileAPI/405907/pdf-document-api-new/overview) |
 | [devexpress-office-file-api-presentation](skills/devexpress-office-file-api-presentation/) | Presentation API: slides, shapes, text, charts, export, merge | [Overview](https://docs.devexpress.com/OfficeFileAPI/405405) |
 | [devexpress-office-file-api-barcode](skills/devexpress-office-file-api-barcode/) | Barcode API: generate barcodes with various supported symbologies (QR code, Data Matrix, Code 128, Aztec, and others) | [Overview](https://docs.devexpress.com/OfficeFileAPI/15094) |
 | [devexpress-office-file-api-unit-conversion](skills/devexpress-office-file-api-unit-conversion/) | Unit Conversion API: metric/imperial conversions across common unit families | [Overview](https://docs.devexpress.com/OfficeFileAPI/15095) |

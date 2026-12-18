@@ -75,7 +75,7 @@ using (IXlRow row = sheet.CreateRow())
 }
 ```
 
-Date values are stored as numbers in Excel. To display them correctly, apply a date number format:
+Date values are stored as numbers in Excel. Without a number format, a `DateTime` shows as a serial number (46023). Apply a date format to the cell, or once to the column (`column.Formatting`, columns are created before rows). Keep the value a `DateTime`; a formatted string is text, not a date.
 
 ```csharp
 XlCellFormatting dateFmt = new XlCellFormatting();
@@ -222,7 +222,7 @@ using (IXlRow row = sheet.CreateRow())
 ```csharp
 // URL hyperlink on a cell
 XlHyperlink link = new XlHyperlink();
-link.Range = XlCellRange.FromLTRB(0, row.RowIndex, 0, row.RowIndex);
+link.Reference = XlCellRange.FromLTRB(0, row.RowIndex, 0, row.RowIndex);
 link.TargetUri = "https://www.devexpress.com";
 link.Tooltip = "Visit DevExpress";
 sheet.Hyperlinks.Add(link);
@@ -276,7 +276,7 @@ XlConditionalFormatting cf = new XlConditionalFormatting();
 cf.Ranges.Add(XlCellRange.FromLTRB(1, 1, 1, 10)); // column B
 
 XlCondFmtRuleDataBar dataBarRule = new XlCondFmtRuleDataBar();
-dataBarRule.Color = XlColor.FromTheme(XlThemeColor.Accent1, 0.0);
+dataBarRule.FillColor = XlColor.FromTheme(XlThemeColor.Accent1, 0.0);
 cf.Rules.Add(dataBarRule);
 
 sheet.ConditionalFormattings.Add(cf);
@@ -300,4 +300,4 @@ sheet.ConditionalFormattings.Add(cf);
 - **Date displayed as a number**: Apply a date number format string (e.g., `"yyyy-mm-dd"`) to the cell or column.
 - **Merged cells appear empty**: Set the value on the top-left cell of the merge range only. Skip the remaining cells with `row.SkipCells()`.
 - **Conditional formatting not visible**: The `XlConditionalFormatting` object must be added to `sheet.ConditionalFormattings` after the rules and ranges are configured. Call `sheet.ConditionalFormattings.Add(cf)`.
-- **Hyperlink not clickable**: Ensure the `Range` property of `XlHyperlink` matches the actual cell position and the hyperlink is added to `sheet.Hyperlinks`.
+- **Hyperlink not clickable**: Ensure the `Reference` property of `XlHyperlink` matches the actual cell position and the hyperlink is added to `sheet.Hyperlinks`.

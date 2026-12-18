@@ -1,6 +1,6 @@
 # Safer Document Processing — Word Processing Document API
 
-**v26.1+** — Available in `DevExpress.XtraRichEdit` namespace.
+Options, limits and results (`WordProcessingSecurityLoadingLimits`, `WordProcessingSecurityLoadingOptions`, `WordProcessingSanitizeOptions`, `TrackedChangesSanitizeMode`) are in the `DevExpress.XtraRichEdit` namespace. The shared enums `MetadataRemovalScope`, `HiddenContentSanitizeMode`, `InvisibleContentSanitizeMode`, and `RestrictedHyperlinkRemovalMode` are in `DevExpress.Office`.
 
 ## When You Need to:
 - Reject oversized or structurally abnormal documents before full parsing (DoS protection)
@@ -71,6 +71,7 @@ wordProcessor.SecurityLoadingLimitExceeded += (sender, e) => {
 Strip macros, OLE objects, ActiveX, external images, and dangerous hyperlinks during loading. Set `e.Handled = false` in the violation event handler to remove detected content.
 
 ```csharp
+using DevExpress.Office;          // RestrictedHyperlinkRemovalMode
 using DevExpress.XtraRichEdit;
 
 var wordProcessor = new RichEditDocumentServer();
@@ -78,7 +79,6 @@ WordProcessingSecurityLoadingOptions securityLoadingOptions =
     wordProcessor.Options.SecurityLoadingOptions;
 
 securityLoadingOptions.RestrictedHyperlinkRemovalMode = RestrictedHyperlinkRemovalMode.Full;
-securityLoadingOptions.RemoveRestrictedLinks = true;
 securityLoadingOptions.RemoveExternalImages = true;
 securityLoadingOptions.RemoveOleObjects = true;
 securityLoadingOptions.RemoveActiveXContent = true;
@@ -96,6 +96,7 @@ wordProcessor.LoadDocument("external_submission.docm");
 ```
 
 ```vb
+Imports DevExpress.Office
 Imports DevExpress.XtraRichEdit
 
 Dim wordProcessor As New RichEditDocumentServer()
@@ -103,7 +104,6 @@ Dim securityLoadingOptions As WordProcessingSecurityLoadingOptions =
     wordProcessor.Options.SecurityLoadingOptions
 
 securityLoadingOptions.RestrictedHyperlinkRemovalMode = RestrictedHyperlinkRemovalMode.Full
-securityLoadingOptions.RemoveRestrictedLinks = True
 securityLoadingOptions.RemoveExternalImages = True
 securityLoadingOptions.RemoveOleObjects = True
 securityLoadingOptions.RemoveActiveXContent = True
@@ -120,11 +120,14 @@ End Sub
 wordProcessor.LoadDocument("external_submission.docm")
 ```
 
+> `RestrictedHyperlinkRemovalMode` (`None`, `UriOnly`, `Full`) is in `DevExpress.Office`, not `DevExpress.XtraRichEdit`. There is no `RemoveRestrictedLinks` property: use `RestrictedHyperlinkRemovalMode` to control hyperlink removal.
+
 ## Sanitize Private Information
 
 Remove personal metadata, revision history, and hidden content from an already-loaded document before sharing or archiving.
 
 ```csharp
+using DevExpress.Office;          // MetadataRemovalScope
 using DevExpress.XtraRichEdit;
 
 var wordProcessor = new RichEditDocumentServer();
@@ -135,12 +138,13 @@ WordProcessingSanitizeOptions sanitizeOptions = new WordProcessingSanitizeOption
     TrackedChanges = TrackedChangesSanitizeMode.Accept,
 };
 
-IList<WordProcessingSanitizeResult> findings = wordProcessor.Sanitize(sanitizeOptions);
+IReadOnlyList<WordProcessingSanitizeResult> findings = wordProcessor.Sanitize(sanitizeOptions);
 Console.WriteLine($"{findings.Count} finding(s) removed.");
 wordProcessor.SaveDocument("submission_clean.docx", DocumentFormat.OpenXml);
 ```
 
 ```vb
+Imports DevExpress.Office
 Imports DevExpress.XtraRichEdit
 
 Dim wordProcessor As New RichEditDocumentServer()
@@ -151,7 +155,7 @@ Dim sanitizeOptions As New WordProcessingSanitizeOptions() With {
     .TrackedChanges = TrackedChangesSanitizeMode.Accept
 }
 
-Dim findings As IList(Of WordProcessingSanitizeResult) = wordProcessor.Sanitize(sanitizeOptions)
+Dim findings As IReadOnlyList(Of WordProcessingSanitizeResult) = wordProcessor.Sanitize(sanitizeOptions)
 Console.WriteLine($"{findings.Count} finding(s) removed.")
 wordProcessor.SaveDocument("submission_clean.docx", DocumentFormat.OpenXml)
 ```
@@ -161,9 +165,9 @@ wordProcessor.SaveDocument("submission_clean.docx", DocumentFormat.OpenXml)
 | Property | Type | Description |
 |----------|------|-------------|
 | `Metadata` | `MetadataRemovalScope` | `All` = clear all document properties; `None` = skip |
-| `TrackedChanges` | `TrackedChangesSanitizeMode` | `Accept` / `Reject` all revisions and strip markup |
+| `TrackedChanges` | `TrackedChangesSanitizeMode` | `Accept` / `Reject` all revisions and strip markup. **The default is `Reject`**: `Sanitize()` and a new `WordProcessingSanitizeOptions` drop every tracked edit. Set `Accept` when the edits were agreed on |
 | `RemoveComments` | `bool` | Remove all comments including threaded replies |
-| `HiddenText` | `InvisibleContentSanitizeMode` | `Remove` hidden text runs; `MakeVisible` to expose them |
+| `HiddenText` | `HiddenContentSanitizeMode` | `Remove` hidden text runs; `MakeVisible` to expose them |
 | `InvisibleText` | `InvisibleContentSanitizeMode` | Handle text with matching foreground/background color |
 
 ## Inspect Before Sanitizing

@@ -78,6 +78,8 @@ For `DxWasmReportDesigner`, wrap in `DxReportDesignerModelSettings`:
 | `DxReportDesignerWizardSettings` | `ReportWizardTemplatesSearchBoxVisibility`, `EnableFederationDataSource`, `EnableJsonDataSource`, `EnableMongoDBDataSource`, `EnableObjectDataSource`, `EnableSqlDataSource`, `UseFullscreenWizard`, `UseMasterDetailWizard` |
 | `DxReportDesignerReportPreviewSettings` | `ExportSettings`, `ProgressBarSettings` |
 
+> **RTL (v26.2+):** Reporting components detect `dir="rtl"` on the `<html>` element automatically. Set `RightToLeft="true"` only if you cannot change the page direction. Do not set `RightToLeft="false"` on a page with `dir="rtl"` (not supported). Components read the direction at initialization: after a change, re-create the component (for example, change its `@key`) or reload the page.
+
 ---
 
 ## Register a Custom Control (Razor Component Settings)

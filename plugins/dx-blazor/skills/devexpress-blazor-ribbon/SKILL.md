@@ -1,12 +1,12 @@
 ---
-name: devexpress-blazor-ribbon
-description: Build and configure the DevExpress Blazor Ribbon (DxRibbon) — an Office-style tabbed command UI for Blazor. Use when creating ribbon tabs, groups, and items; application menu (File); contextual tabs; toggle/check items and radio groups; and embedding editors like combo boxes, spin edits, and color palettes. Also use for DxRibbon, ribbon UI, Office ribbon, command bar, and ribbon feature comparisons or migration scenarios.
+name: "devexpress-blazor-ribbon"
+description: "Build and configure the DevExpress Blazor Ribbon (DxRibbon) — an Office-style tabbed command UI for Blazor. Use when creating ribbon tabs, groups, and items; application menu (File); contextual tabs; toggle/check items and radio groups; and embedding editors like combo boxes, spin edits, and color palettes. Also use for DxRibbon, ribbon UI, Office ribbon, command bar, and ribbon feature comparisons or migration scenarios."
 
-compatibility: Requires .NET 8.0, 9.0, or 10.0. Interactive render mode required for interactivity (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto). NuGet package DevExpress.Blazor is available on NuGet.org. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). Interactive render mode required for interactivity (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto). NuGet package DevExpress.Blazor is available on NuGet.org. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 8493730c9e9a47a009fc307a37c307e157663819
+  source-commit: "8493730c9e9a47a009fc307a37c307e157663819"
 ---
 
 # DevExpress Blazor Ribbon
@@ -31,10 +31,12 @@ metadata:
 | Package | Purpose |
 |---------|---------|
 | `DevExpress.Blazor` | Ribbon component and all core Blazor UI controls |
+| `DevExpress.Images.Blazor` | DevExpress Icon Library — item, group, and tab icons (`IconUrl="@Icons.Save"`) |
 
 ```bash
 # Install from NuGet.org:
 dotnet add package DevExpress.Blazor
+dotnet add package DevExpress.Images.Blazor
 ```
 
 **Important**: All DevExpress packages must use the same version. A valid DevExpress license is required.
@@ -57,9 +59,10 @@ builder.Services.AddDevExpressBlazor();
 
 > **Without these two calls components render without styles and client interactivity is broken.**
 
-**Components/_Imports.razor** — add global namespace:
+**Components/_Imports.razor** — add global namespaces:
 ```razor
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 ```
 
 ## Before You Start — Ask the Developer
@@ -225,7 +228,8 @@ Child items: `DxRibbonApplicationTabItem` (nestable for submenus).
 |---|---|---|
 | `Text` | `string` | Tab label |
 | `CssClass` | `string` | CSS class applied to the tab header element |
-| `IconCssClass` | `string` | CSS class for an icon shown on the tab |
+| `IconUrl` | `string` | Tab icon — prefer `@Icons.<Name>` from the DevExpress Icon Library |
+| `IconCssClass` | `string` | Styles the `IconUrl` icon; icon-font class only when `IconUrl` is empty |
 | `Contextual` | `bool` | Marks the tab as contextual (hidden by default) |
 | `Visible` | `bool` | Controls tab visibility — set via `@bind` or direct assignment |
 | `Enabled` | `bool` | Disables the entire tab |
@@ -233,12 +237,13 @@ Child items: `DxRibbonApplicationTabItem` (nestable for submenus).
 
 ### DxRibbonGroup
 
-Container for ribbon items. Groups can collapse into labeled drop-down buttons during adaptive resize — use `Text` and `IconCssClass` to define the collapsed button appearance.
+Container for ribbon items. Groups can collapse into labeled drop-down buttons during adaptive resize — use `Text` and `IconUrl` to define the collapsed button appearance.
 
 | Property | Type | Description |
 |---|---|---|
 | `Text` | `string` | Label shown when the group collapses into an overflow button |
-| `IconCssClass` | `string` | Icon shown on the collapsed overflow button |
+| `IconUrl` | `string` | Icon shown on the collapsed overflow button (`@Icons.<Name>`) |
+| `IconCssClass` | `string` | Styles the `IconUrl` icon; icon-font class only when `IconUrl` is empty |
 | `AdaptivePriority` | `int` | Collapse order: higher value collapses first (default: right-to-left) |
 
 ### DxRibbonItem
@@ -246,7 +251,8 @@ Container for ribbon items. Groups can collapse into labeled drop-down buttons d
 | Property | Type | Description |
 |---|---|---|
 | `Text` | `string` | Item label |
-| `IconCssClass` | `string` | CSS class for the item icon |
+| `IconUrl` | `string` | Item icon — prefer `@Icons.<Name>` from the DevExpress Icon Library (theme-adaptive). Also accepts an image URL |
+| `IconCssClass` | `string` | Styles the `IconUrl` icon (color, spacing); icon-font class only when `IconUrl` is empty |
 | `Tooltip` | `string` | Tooltip text shown on hover |
 | `IsPrimary` | `bool` | Highlights the item with an accent color (visual only) |
 | `SplitDropDownButton` | `bool` | Renders as split button with a drop-down arrow |
@@ -299,7 +305,8 @@ Container for ribbon items. Groups can collapse into labeled drop-down buttons d
 | `AutomaticColorCaption` | `string` | Label next to the automatic color swatch (default: `"Automatic"`) |
 | `PaletteCssClass` | `string` | CSS class for palette layout |
 | `ShowNoColorTile` | `bool` | Shows a "no color" option |
-| `IconTemplate` | `RenderFragment` | Custom icon for the palette button |
+| `IconUrl` | `string` | Button icon (`@Icons.<Name>`); the item draws a selected-color swatch under it |
+| `IconTemplate` | `RenderFragment` | Fully custom button icon; replaces `IconUrl` and the swatch |
 
 `DxRibbonColorGroup` child components group colors inside a palette with an optional `Header` label (e.g., `"Theme Colors"`, `"Standard Colors"`).
 
@@ -344,11 +351,8 @@ Container for ribbon items. Groups can collapse into labeled drop-down buttons d
 <DxRibbonGroup>
     <DxRibbonColorPaletteItem @bind-Value="highlightColor"
                                Colors="@standardColors"
-                               ShowNoColorTile="true">
-        <IconTemplate>
-            <span style="background:@highlightColor;width:16px;height:4px;display:block"></span>
-        </IconTemplate>
-    </DxRibbonColorPaletteItem>
+                               ShowNoColorTile="true"
+                               IconUrl="@Icons.Highlight" />
 </DxRibbonGroup>
 
 @code {
@@ -386,6 +390,7 @@ Container for ribbon items. Groups can collapse into labeled drop-down buttons d
 4. **License**: A valid DevExpress license is required.
 5. **No destructive changes**: Preserve existing using statements and class structure.
 6. **App.razor styles**: When generating a new project or extending an existing one, always verify that `App.razor` contains both `@DxResourceManager.RegisterTheme(Themes.Fluent)` and `@DxResourceManager.RegisterScripts()` inside `<head>`. Without them the component renders without styles.
+7. **Icons**: Use the DevExpress Icon Library — `IconUrl="@Icons.<Name>"` with the `DevExpress.Images.Blazor` package (same version as `DevExpress.Blazor`) and `@using DevExpress.Images.Blazor`. Library icons need no extra stylesheet and follow the theme, so use them for new icons. Leave existing icon-font icons unchanged unless the developer asks to replace them. `IconUrl` wins over `IconCssClass`; use `IconCssClass` only to style a library icon. To color an icon, use `Icons.<Name>.PaletteNeutral` with an `IconCssClass` class that sets `color` (the default Colored palette has fixed fills). Library icons follow the size mode, so for a fixed pixel size set `width` and `height` in that class. The class lands on the rendered `<svg>`: define it in global CSS or under `::deep`. For icon names and details, see [DevExpress Icon Library](https://docs.devexpress.com/Blazor/406294/styling-and-themes/icons/icon-library) (docs MCP: search "Icon Library").
 
 ## Using DevExpress Documentation MCP
 

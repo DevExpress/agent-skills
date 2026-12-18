@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-property-grid
+name: "devexpress-winforms-property-grid"
 description: "DevExpress WinForms PropertyGridControl — displays and edits the public properties of any object. Covers NuGet setup (DevExpress.Win.VerticalGrid, namespace DevExpress.XtraVerticalGrid), assigning objects via SelectedObject and SelectedObjects, Classic vs Office view (ActiveViewType), automatic row generation from reflection, manual rows (EditorRow, CategoryRow, MultiEditorRow), configuring rows (FieldName, Caption, RowEdit, Format, Visible, ReadOnly), DefaultEditors type-to-editor mapping, CustomPropertyDescriptors and CustomRowCreated events, category rows from CategoryAttribute, nested row hierarchy, Office-view tabs via TabPanelCustomize, expanding nested objects via ExpandableObjectConverter, collection editing via OptionsCollectionEditor (UseDXCollectionEditor), EditorAttribute overrides, PropertyDescriptionControl, and the search/find panel (FindPanelVisible, OptionsFind). Use for any WinForms settings panel, inspector window, or configuration editor built on PropertyGridControl."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. NuGet package — `DevExpress.Win.VerticalGrid` (or `DevExpress.Win.Navigation`). A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package — `DevExpress.Win.VerticalGrid` (or `DevExpress.Win.Navigation`). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Property Grid
@@ -37,7 +37,7 @@ Install it with `dotnet add package DevExpress.Win.VerticalGrid`. A valid DevExp
 ### Assembly and Namespace
 
 ```
-Assembly:   DevExpress.XtraVerticalGrid.v26.1.dll
+Assembly:   DevExpress.XtraVerticalGrid.v26.2.dll
 Namespace:  DevExpress.XtraVerticalGrid
             DevExpress.XtraVerticalGrid.Rows
             DevExpress.XtraVerticalGrid.Events
@@ -61,7 +61,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to: install the NuGet package, add the control to a form, assign `SelectedObject`, choose Classic vs Office view, understand auto vs manual row generation, and use `PropertyDescriptionControl`.
 
 ### Property Definitions and Row Configuration
@@ -194,7 +194,7 @@ Follow these rules in every interaction:
 
 1. **Verify builds**: after code changes, run `dotnet build` and fix every error before you claim success. If the build cannot be executed in this environment, say so explicitly and report the change as unverified — never report success on an unverified build.
 2. **Do not mix DevExpress package versions**: reference the control through the `DevExpress.Win.VerticalGrid` (or `DevExpress.Win.Navigation`) NuGet package — never assembly DLLs by path — and keep every DevExpress package in the project on the same version.
-3. **Target Windows**: `PropertyGridControl` is WinForms-only. Target .NET Framework 4.6.2+ or .NET 8+ with the `-windows` TFM suffix for SDK-style projects.
+3. **Target Windows**: `PropertyGridControl` is WinForms-only. Target .NET Framework 4.6.2+ or .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) with the `-windows` TFM suffix for SDK-style projects.
 4. **Auto vs. manual rows**: if the `Rows` collection is non-empty when `SelectedObject` is assigned, the control uses the defined rows and does **not** auto-generate. Leave `Rows` empty for reflection-based rows.
 5. **Office view limits**: the Office view does not support `MultiEditorRow`; use the Classic view for side-by-side editors.
 6. **Expandable nested objects**: a nested object property is only expandable when its **type** is decorated with `[TypeConverter(typeof(ExpandableObjectConverter))]`.

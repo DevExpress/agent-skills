@@ -8,6 +8,7 @@
 - Adding icons, navigation links, and tooltips
 - Using custom item templates
 - Submitting a form from a toolbar button
+- Binding the toolbar to a data collection and handling its item clicks
 
 ## Item Alignment
 
@@ -18,7 +19,7 @@ Use `Alignment="ToolbarItemAlignment.Right"` to push items to the right side of 
     <DxToolbarItem Text="New" />
     <DxToolbarItem Text="Save" />
     <DxToolbarItem Text="Settings"
-                   IconCssClass="oi oi-cog"
+                   IconUrl="@Icons.SettingsGear"
                    Alignment="ToolbarItemAlignment.Right" />
 </DxToolbar>
 ```
@@ -73,7 +74,7 @@ Control how the sub-menu appears with `DropDownDisplayMode` on the toolbar or in
 </DxToolbarItem>
 ```
 
-Available values: `DropDown` (default), `ModalDialog`, `ModalBottomSheet`.
+Available values: `Auto` (default), `DropDown`, `ModalDialog`, `ModalBottomSheet`.
 
 ## Click Events
 
@@ -106,20 +107,30 @@ Use `NavigateUrl` for items that should navigate to a URL. These work even witho
 
 ## Icons
 
-Add icons via `IconCssClass`. DevExpress components work with any CSS icon library:
+Use the **DevExpress Icon Library** (`DevExpress.Images.Blazor` NuGet package) and assign icons through `IconUrl`. Icons adapt to the current theme (Fluent / Classic) and `SizeMode` automatically:
 
 ```razor
-<!-- Open Iconic (included in Blazor templates) -->
-<DxToolbarItem Text="New" IconCssClass="oi oi-file" />
+@* _Imports.razor: @using DevExpress.Images.Blazor *@
+<DxToolbarItem Text="New"  IconUrl="@Icons.DocumentBlank" />
+<DxToolbarItem Text="Save" IconUrl="@Icons.Save" />
 
-<!-- Bootstrap Icons -->
-<DxToolbarItem Text="Save" IconCssClass="bi bi-floppy" />
-
-<!-- DevExpress icons -->
-<DxToolbarItem IconCssClass="dx-icon-save" />
+<!-- Monochrome icon colored through IconCssClass (applied to the icon's <svg>) -->
+<DxToolbarItem Text="Delete" IconUrl="@Icons.Delete.PaletteNeutral" IconCssClass="icon-danger" />
 ```
 
-For icon-only items (no text), omit `Text` or set it empty.
+```css
+/* global CSS (wwwroot/app.css): the class lands on the inner <svg> */
+.icon-danger { color: var(--dxds-icon-color-red, #ED3D3B); }
+```
+
+- `IconUrl` takes precedence over `IconCssClass`. When `IconUrl` is set, `IconCssClass` only styles the icon.
+- `IconCssClass` alone still accepts an icon-font class when the project already references that font.
+- For version-specific icon API, see [Icons](../SKILL.md#icons).
+- In data-bound mode, store `Icons.*` values in a `string` data field and map it with `DxToolbarDataMapping.IconUrl`.
+- For icon-only items (no `Text`), set `Tooltip` and `AdaptiveText` so the item has an accessible name and a label in the overflow menu.
+- Library icons follow the size mode; a `SizeNN` modifier does not fix the rendered size. For a fixed pixel size, set `width` and `height` in an `IconCssClass` class.
+
+Do not guess icon names: a name that does not exist fails the build with `CS0117`. Use names from the examples in this skill, or look up names, variants, and modifiers in [DevExpress Icon Library](https://docs.devexpress.com/Blazor/406294/styling-and-themes/icons/icon-library).
 
 ## Checked Items (Toggle)
 
@@ -131,7 +142,7 @@ Use `@bind-Checked` and `GroupName` to create checkable items. Items with a uniq
     <DxToolbarItem @bind-Checked="ShowPanel"
                    GroupName="ShowPanel"
                    Text="Show Panel"
-                   IconCssClass="oi oi-list" />
+                   IconUrl="@Icons.ListBullet" />
 
     <!-- Radio group (only one checked at a time) -->
     <DxToolbarItem @bind-Checked="ViewList"
@@ -154,13 +165,13 @@ Use `@bind-Checked` and `GroupName` to create checkable items. Items with a uniq
 }
 ```
 
-> **Radio group rule**: Items with the same `GroupName` are mutually exclusive — selecting one unchecks the others. Items with a unique `GroupName` (or no `GroupName`) toggle independently.
+> **Always set `GroupName`**: an item with `@bind-Checked` and no `GroupName` never toggles, so give every independent toggle its own unique name.
 
 ## Tooltips
 
 ```razor
-<DxToolbarItem IconCssClass="oi oi-cloud-upload"
-               Tooltip="Save to cloud"
+<DxToolbarItem IconUrl="@Icons.Save"
+               Tooltip="Save"
                Click="SaveToCloud" />
 ```
 
@@ -180,31 +191,46 @@ Use `ChildContent` when you want to replace only the inner content area and keep
 </DxToolbarItem>
 ```
 
-Use `Template` only when you need to replace the entire item surface with fully custom markup:
+Use `Template` when you need to replace the entire item surface with fully custom markup, **or when the item must contain an interactive element** (input, `DxSearchBox`, `DxSpinEdit`, `DxComboBox`). A toolbar item renders as a `<button>` element and HTML does not allow interactive content inside a button, so keep `ChildContent` for non-interactive markup (text, badges, icons).
+
+Set the width on the editor's own `CssClass`. Theme rules can outrank a single-class selector, so scope the selector under the toolbar's own `CssClass`:
 
 ```razor
-<DxToolbarItem>
-    <Template>
-        <input type="text" placeholder="Search..." class="form-control form-control-sm"
-               style="width: 200px;"
-               @bind="searchQuery"
-               @bind:event="oninput" />
-    </Template>
-</DxToolbarItem>
+<DxToolbar CssClass="my-toolbar">
+    <Items>
+        <DxToolbarItem>
+            <Template>
+                <DxSearchBox CssClass="toolbar-search-box" aria-label="Search" />
+            </Template>
+        </DxToolbarItem>
+    </Items>
+</DxToolbar>
 ```
 
-`Template` replaces the whole item content, so built-in visuals such as the default border and the drop-down button are not preserved.
+```css
+.my-toolbar .toolbar-search-box {
+    width: 200px;
+}
+```
+
+The item grows to fit the editor. These do not set the editor's width:
+
+- A width on the item's `CssClass`, even with `w-100` on the editor: the item gets wider, but the editor inside keeps its default width.
+- A `Width` attribute on the editor: it has no effect.
+- A CSS rule for the inner `input` element: it does not size the editor's root element.
+
+`Template` replaces the whole item content, so built-in visuals such as the default border and the drop-down button are not preserved. If editors in neighboring templated items sit closer together than regular items, add a margin through the item's `CssClass`, or use `BeginGroup="true"` if a group separator is acceptable.
 
 ## Form Submission
 
-Use `Click` to trigger form submission from a toolbar button:
+Set `SubmitFormOnClick="true"` on a toolbar item placed inside the `EditForm` to submit the form when the item is clicked:
 
 ```razor
 <EditForm Model="model" OnValidSubmit="HandleSubmit">
     <DataAnnotationsValidator />
 
     <DxToolbar>
-        <DxToolbarItem Text="Submit" Click="SubmitForm" />
+        <DxToolbarItem Text="Submit" SubmitFormOnClick="true" />
     </DxToolbar>
 
     <InputText @bind-Value="model.Name" />
@@ -213,15 +239,13 @@ Use `Click` to trigger form submission from a toolbar button:
 @code {
     MyModel model = new();
 
-    void SubmitForm(ToolbarItemClickEventArgs _) {
-        // Trigger validation and submission
-        // Use a form reference or submit via JavaScript interop
+    void HandleSubmit() {
+        // Called by EditForm when the model is valid
     }
-    void HandleSubmit() { }
 }
 ```
 
-> For programmatic form submission, keep a reference to the `EditForm` and call `EditContext.Validate()` manually.
+> `EditContext.Validate()` only runs validation - it does not submit the form or invoke the submit callbacks. Use `SubmitFormOnClick="true"` to submit from a toolbar item.
 
 ## Item Visibility and Enabled State
 
@@ -236,12 +260,12 @@ Use `Click` to trigger form submission from a toolbar button:
 }
 ```
 
-## Data-Bound Toolbar with Item Click
+## Data Binding
 
-When using `Data`, handle item interactions via the toolbar-level `ItemClick` event:
+Bind the toolbar to a flat or hierarchical data collection. Use `DxToolbarDataMapping` to map data properties to toolbar item properties:
 
 ```razor
-<DxToolbar Data="@items" ItemClick="OnItemClick">
+<DxToolbar Data="@menuItems">
     <DataMappings>
         <DxToolbarDataMapping Text="Label" Key="Id" ParentKey="ParentId" />
     </DataMappings>
@@ -250,14 +274,43 @@ When using `Data`, handle item interactions via the toolbar-level `ItemClick` ev
 @code {
     record MenuItem(int Id, int? ParentId, string Label);
 
-    List<MenuItem> items = new() {
+    List<MenuItem> menuItems = new() {
         new(1, null, "File"),
         new(2, 1,    "New"),
-        new(3, 1,    "Save"),
+        new(3, 1,    "Open"),
+        new(4, 1,    "Save"),
+        new(5, null, "Edit"),
+        new(6, 5,    "Cut"),
+        new(7, 5,    "Copy"),
+        new(8, 5,    "Paste"),
+    };
+}
+```
+
+Top-level items have `ParentKey` value = `null` (or the default of the key type). The `DxToolbarDataMapping` properties are listed in `SKILL.md`.
+
+### Handle Item Clicks
+
+When using `Data`, handle item interactions via the toolbar-level `ItemClick` event:
+
+```razor
+<DxToolbar Data="@items" ItemClick="OnItemClick">
+    <DataMappings>
+        <DxToolbarDataMapping Text="Label" Key="Id" ParentKey="ParentId" Name="Code" />
+    </DataMappings>
+</DxToolbar>
+
+@code {
+    record MenuItem(int Id, int? ParentId, string Code, string Label);
+
+    List<MenuItem> items = new() {
+        new(1, null, "file", "File"),
+        new(2, 1,    "new",  "New"),
+        new(3, 1,    "save", "Save"),
     };
 
     void OnItemClick(ToolbarItemClickEventArgs e) {
-        Console.WriteLine($"Clicked item key: {e.ItemName}");
+        Console.WriteLine($"Clicked item: {e.ItemName}"); // ItemName is the mapped Name value (null if Name is not mapped)
     }
 }
 ```

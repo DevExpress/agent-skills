@@ -9,6 +9,8 @@ This reference covers the minimum setup for DevExpress WinForms editors: the NuG
 - You want a one-page map of the editor class hierarchy before picking a control.
 - An editor renders unskinned, ignores binding, or does not accept Enter to move focus.
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Packages
 
 | Package | Contents |
@@ -23,9 +25,9 @@ Add them with `dotnet add package` (they are on nuget.org and in the local DevEx
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DevExpress.Win.Navigation" Version="26.1.*" />
-  <PackageReference Include="DevExpress.Win.Grid"       Version="26.1.*" />
-  <PackageReference Include="DevExpress.Win.Dialogs"    Version="26.1.*" />
+  <PackageReference Include="DevExpress.Win.Navigation" Version="26.2.*" />
+  <PackageReference Include="DevExpress.Win.Grid"       Version="26.2.*" />
+  <PackageReference Include="DevExpress.Win.Dialogs"    Version="26.2.*" />
 </ItemGroup>
 ```
 

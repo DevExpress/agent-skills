@@ -1,11 +1,11 @@
 ---
-name: devexpress-xaf-business-logic
-description: Implement XAF CRUD operations and business logic with IObjectSpace. Use when creating, reading, updating, or deleting objects, calling CommitChanges, handling ObjectSpace events (Committing, Committed, ObjectChanged, ObjectSaving), accessing ObjectSpace in controllers or business classes, using IXafEntityObject lifecycle hooks (OnCreated, OnLoaded, OnSaving), working with NonPersistentObjectSpace, creating Object Spaces via XafApplication.CreateObjectSpace, IObjectSpaceFactory, or INonSecuredObjectSpaceFactory. Also use when someone mentions "ObjectSpace", "CommitChanges", "CreateObject", "FindObject", "GetObjectsQuery", "IObjectSpaceLink", "ModuleUpdater", "Updater", or asks about XAF data manipulation. Covers EF Core and XPO (load the devexpress-xaf-business-logic-xpo sub-skill for XPO-specific patterns).
-compatibility: Requires .NET 8+ (XAF v26.1). NuGet packages DevExpress.ExpressApp.EFCore, DevExpress.Persistent.Base, DevExpress.Persistent.BaseImpl.EF, DevExpress.ExpressApp.Xpo, DevExpress.Persistent.BaseImpl.Xpo. EF Core is the recommended ORM.
+name: "devexpress-xaf-business-logic"
+description: "Implement XAF CRUD operations and business logic with IObjectSpace. Use when creating, reading, updating, or deleting objects, calling CommitChanges, handling ObjectSpace events (Committing, Committed, ObjectChanged, ObjectSaving), accessing ObjectSpace in controllers or business classes, using IXafEntityObject lifecycle hooks (OnCreated, OnLoaded, OnSaving), working with NonPersistentObjectSpace, creating Object Spaces via XafApplication.CreateObjectSpace, IObjectSpaceFactory, or INonSecuredObjectSpaceFactory. Also use when someone mentions \"ObjectSpace\", \"CommitChanges\", \"CreateObject\", \"FindObject\", \"GetObjectsQuery\", \"IObjectSpaceLink\", \"ModuleUpdater\", \"Updater\", or asks about XAF data manipulation. Covers EF Core and XPO (load the devexpress-xaf-business-logic-xpo sub-skill for XPO-specific patterns)."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet packages DevExpress.ExpressApp.EFCore, DevExpress.Persistent.Base, DevExpress.Persistent.BaseImpl.EF, DevExpress.ExpressApp.Xpo, DevExpress.Persistent.BaseImpl.Xpo. EF Core is the recommended ORM."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: d3734195aab7570aa015997a2feb349e3ebb34fa
+  source-commit: "d3734195aab7570aa015997a2feb349e3ebb34fa"
 ---
 
 # DevExpress XAF — Business Logic & CRUD Operations

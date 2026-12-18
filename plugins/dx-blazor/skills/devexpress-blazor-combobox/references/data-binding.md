@@ -46,8 +46,8 @@ Initialize `Data` in `OnInitialized` or before it is invoked. For async loading,
 When `TData` is a custom class:
 
 1. Set `TextFieldName` to the property that returns display text.
-2. If `TData == TValue` (binding to the whole object), override `Equals` and `GetHashCode` in the model **so the component can match selected items**.
-3. Alternatively, use `KeyFieldName` to bind to a scalar key field (`TValue` = key type), which avoids the equality requirement.
+2. If `TData == TValue` (binding to the whole object), override `Equals` and `GetHashCode` in the model, or set `KeyFieldName` to the key property, **so the component can match selected items**. Without it, a value that is a different instance than the list item still shows its text in the edit box, but the list does not mark the item as selected when it opens.
+3. Alternatively, use `ValueFieldName` to bind to a scalar value field (`TValue` = field type, e.g. `int` Id), which avoids the equality requirement.
 
 ### Binding to the whole object (`TData == TValue`)
 
@@ -79,14 +79,14 @@ public class Person {
 public enum Department { Motors, Electronics, Software }
 ```
 
-### Binding to a key field (`TData != TValue`)
+### Binding to a value field (`TData != TValue`)
 
-Use `KeyFieldName` so that the bound `Value` is a scalar key (e.g., `int` Id) while `TData` remains the full object:
+Use `ValueFieldName` so that the bound `Value` is a scalar (e.g., `int` Id) while `TData` remains the full object:
 
 ```razor
 <DxComboBox Data="@Products"
             TextFieldName="@nameof(Product.Name)"
-            KeyFieldName="@nameof(Product.Id)"
+            ValueFieldName="@nameof(Product.Id)"
             @bind-Value="@SelectedProductId" />
 
 @code {
@@ -100,7 +100,9 @@ Use `KeyFieldName` so that the bound `Value` is a scalar key (e.g., `int` Id) wh
 }
 ```
 
-With `KeyFieldName`, the `Product` class does **not** need custom `Equals`/`GetHashCode`.
+With `ValueFieldName`, the `Product` class does **not** need custom `Equals`/`GetHashCode`.
+
+> **`ValueFieldName` vs `KeyFieldName`**: `ValueFieldName` maps each data item to the scalar value exposed by `Value` (`TData` ≠ `TValue`). `KeyFieldName` identifies and compares items when `Value` is the business object itself (`TData` = `TValue`, e.g. `TData="City" TValue="City"`). Do not use `KeyFieldName` to get a scalar `int` value.
 
 ---
 
@@ -162,8 +164,8 @@ Set `ListRenderMode="ListRenderMode.Virtual"` to render only the visible items (
 
 | Mode | Behaviour |
 |---|---|
-| `ListDataLoadMode.Auto` (default) | All items are loaded when the drop-down opens |
-| `ListDataLoadMode.OnDemand` | Items are loaded as the user scrolls (requires `ListRenderMode.Virtual`) |
+| `ListDataLoadMode.Auto` (default) | Items are loaded and cached when the page loads |
+| `ListDataLoadMode.OnDemand` | Items are loaded each time the user opens the drop-down and are not cached. This does **not** load items while scrolling — virtual scrolling is a separate rendering option (`ListRenderMode.Virtual`) |
 
 ```razor
 <DxComboBox Data="@LargeList"
@@ -178,7 +180,7 @@ Set `ListRenderMode="ListRenderMode.Virtual"` to render only the visible items (
 
 | Symptom | Fix |
 |---|---|
-| Selected item resets after page re-render | Override `Equals`/`GetHashCode` in your model, or use `KeyFieldName` |
+| Selected item resets after page re-render | Override `Equals`/`GetHashCode`, set `KeyFieldName`, or use `ValueFieldName` (scalar `TValue`) |
 | `DataAsync` never resolves | Ensure the function accepts `CancellationToken` and returns `Task<IEnumerable<TData>>` |
 | Items show class name, not text | Set `TextFieldName` to the display property name |
 | Virtual scrolling selection wrong | Known limitation with `OnDemand` + selected item outside viewport — use `Auto` mode as a workaround |

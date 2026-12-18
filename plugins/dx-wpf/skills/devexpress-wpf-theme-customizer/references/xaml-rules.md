@@ -72,7 +72,23 @@ path it hands you.
 Watch the two naming schemes in particular. A raster image name and an `SvgImages/<Folder>/<Name>.svg`
 path are different catalogs; a real name from one, written in the other's shape, looks entirely
 plausible and does not exist (observed: `SvgImages/Actions/Down.svg` is not in
-`DevExpress.Images.v25.2.dll`).
+`DevExpress.Images.v26.2.dll`).
+
+**v26.2+ adds a third catalog — the DevExpress Icon Library.** Its icons are addressed by a snake_case
+**name**, not a path: `{dx:DXImage Icon=add_circle, Palette=Neutral}` (the positional
+`{dx:DXImage add_circle}` is the same), with optional `Set` (`Fluent`, `DesktopClassic`) and `Size`
+(`Size12` … `Size48`). The names are just as unguessable: confirm one exists — its files sit under
+`icons/<name>/` in the assembly's `.g.resources` — but write only the name into the markup; the docs
+call the icons' file names and locations internal and subject to change. Two side effects to keep in
+mind when the target is an icon:
+
+- **Neutral** icons are one-colour (`currentColor`) and take the theme's foreground per state; to recolour
+  them, add a brush keyed `currentColor` to a `dx:WpfSvgPalette` — the control's `Foreground` does not
+  reach them.
+- Under the **Fluent Light** theme, or with `ApplicationThemeHelper.ActiveIconSet = XpfIconSet.Fluent`,
+  DevExpress controls draw Fluent icons in place of their built-in SVG icons and of `SvgImages/...` paths
+  that have a Fluent counterpart. The glyph on screen is then not the file the theme XAML names — compare
+  values before concluding a resource is the wrong one.
 
 The path is the **cheapest** thing to rule out, so rule it out first. That is an order of checks, not
 a diagnosis — a template that lands and shows nothing is just as often the wrong key, or an element

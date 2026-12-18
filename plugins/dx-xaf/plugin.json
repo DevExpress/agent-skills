@@ -1,13 +1,14 @@
 {
   "name": "dx-xaf",
   "description": "DevExpress XAF (eXpressApp Framework) skills: business model, business logic, controllers, views, editors, filtering, appearance, validation, security, reports, and performance for EF Core and XPO.",
-  "version": "1.8.0",
+  "version": "2.1.0",
   "license": "MIT",
   "author": {
     "name": "DevExpress",
     "email": "clientservices@devexpress.com",
     "url": "https://www.devexpress.com"
   },
+  "privacyPolicyUrl": "https://www.devexpress.com/aboutus/privacy-policy.xml",
   "skills": "./skills/",
   "keywords": [
     "devexpress",

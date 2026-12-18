@@ -33,7 +33,7 @@ $('#data-grid').dxDataGrid({
 
 ```html
 <!-- Angular -->
-<dx-data-grid key-expr="id" [ai-integration]="aiIntegration">
+<dx-data-grid keyExpr="id" [aiIntegration]="aiIntegration">
     <dxo-data-grid-ai-assistant [enabled]="true"></dxo-data-grid-ai-assistant>
 </dx-data-grid>
 ```
@@ -174,6 +174,6 @@ const aiAssistantConfig = {
 ## Constraints
 
 - **`aiIntegration` is required**: Without it, error E1068 is thrown. Set it either at the DataGrid level or inside `aiAssistant`.
-- **`keyExpr` is required**: The AI Assistant uses row keys to build context. Without a key the panel will not work correctly.
+- **A row key is required**: The AI Assistant uses row keys to build context. Set `keyExpr` for an array `dataSource`, or `key` on the Store. Without a key the panel will not work correctly.
 - **React**: Define `aiAssistant` config objects and `customizeResponse*` callbacks as module-level constants or `useMemo`/`useCallback` values. Never pass them as inline JSX literals.
 - **`onAIAssistantRequestCreating` vs `onAIColumnRequestCreating`**: These are separate events. `onAIColumnRequestCreating` controls per-row AI Column requests (`e.data`); `onAIAssistantRequestCreating` controls the chat panel request (`e.context`).

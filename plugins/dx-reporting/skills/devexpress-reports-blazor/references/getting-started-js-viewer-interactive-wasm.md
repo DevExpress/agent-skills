@@ -15,6 +15,8 @@ Use this when you are building a **Blazor Web App with Interactive WebAssembly r
 > — Interactive WebAssembly Standalone (no backend, browser-only) → 📄 [getting-started-js-viewer-standalone-wasm.md](getting-started-js-viewer-standalone-wasm.md)
 > — Native Blazor viewer → 📄 [getting-started-native-viewer.md](getting-started-native-viewer.md)
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
+
 ## Setup Workflow
 
 Follow these steps to integrate `DxWasmDocumentViewer` into your **Hosted Blazor WebAssembly** app:

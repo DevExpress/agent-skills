@@ -1,11 +1,11 @@
 ---
-name: devexpress-xaf-business-model
-description: Design XAF business model classes with EF Core or XPO. Use when creating persistent classes, defining entity relationships (one-to-many, many-to-many, aggregated), applying data annotations and XAF attributes, configuring DbContext, registering types in ModuleBase, supplying initial data in Updater, working with base persistent classes, configuring EF Core migrations, or mapping property types to built-in editors. Also use when someone mentions "XAF business class", "XAF data model", "BaseObject", "IXafEntityObject", "DefaultClassOptions", "XPO persistent object", "SetPropertyValue", "DbSet", "AdditionalExportedTypes", or asks about XAF entity design.
-compatibility: Requires .NET 8+ (XAF v26.1). NuGet packages DevExpress.ExpressApp.EFCore, DevExpress.Persistent.Base, DevExpress.Persistent.BaseImpl.EF, DevExpress.ExpressApp.Xpo, DevExpress.Persistent.BaseImpl.Xpo. EF Core is the recommended ORM; XPO is also supported.
+name: "devexpress-xaf-business-model"
+description: "Design XAF business model classes with EF Core or XPO. Use when creating persistent classes, defining entity relationships (one-to-many, many-to-many, aggregated), applying data annotations and XAF attributes, configuring DbContext, registering types in ModuleBase, supplying initial data in Updater, working with base persistent classes, configuring EF Core migrations, or mapping property types to built-in editors. Also use when someone mentions \"XAF business class\", \"XAF data model\", \"BaseObject\", \"IXafEntityObject\", \"DefaultClassOptions\", \"XPO persistent object\", \"SetPropertyValue\", \"DbSet\", \"AdditionalExportedTypes\", or asks about XAF entity design."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet packages DevExpress.ExpressApp.EFCore, DevExpress.Persistent.Base, DevExpress.Persistent.BaseImpl.EF, DevExpress.ExpressApp.Xpo, DevExpress.Persistent.BaseImpl.Xpo. EF Core is the recommended ORM; XPO is also supported."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: d3734195aab7570aa015997a2feb349e3ebb34fa
+  source-commit: "d3734195aab7570aa015997a2feb349e3ebb34fa"
 ---
 
 # DevExpress XAF — Business Model Design
@@ -44,7 +44,9 @@ dotnet add package DevExpress.ExpressApp.EFCore
 dotnet add package DevExpress.Persistent.BaseImpl.EF
 ```
 
-**Important**: All DevExpress packages in a project must share the same version number (e.g., 26.1.x). A valid DevExpress license is required.
+**Important**: All DevExpress packages in a project must share the same version number (e.g., 26.2.*). A valid DevExpress license is required.
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`. EF Core projects on `net10.0` use EF Core 10 packages (`10.0.*`).
 
 ### Entity Registration
 
@@ -229,7 +231,7 @@ When you need to:
 | EF Core: collection changes not reflected | Not using `ObservableCollection<T>` | Initialize collections as `new ObservableCollection<T>()` |
 | EF Core: proxy not working | `UseChangeTrackingProxies()` not configured | Add `options.UseChangeTrackingProxies()` in `DbContext` setup |
 | XPO: property changes not saved | Not calling `SetPropertyValue()` | Use `SetPropertyValue(nameof(Prop), ref field, value)` pattern |
-| Build error: version mismatch | DevExpress packages have different versions | Align all packages to the same version (e.g., 26.1.x) |
+| Build error: version mismatch | DevExpress packages have different versions | Align all packages to the same version (e.g., 26.2.*) |
 
 ## Constraints & Rules
 

@@ -1,9 +1,9 @@
 ---
-name: devexpress-vcl-reports
-description: Build DevExpress VCL Reports (ExpressReports) apps in Delphi or C++Builder with TdxReport, TdxReportControl, and TdxBackendDataConnectionManager. Use when someone mentions "ExpressReports", "VCL Reports", "TdxReport", "TdxReportControl", "dxReport", "Report Viewer", "Report Designer", "REPX", "report layout", "TdxBackendDatabaseSQLConnection", "TdxBackendDataSetJSONConnection", "TdxBackendInMemoryJSONConnection", or asks how to bind a report to FireDAC/TDataSet/TdxMemData, SQL Server, SQLite, a stored procedure or JSON data; store a report layout in the .dfm, a file, or a database; author REPX layouts without the designer; create master-detail reports, subreports, report parameters, or filters; show reports in a tabbed MDI viewer; export reports to PDF/DOCX/XLSX/images without UI; localize the Report Viewer/Designer; deploy WebView2Loader.dll; or verify that a report renders the expected data.
-compatibility: Requires RAD Studio 12.3 or later (Delphi or C++Builder; Community Edition is not supported), DevExpress VCL v26.1+ with ExpressReports (VCL Subscription+ or an equivalent .NET Reporting license), the EdgeView2 SDK from GetIt, and the Microsoft Edge WebView2 Runtime on target machines. A valid DevExpress license is required.
+name: "devexpress-vcl-reports"
+description: "Build DevExpress VCL Reports (ExpressReports) apps in Delphi or C++Builder with TdxReport, TdxReportControl, and TdxBackendDataConnectionManager. Use when someone mentions \"ExpressReports\", \"VCL Reports\", \"TdxReport\", \"TdxReportControl\", \"dxReport\", \"Report Viewer\", \"Report Designer\", \"REPX\", \"report layout\", \"TdxBackendDatabaseSQLConnection\", \"TdxBackendDataSetJSONConnection\", \"TdxBackendInMemoryJSONConnection\", or asks how to bind a report to FireDAC/TDataSet/TdxMemData, SQL Server, SQLite, a stored procedure or JSON data; store a report layout in the .dfm, a file, or a database; author REPX layouts without the designer; create master-detail reports, subreports, report parameters, or filters; show reports in a tabbed MDI viewer; export reports to PDF/DOCX/XLSX/images without UI; localize the Report Viewer/Designer; deploy WebView2Loader.dll; or verify that a report renders the expected data."
+compatibility: "Requires RAD Studio 12.3 or later (Delphi or C++Builder; Community Edition is not supported), DevExpress VCL v26.1+ with ExpressReports (VCL Subscription+ or an equivalent .NET Reporting license), the EdgeView2 SDK from GetIt, and the Microsoft Edge WebView2 Runtime on target machines. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -34,35 +34,20 @@ Applies to DevExpress VCL v26.1+.
 ```delphi
 uses dxReport, dxBackend, dxBackend.ConnectionString.JSON.DataSet;   // + others from the table as used
 ```
-```cpp
-#include "dxReport.hpp"
-#include "dxBackend.hpp"
-#include "dxBackend.ConnectionString.JSON.DataSet.hpp"
-#pragma link "dxReport"
-#pragma link "dxBackend"
-// A dotted unit name needs the object-file extension, or the linker reads the last segment as one
-// ("Unable to open file 'DXBACKEND.CONNECTIONSTRING.SQL'"):
-#if defined(_WIN64)
-#pragma link "dxBackend.ConnectionString.JSON.DataSet.o"
-#else
-#pragma link "dxBackend.ConnectionString.JSON.DataSet.obj"
-#endif
-```
-In C++, read a report parameter by name with `FReport->Parameters->ParamByName["P"]->Value`.
 
-## Before You Start — Ask the Developer
+**C++Builder project** (`.cbproj`): read [cpp-builder.md](references/cpp-builder.md) before writing code. It has the
+`#include`/`#pragma link` lines, the C++ form of the members below,
+and the C++Builder Quick Start.
 
-Confirm new vs. existing project and design time (the `.dfm`) vs. code, then:
+## Decisions to Settle First
 
-1. **Where is the data?** A FireDAC/`TDataSet`/`TdxMemData` dataset, a SQL database (which engine, stored
-   procedures?), or JSON (URL or string)?
-2. **How is the report shown?** A modal dialog (`TdxReport.ShowViewer`), an embedded viewer
-   (`TdxReportControl`, e.g. one per MDI tab), or no UI at all (export to PDF/DOCX/XLSX in a service or console app)?
-3. **Where does the layout live?** In the `.dfm` (design time), a `.repx` file, or a database field? Will end users
-   edit it in the Report Designer?
-4. **Layout features?** Table, master-detail, subreport, parameters/filters, summaries, localization?
-
-> **Rule**: If the answer is ambiguous, ask before generating code. Do not guess unit, member, or XML element names.
+A report needs these decisions: a new or an existing project, and design time (the `.dfm`) or code; where the data
+comes from (a FireDAC/`TDataSet`/`TdxMemData` dataset, a SQL database with its engine and stored procedures, or JSON
+from a URL or a string); how the report is shown (a modal `TdxReport.ShowViewer`, an embedded `TdxReportControl`, for
+example one per MDI tab, or no UI at all: export in a service or console app); where the layout lives (the `.dfm`, a
+`.repx` file, or a database field) and whether end users edit it in the Report Designer; and the layout features
+(table, master-detail, subreport, parameters/filters, summaries, localization). Take them from the project and the
+request; ask the developer only about a decision neither one settles.
 
 > **Design time = editing the `.dfm`**: write the components and the layout (`Layout.Strings`) into the form's
 > `.dfm` plus the matching fields and `uses`/`#include` lines. See [design-time-dfm.md](references/design-time-dfm.md)
@@ -70,7 +55,7 @@ Confirm new vs. existing project and design time (the `.dfm`) vs. code, then:
 
 ## Documentation & Navigation Guide
 
-Open only the files your task needs. Do not list or read the whole skill folder.
+Read only the files your task needs, from the tables below.
 
 | Task | Read |
 |---|---|
@@ -99,8 +84,6 @@ binding — `devexpress-vcl-datacontroller`; toolbars and tabbed MDI (`TdxBarMan
 
 ## Quick Start — a dataset, a layout, and the Report Viewer
 
-### Delphi
-
 ```delphi
 uses dxmdaset, dxBackend, dxBackend.ConnectionString.JSON.DataSet, dxReport;
 
@@ -123,31 +106,8 @@ begin
 end;
 ```
 
-### C++Builder
-
-```cpp
-#include "dxBackend.ConnectionString.JSON.DataSet.hpp"
-#include "dxReport.hpp"
-
-void __fastcall TForm1::CreateReport()
-{
-  TdxBackendDataSetJSONConnection *AConnection = new TdxBackendDataSetJSONConnection(this);
-  AConnection->DisplayName = "CustomersData";           // = JsonDataSource ConnectionName in the layout
-  AConnection->DataSets->Add("Customers", FDataSource);  // JSON sent to the report: {"Customers":[...]}
-
-  FReport = new TdxReport(this);
-  FReport->ReportName = "CustomerList";                  // mandatory
-  FReport->Layout->Text = CustomerListRepx;              // REPX XML (see examples/ReportQuickStart.cpp)
-}
-
-void __fastcall TForm1::ShowReportClick(TObject *Sender)
-{
-  FReport->ShowViewer();
-}
-```
-
-Complete units with data and a layout built in code: Delphi [examples/quickstart.pas](examples/quickstart.pas) +
-`quickstart.dfm`; C++Builder [examples/ReportQuickStart.cpp](examples/ReportQuickStart.cpp) + `ReportQuickStart.h` + `ReportQuickStart.dfm`.
+Complete unit with data and a layout built in code: [examples/quickstart.pas](examples/quickstart.pas) +
+`quickstart.dfm`.
 
 ## Key API at a Glance
 
@@ -177,20 +137,16 @@ Complete units with data and a layout built in code: Delphi [examples/quickstart
 | Viewer/control stays empty | `ReportName` is empty; `TdxReportControl.Active` is still `False` |
 | `Could not find report 'Sub' for session 'default'` | No `TdxReport` with the `XRSubreport.ReportSourceUrl` name has the main report's owner and `GroupName`: create the subreport with the same owner (put it on the same form) |
 | Report shows all rows although a filter is set | Unknown field name in `FilterString` is ignored silently; code `FilterString` replaces the layout's filter |
-| `Object factory for class {…} is missing` (`TFDGUIxWaitCursor`, `FireDAC.Stan.Def`) | A FireDAC dataset is used: add the FireDAC driver units (Required Units) to `uses`, or switch SQLite/SQL Server data to `TdxBackendDatabaseSQLConnection` |
-| Prices truncated to integers (SQLite via FireDAC) | FireDAC maps `numeric` without precision to an integer type — add a FireDAC map rule to `dtDouble` |
-| `Field 'X' not found` / shifted values with `TdxMemData` | `TdxMemData` ignores `FieldDefs` and has a hidden first `RecId` field — create persistent fields; use `FieldByName`, not positional `AppendRecord` |
-| `SQLite Error 14: unable to open database file` | Relative `Data Source` resolves against the exe folder (`TdxBackend.SQLDataDirectory`), not the current folder |
-| Export from a worker thread never ends | Call `ExportTo*` on the main thread |
-| UI stays English with `Language = 'de-DE'` | `localization\dx-reporting.de.json` (+ `dx-analytics-core`, `dx-rich`) must be in the **exe** folder |
 
-More rows (symptom → cause → fix): [troubleshooting.md](references/troubleshooting.md).
+More rows (symptom → cause → fix) in [troubleshooting.md](references/troubleshooting.md): FireDAC units ("Object
+factory ... is missing") and type mapping, `TdxMemData` fields, SQLite paths ("SQLite Error 14"), exports from a
+worker thread. A UI that stays English: [localization.md](references/localization.md).
 
 ## Constraints & Rules
 
 1. **Language**: Detect the personality from the project (Delphi `.dpr`/`.pas` vs C++Builder `.cbproj`/`.cpp`); ask
-   only if there is no project. In C++Builder, add the `#include`s and `#pragma link`s.
-2. **Units**: Use only units documented in this skill or the DevExpress docs; never guess. Add every unit the code uses to `uses`/`#include`.
+   only if there is no project.
+2. **Names**: Use only unit and member names documented in this skill or the DevExpress docs. Add every unit the code uses to `uses`/`#include`.
 3. **No destructive changes**: Preserve existing `uses`/includes, `.dfm` contents, layouts, and unrelated code.
 4. **Environment**: All DevExpress VCL units must come from one installed version, and a valid license is required.
 5. **REPX is XtraReports XML.** Write only elements and attributes that appear in
@@ -213,29 +169,33 @@ More rows (symptom → cause → fix): [troubleshooting.md](references/troublesh
      `powershell -ExecutionPolicy Bypass -File <this skill>/scripts/check-form-load.ps1 -Exe <built exe>` until it
      prints `PASS`.
    - A layout, data source, filter or parameter changed: a report is verified by exporting it, not by compiling it.
-     Build, run `check-form-load.ps1` for `.dfm` changes, then export the report headlessly
-     ([verification.md](references/verification.md)) and check the rows/totals in the output.
+     Build, export the report headlessly ([verification.md](references/verification.md)) and check the rows/totals
+     in the output. The export harness creates the project's forms, so a form that fails to load makes it fail
+     too; run `check-form-load.ps1` only to diagnose such a failure. In C++Builder,
+     `scripts/harness/Build-CppHarness.ps1 -Project <project>.cbproj -OutDir <folder>` exports every report of the
+     app for you.
 
-   If you cannot run the program, tell the developer what is not verified.
+   Finish only after that check passed, and say in your answer what you checked. If you cannot run the program,
+   tell the developer what is not verified.
 9. **`.dfm` content**: write only published properties with their final values. Copy blocks from
    [design-time-dfm.md](references/design-time-dfm.md) and never transcribe code steps such as
    `Active := False`/`True` or `BeginUpdate`. `Layout.Strings` is generated by `scripts/Set-DfmLayout.ps1`; never
    hand-edit it. A wrong property compiles and fails only when the form loads.
 10. **The viewer and designer are web UIs.** Customize or test them with web technologies (the WebView2 DevTools
    protocol, the web viewer's client API); do not try to click Win32 controls inside them.
-11. **Prefer DevExpress components**: for report data held in memory, use `TdxMemData` instead of `TFDMemTable`/`TClientDataSet`
-    in projects that already use DevExpress.
+11. **Prefer DevExpress components**: for new report data held in memory, use `TdxMemData` instead of
+    `TFDMemTable`/`TClientDataSet` in projects that already use DevExpress; keep a dataset the project or the
+    developer already uses.
 12. **Deployment**: ship `WebView2Loader.dll` (matching bitness) next to every exe that shows a viewer or designer;
     deploy `localization\` and data files relative to the exe folder, and build every path from
     `ExtractFilePath(ParamStr(0))`.
-13. **Forms derive from `TdxForm`** (unit `dxForms`; C++: `#include "dxForms.hpp"`, `#pragma link "dxForms"`,
-    `: public TdxForm`, constructor `: TdxForm(Owner)`). Every form you create, including viewer hosts and MDI
+13. **Forms derive from `TdxForm`** (unit `dxForms`). Every form you create, including viewer hosts and MDI
     children, uses `TdxForm`, not `TForm`: it keeps DevExpress controls DPI-aware on mixed-DPI monitors
     ([TdxForm](https://docs.devexpress.com/VCL/dxForms.TdxForm)). The `.dfm` does not change. In an existing `TForm`
     form, suggest the switch (only the ancestor and `uses`/`#include` change) instead of doing it unasked.
-    A form built in code without a `.dfm` is created with `CreateNew` (Delphi: `TdxForm.CreateNew(Self)`, or
-    `inherited CreateNew(AOwner)` in a descendant's constructor; C++: `new TdxForm(this, 0)`): `Create` looks for the
-    form's `.dfm` resource and raises `EResNotFound`.
+    A form built in code without a `.dfm` is created with `CreateNew` (`TdxForm.CreateNew(Self)`, or
+    `inherited CreateNew(AOwner)` in a descendant's constructor): `Create` looks for the form's `.dfm` resource and
+    raises `EResNotFound`.
 
 ## DevExpress Documentation MCP
 

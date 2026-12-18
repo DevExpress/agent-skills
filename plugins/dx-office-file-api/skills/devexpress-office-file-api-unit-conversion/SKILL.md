@@ -1,15 +1,16 @@
 ---
-name: devexpress-office-file-api-unit-conversion
-description: Build .NET applications with the DevExpress Unit Conversion API for converting between metric and US units of measurement with type-safe fluent syntax. Use when converting distances, lengths, weights, temperatures, areas, volumes, speeds, or metric prefixes in .NET applications. Also use when someone mentions "DevExpress Unit Conversion", "UnitConversion", "DevExpress.UnitConversion", "convert units C#", "metric to imperial", "length conversion .NET", or asks about any unit conversion with DevExpress. Covers both .NET and .NET Framework.
+name: "devexpress-office-file-api-unit-conversion"
+description: "Build .NET applications with the DevExpress Unit Conversion API for converting between metric and US units of measurement with type-safe fluent syntax. Use when converting distances, lengths, weights, temperatures, areas, volumes, speeds, or metric prefixes in .NET applications. Also use when someone mentions \"DevExpress Unit Conversion\", \"UnitConversion\", \"DevExpress.UnitConversion\", \"convert units C#\", \"metric to imperial\", \"length conversion .NET\", or asks about any unit conversion with DevExpress. Covers both .NET and .NET Framework."
+compatibility: "Requires .NET 10+ or .NET Framework 4.6.2+."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: 12dab7a5b121db6eefabc59e4e6982bb5d1c35da
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "12dab7a5b121db6eefabc59e4e6982bb5d1c35da"
 ---
 
 # DevExpress Unit Conversion API
 
-A lightweight .NET library for converting between metric and US customary units of measurement using a type-safe fluent API. Supports distance, mass, temperature, area, volume, speed, and metric prefix conversions. The API requires no external dependencies beyond the `DevExpress.Document.Processor` NuGet package and works identically on .NET 8+ and .NET Framework 4.6.2+.
+A lightweight .NET library for converting between metric and US customary units of measurement using a type-safe fluent API. Supports distance, mass, temperature, area, volume, speed, and metric prefix conversions. The API requires no external dependencies beyond the `DevExpress.Document.Processor` NuGet package and works identically on .NET 10+ and .NET Framework 4.6.2+.
 
 ## When to Use This Skill
 
@@ -20,7 +21,7 @@ Use this skill when you need to:
 - Convert temperatures (Celsius, Fahrenheit, Kelvin)
 - Convert area measurements (square meters, square feet, acres, hectares, square miles)
 - Convert volumes (liters, gallons, cubic meters, cubic feet, fluid ounces, pints, quarts)
-- Convert speeds (km/h, m/s, mph, knots, feet per second)
+- Convert speeds (meters per hour, m/s, mph, knots; km/h via `Units.Metric`)
 - Convert between metric prefixes (kilo, mega, milli, micro, etc.)
 - Combine unit values with arithmetic (e.g., 5 feet + 4 inches, then convert to meters)
 - Build type-safe unit-aware calculations without manual conversion factors
@@ -33,7 +34,7 @@ Use this skill when you need to:
 |---------|---------|
 | `DevExpress.Document.Processor` | Unit Conversion API (included in the package) |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Document.Processor
@@ -45,13 +46,13 @@ dotnet add package DevExpress.Document.Processor
 Install-Package DevExpress.Document.Processor
 ```
 
-Or add a direct reference to `DevExpress.Docs.v26.1.dll`.
+Or add a direct reference to `DevExpress.Docs.v26.2.dll`.
 
 **Important**: All DevExpress packages in a project must share the same version number. A valid DevExpress license is required.
 
 ### Package Versions
 
-Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.1 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
+Unless the user explicitly requests a specific version, always target the latest DevExpress release (v26.2 at the time of writing). `dotnet add package <PackageName>` without `--version` installs the latest stable version — prefer this form. Never pin an older version in project files, Dockerfiles, or CI/CD pipelines unless the user asks for it. This is especially important in integration scenarios (Docker, cloud deployments). All `DevExpress.*` packages in a project must share the same version.
 
 ## Before You Start — Ask the Developer
 
@@ -60,7 +61,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Creating new or adding to existing?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, WinForms, or something else?
 
@@ -130,7 +131,7 @@ using DevExpress.UnitConversion;
 
 // Distance: 5 feet 11 inches to meters
 QuantityValue<Distance> height = (5.0).Feet() + (11.0).Inches();
-Console.WriteLine($"Height: {height.ToMeters().Value:F3} m ({height.ToCentimeters().Value:F1} cm)");
+Console.WriteLine($"Height: {height.ToMeters().Value:F3} m");
 
 // Mass: pounds to kilograms
 QuantityValue<Mass> weight = (180.0).Pounds();
@@ -188,9 +189,23 @@ void   Convert(double[] values, T from, T to)   // in-place array conversion
 
 ### Distance Enum Values (most common)
 
-`Distance.Meter`, `Distance.Foot`, `Distance.Inch`, `Distance.Yard`, `Distance.MileStatute`, `Distance.MileNautical`, `Distance.Kilometer` (via MetricPrefix), `Distance.Angstrom`
+`Distance.Meter`, `Distance.Foot`, `Distance.Inch`, `Distance.Yard`, `Distance.MileStatute`, `Distance.MileNautical`, `Distance.Angstrom`
 
-> Note: Kilometer is not a direct `Distance` enum value. Use the `MetricPrefix` converter or the `.Kilometers()` extension method which internally handles the prefix.
+### Kilometers, Centimeters, and Millimeters
+
+There is no kilometer, centimeter, or millimeter unit: they are not in the `Distance` enum, and there are no `.Kilometers()`, `.Centimeters()`, `.Millimeters()`, `.ToKilometers()`, or `.ToCentimeters()` extension methods. Work in meters and convert the metric prefix with `Units.Metric`:
+
+```csharp
+// km/cm/mm → meters
+double meters = Units.Metric.Convert(42.195, MetricPrefix.Kilo, MetricPrefix.None);  // 42195
+QuantityValue<Distance> marathon = meters.Meters();
+
+// meters → km/cm/mm
+double cm = Units.Metric.Convert(marathon.ToMeters().Value, MetricPrefix.None, MetricPrefix.Centi);
+double km = Units.Metric.Convert(marathon.ToMeters().Value, MetricPrefix.None, MetricPrefix.Kilo);
+```
+
+The same applies to speed (`Speed.MetersPerHour` is meters per hour, so 100 km/h = 100,000 m/h).
 
 ### Area Enum Values
 
@@ -226,7 +241,7 @@ void   Convert(double[] values, T from, T to)   // in-place array conversion
 
 ### MetricPrefix Enum Values
 
-`MetricPrefix.Tera`, `MetricPrefix.Giga`, `MetricPrefix.Mega`, `MetricPrefix.Kilo`, `MetricPrefix.Hecto`, `MetricPrefix.Deca`, `MetricPrefix.None`, `MetricPrefix.Deci`, `MetricPrefix.Centi`, `MetricPrefix.Milli`, `MetricPrefix.Micro`, `MetricPrefix.Nano`, `MetricPrefix.Pico`, `MetricPrefix.Femto`, `MetricPrefix.Atto`
+`MetricPrefix.Tera`, `MetricPrefix.Giga`, `MetricPrefix.Mega`, `MetricPrefix.Kilo`, `MetricPrefix.Hecto`, `MetricPrefix.Dekao`, `MetricPrefix.None`, `MetricPrefix.Deci`, `MetricPrefix.Centi`, `MetricPrefix.Milli`, `MetricPrefix.Micro`, `MetricPrefix.Nano`, `MetricPrefix.Pico`, `MetricPrefix.Femto`, `MetricPrefix.Atto`
 
 ## Common Patterns
 
@@ -241,9 +256,9 @@ Console.WriteLine($"100 m = {feet:F2} ft");   // 328.08 ft
 ### Fluent Conversion (compound)
 
 ```csharp
-// 6 feet 2 inches to centimeters
+// 6 feet 2 inches to meters (for centimeters, see "Kilometers, Centimeters, and Millimeters")
 QuantityValue<Distance> height = (6.0).Feet() + (2.0).Inches();
-Console.WriteLine($"6'2\" = {height.ToCentimeters().Value:F1} cm");   // 187.9 cm
+Console.WriteLine($"6'2\" = {height.ToMeters().Value:F3} m");   // 1.880 m
 ```
 
 ### Direct Scalar Conversion
@@ -286,7 +301,7 @@ Console.WriteLine($"10 L = {gallons:F3} US gallons");
 | Symptom | Cause | Solution |
 |---------|-------|----------|
 | Compile error: type `Weight` not found | Wrong type name | The enum is `Mass`, not `Weight`. Use `QuantityValue<Mass>` and `.Pounds()`, `.Grams()` etc. |
-| Compile error: `Distance.Kilometer` not found | Enum member absent | `Kilometer` is not in the `Distance` enum. Use `.Kilometers()` extension method on a double instead. |
+| Compile error: `Distance.Kilometer`, `.Kilometers()` or `.ToCentimeters()` not found | No km/cm/mm units | See [Kilometers, Centimeters, and Millimeters](#kilometers-centimeters-and-millimeters). |
 | Compile error: `Area.SquareKilometer` not found | Enum member absent | `SquareKilometer` is not in the `Area` enum. Convert via `Area.SquareMeter` then divide/multiply by 1,000,000. |
 | Ambiguous extension method invocation | Conflicting namespace | Ensure only `using DevExpress.UnitConversion;` is present; remove conflicting using directives |
 | Incorrect conversion result | Wrong extension method | `.Feet()` creates US feet, `.Meters()` creates SI meters — double-check the method name |

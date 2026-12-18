@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-mvvm
-description: Build WPF applications with the DevExpress MVVM Framework — view-model strategies (compile-time GenerateViewModel source generator, runtime POCO ViewModelSource, ViewModelBase, BindableBase), DelegateCommand/AsyncCommand, predefined services (IMessageBoxService, IDialogService, IDocumentManagerService, INotificationService, INavigationService, IDispatcherService), behaviors (EventToCommand, KeyToCommand, FocusBehavior, ConfirmationBehavior), and view-model communication (ISupportParameter, ISupportParentViewModel, Messenger). Use when choosing a view-model strategy (recommend compile-time GenerateViewModel for new projects); wiring commands via [GenerateCommand]/[Command]; calling services via GetService<T>(); adding behaviors via dxmvvm:Interaction.Behaviors; or passing data between view models. Also use when someone mentions "ViewModelSource", "DXMessageBoxService", "DialogService", "EventToCommand", "Messenger.Default", "DevExpress.Mvvm", or "dxmvvm:".
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (compile-time generation requires C# 9+; .NET Framework 4.6.1+ or .NET Core 3.0+). A valid DevExpress license is required.
+name: "devexpress-wpf-mvvm"
+description: "Build WPF applications with the DevExpress MVVM Framework — view-model strategies (compile-time GenerateViewModel source generator, runtime POCO ViewModelSource, ViewModelBase, BindableBase), DelegateCommand/AsyncCommand, predefined services (IMessageBoxService, IDialogService, IDocumentManagerService, INotificationService, INavigationService, IDispatcherService), behaviors (EventToCommand, KeyToCommand, FocusBehavior, ConfirmationBehavior), and view-model communication (ISupportParameter, ISupportParentViewModel, Messenger). Use when choosing a view-model strategy (recommend compile-time GenerateViewModel for new projects); wiring commands via [GenerateCommand]/[Command]; calling services via GetService; adding behaviors via dxmvvm:Interaction.Behaviors; or passing data between view models. Also use when someone mentions \"ViewModelSource\", \"DXMessageBoxService\", \"DialogService\", \"EventToCommand\", \"Messenger.Default\", \"DevExpress.Mvvm\", or \"dxmvvm:\"."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (compile-time generation requires C# 9+). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF MVVM Framework
@@ -51,12 +51,12 @@ dotnet add package DevExpress.Mvvm.CodeGenerators   # for compile-time view mode
 |   | POCO View Models (runtime) | View Models generated at compile time |
 |---|---|---|
 | C# version | 6+ | 9+ |
-| .NET Framework | 4.5.2+ | 4.6.1+ |
-| .NET Core | 3.0+ | 3.0+ |
+| .NET (DevExpress v26.2) | 10+ | 10+ |
+| .NET Framework (DevExpress v26.2) | 4.6.2+ | 4.6.2+ (set `LangVersion` to 9 or later) |
 | VB support | Yes | No |
 | Debug-step into generated code | No | Yes |
 
-**For new projects, prefer the compile-time generator** — better tooling, debuggable, no runtime reflection cost. Use POCO only when targeting older runtimes or VB.NET. Use `ViewModelBase` when integrating with code that already uses it.
+**For new projects, prefer the compile-time generator** — better tooling, debuggable, no runtime reflection cost. Use POCO only for VB.NET or for C# projects that cannot use C# 9 or later. Use `ViewModelBase` when integrating with code that already uses it.
 
 A valid DevExpress license is required. All DevExpress packages in a project must share the same version.
 
@@ -89,7 +89,7 @@ Detailed comparison: [references/viewmodels.md](references/viewmodels.md).
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-1. **Target framework**: .NET 8+ or .NET Framework 4.x? (Compile-time generation requires .NET Framework 4.6.1+ or .NET Core 3.0+.)
+1. **Target framework**: .NET or .NET Framework 4.x? (On .NET Framework, compile-time generation needs `<LangVersion>9</LangVersion>` or later.)
 2. **Existing view-model style**: Does the project already use `ViewModelBase`, POCO, or compile-time generation? If yes, match it. If no, default to compile-time `[GenerateViewModel]`.
 3. **Language**: C# only or also VB.NET? VB requires runtime POCO or `ViewModelBase` — compile-time gen is C#-only.
 4. **Service usage**: Which services will be called from view models — message box / dialog / file picker / dispatcher? See [services.md](references/services.md).
@@ -99,7 +99,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x).
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x).
 
 When you need to:
 - Set up a new WPF project with the MVVM Framework
@@ -366,6 +366,7 @@ Loosely coupled — sender and receiver don't know about each other.
 | Symptom | Cause | Solution |
 |---|---|---|
 | `[GenerateViewModel]` doesn't emit any code | `DevExpress.Mvvm.CodeGenerators` package missing, or C# < 9 | Install the package and set `<LangVersion>9</LangVersion>` (or higher) in `.csproj`. |
+| CS8370 build errors right after adding `DevExpress.Mvvm.CodeGenerators` (.NET Framework) | No `LangVersion` in the project, so it compiles as C# 7.3 | Set `<LangVersion>9</LangVersion>` (or higher) — needed even if no class uses the generator yet. |
 | Compile-time generated code can't be found | Generated files aren't visible in plain code search | Use **Peek Definition** (F12) on a generated member, or look under `Dependencies → Analyzers → DevExpress.Mvvm.CodeGenerators` in Solution Explorer. |
 | `ViewModelSource.Create` throws "type must be public and not sealed" | POCO classes need `public` non-sealed classes with virtual properties | Make the class `public` and properties `virtual`. |
 | `Command` attribute method doesn't become a command | Class doesn't inherit from `ViewModelBase`, or method is private | Inherit from `ViewModelBase` and make the method `public`. |

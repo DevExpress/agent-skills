@@ -9,7 +9,8 @@ filters compile fine and show an empty or wrong dashboard.
 call "%ProgramFiles(x86)%\Embarcadero\Studio\23.0\bin\rsvars.bat"
 msbuild MyApp.dproj /t:Build /p:Config=Debug /p:Platform=Win32
 ```
-C++Builder: `msbuild MyApp.cbproj ...`. Bare `dcc32` lacks the DevExpress library paths.
+`23.0` is RAD Studio 12 (12.3 or later is required); use the installed version's folder. C++Builder:
+`msbuild MyApp.cbproj ...`. Bare `dcc32` lacks the DevExpress library paths.
 
 ## 2. The form loads
 
@@ -38,8 +39,22 @@ Check the rows and totals you expect (country names, sums). Remember:
 How to export in a test:
 
 - **Console or service code**: call the export directly ([export.md](export.md)).
-- **A GUI app**: add a temporary command-line switch or a hidden test mode that exports and exits, or ask the
-  developer to click the button. Do not leave windows of a test run on the developer's screen.
+- **A Delphi or C++Builder GUI app**: run the export harness:
+
+  ```bat
+  powershell -ExecutionPolicy Bypass -File <this skill>\scripts\harness\Build-DelphiHarness.ps1 -Project <project>.dproj -OutDir <output folder>
+  powershell -ExecutionPolicy Bypass -File <this skill>\scripts\harness\Build-CppHarness.ps1 -Project <project>.cbproj -OutDir <output folder>
+  ```
+
+  It builds a temporary copy of the project with `scripts/harness/ExportHarness.dpr` (`.cpp`) as the main source
+  (the project's units and `CreateForm` lines are copied in for you), exports every `TdxDashboardControl` owned by a
+  form or data module to `dashN.pdf`, writes its text to `dashN.txt` (when `pdftotext` is installed) and prints
+  `result.txt`. The Delphi harness also exports a `TdxDashboard` held in a field declared as `TdxDashboard` in a form
+  or data module. The project is not changed. When a button prepares the dashboard, it needs parameters, or
+  (C++Builder) it is a `TdxDashboard`, copy the harness file outside the project, edit `RunChecks` and pass the copy
+  with `-Harness <copy>`. `OK` only means that the export ran: check the text as above.
+- **A GUI app the harness cannot run**: add a temporary command-line switch or a hidden test mode that exports and
+  exits, or ask the developer to click the button. Do not leave windows of a test run on the developer's screen.
 
 ## 4. Things that cannot be checked by export
 

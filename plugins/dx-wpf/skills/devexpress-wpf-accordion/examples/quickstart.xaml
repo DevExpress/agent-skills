@@ -18,7 +18,7 @@
 <dxa:AccordionControl ItemsSource="{Binding EmployeeDepartments}"
                       ChildrenPath="Employees"
                       DisplayMemberPath="Name"
-                      AllowItemSearch="True"/>
+                      ShowSearchControl="True"/>
 
      ============================================================
      3. Custom item template
@@ -37,10 +37,23 @@
 </dxa:AccordionControl>
 
      ============================================================
-     4. View mode: expanded header only (no collapse)
+     4. View mode: NavigationRail (v26.2+) - adaptive side navigation.
+        Host in dx:ThemedWindow, place in a Width="Auto" column.
+        AccordionViewMode values: Accordion (default), NavigationPane, NavigationRail.
+        Give every root item a glyph: the compact rail shows only glyphs, and items
+        without one all display AccordionControl.DefaultGlyph. Here, Glyph is an
+        ImageSource property of the data item.
      ============================================================
 <dxa:AccordionControl ItemsSource="{Binding EmployeeDepartments}"
                       ChildrenPath="Employees"
                       DisplayMemberPath="Name"
-                      ViewMode="Collapsed"/>
+                      ViewMode="NavigationRail"
+                      PaneDisplayMode="Auto"
+                      ShowSearchControl="True">
+    <dxa:AccordionControl.ItemContainerStyle>
+        <Style TargetType="dxa:AccordionItem">
+            <Setter Property="Glyph" Value="{Binding Glyph}"/>
+        </Style>
+    </dxa:AccordionControl.ItemContainerStyle>
+</dxa:AccordionControl>
 -->

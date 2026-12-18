@@ -1,7 +1,5 @@
 # Migrate from PdfDocumentProcessor to PdfDocument
 
-> **CTP Warning**: `DevExpress.Docs.Pdf` is a Community Technology Preview. Do not use in mission-critical production applications.
-
 ## Overview
 
 The new `DevExpress.Docs.Pdf` namespace replaces the legacy `DevExpress.Pdf` namespace. Both are available side by side — you can migrate incrementally.
@@ -39,6 +37,7 @@ The new `DevExpress.Docs.Pdf` namespace replaces the legacy `DevExpress.Pdf` nam
 ### Legacy API
 
 ```csharp
+using DevExpress.Drawing;
 using DevExpress.Pdf;
 using System.Drawing;
 using System.Linq;
@@ -74,9 +73,11 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor()) {
 ```csharp
 using DevExpress.Docs.Pdf;
 using System.Drawing;
+using System.IO;
+using System.Linq;
 
-using (PdfDocument document = new PdfDocument(
-    File.OpenRead("Result.pdf"), new LoadOptions())) {
+using (FileStream input = File.OpenRead("Result.pdf"))
+using (PdfDocument document = new PdfDocument(input, new LoadOptions())) {
 
     // Annotations — direct typed access
     Page page = document.Pages[0];
@@ -98,7 +99,8 @@ using (PdfDocument document = new PdfDocument(
     for (int i = 0; i < document.Pages.Count; i++)
         document.Pages[i].Fragments.Add(watermark);
 
-    document.Save(new FileStream("Result_1.pdf", FileMode.Create, FileAccess.Write));
+    using (FileStream output = File.Create("Result_1.pdf"))
+        document.Save(output);
 }
 ```
 
@@ -147,6 +149,7 @@ using (PdfDocument document = new PdfDocument(
 | `PdfListBoxWidgetFacade` | `ListBoxWidgetAnnotation` |
 | `PdfSignatureWidgetFacade` | `SignatureWidgetAnnotation` |
 | `PdfCheckBoxWidgetFacade` | `CheckBoxWidgetAnnotation` |
+| `PdfButtonWidgetFacade` | `ButtonWidgetAnnotation` |
 | `PdfRadioButtonWidgetFacade` | `RadioGroupItemWidgetAnnotation` |
 | `PdfTextWidgetFacade` | `TextBoxWidgetAnnotation` |
 
@@ -168,20 +171,23 @@ using (PdfDocument document = new PdfDocument(
 |--------|-----|
 | `PdfGraphics.DrawString` | `Page.AddTextFragment(string, float, float)` or `Page.Fragments.Add(TextFragment)` |
 | `PdfGraphics.DrawImage` | `Page.AddImageFragment(DXImage, float, float)` or `Page.Fragments.Add(ImageFragment)` |
-| `PdfGraphics.DrawRectangle` | `Page.Fragments.Add(PathFragment)` |
-| `PdfGraphics.DrawLine` | `Page.Fragments.Add(PathFragment)` |
-| `PdfGraphics.DrawBezier` | `Page.Fragments.Add(PathFragment)` |
+| `PdfGraphics.DrawRectangle` | `Page.Fragments.Add(PathFragment.Rectangle(bounds, fill, outline))` |
+| `PdfGraphics.DrawLine` | `Page.Fragments.Add(PathFragment.Line(x1, y1, x2, y2, outline))` |
+| `PdfGraphics.DrawBezier`, `DrawEllipse`, `DrawPolygon`, `DrawPath` | `Page.Fragments.Add(PathFragment.Path(graphicsPath, fill, outline))`; build the `GraphicsPath` with `AppendLineSegment` and `AppendBezierSegment` (an ellipse is four Bézier segments; set `Closed = true` for closed shapes) |
 | `PdfPageFacade.ClearContent` | `PdfDocument.ClearContent(int, List<OrientedRectangle>, ...)` |
 
 ### Encryption
 
 | Legacy | New |
 |--------|-----|
-| `PdfEncryptionOptions` | `EncryptionOptions` |
-| `PdfEncryptionOptions.InteractivityPermissions` | `PdfDocument.InteractivityPermissions` |
-| `PdfEncryptionOptions.ModificationPermissions` | `PdfDocument.ModificationPermissions` |
-| `PdfEncryptionOptions.DataExtractionPermissions` | `PdfDocument.DataExtractionPermissions` |
-| `PdfEncryptionOptions.PrintingPermissions` | `PdfDocument.PrintPermissions` |
+| `PdfEncryptionOptions` | `EncryptionOptions` (passwords are constructor arguments: `new EncryptionOptions(ownerPassword, userPassword)`) |
+| `PdfSaveOptions.EncryptionOptions` + `SaveDocument(stream, saveOptions)` | `PdfDocument.Encrypt(EncryptionOptions)`, then `Save` |
+| `PdfEncryptionOptions.InteractivityPermissions` | `EncryptionOptions.InteractivityPermissions` |
+| `PdfEncryptionOptions.ModificationPermissions` | `EncryptionOptions.ModificationPermissions` |
+| `PdfEncryptionOptions.DataExtractionPermissions` | `EncryptionOptions.DataExtractionPermissions` |
+| `PdfEncryptionOptions.PrintingPermissions` | `EncryptionOptions.PrintPermissions` |
+
+Set permissions on `EncryptionOptions` before you call `Encrypt`. `PdfDocument.InteractivityPermissions`, `ModificationPermissions`, `DataExtractionPermissions`, and `PrintPermissions` are read-only: they report the permissions of the loaded or encrypted document (see [security.md](security.md)).
 
 ### Color, Font, and Style Types
 
@@ -193,6 +199,17 @@ using (PdfDocument document = new PdfDocument(
 | `PdfTextJustification` | `TextJustification` |
 | `PdfFont` | `TextFont` (from `DevExpress.Docs.Pdf`) |
 
+### Icon and Action Types
+
+| Legacy | New |
+|--------|-----|
+| `PdfRubberStampAnnotationIconName` | `RubberStampAnnotationIconName` |
+| `PdfFileAttachmentAnnotationIconName` | `FileAttachmentAnnotationIconName` |
+| `PdfTextAnnotationIconName` | `TextAnnotationIconName` |
+| `PdfAction` | `InteractiveAction` |
+
+Legacy icon names are `string` constants in static classes, and the legacy `IconName` properties are `string`. In the new API, `IconName` is typed: `TextAnnotation.IconName` takes the `TextAnnotationIconName` enum, `FileAttachmentAnnotation.IconName` takes the `FileAttachmentAnnotationIconName` enum, and `RubberStampAnnotation.IconName` takes the `RubberStampAnnotationIconName` struct. Replace string assignments and comparisons (`IconName == "Draft"`) with these values. For a stamp, use a static field (`RubberStampAnnotationIconName.Draft`) or `RubberStampAnnotationIconName.FromName("MyStamp")` for a custom name; `ToString()` returns the name and `IsCustom` tells custom stamps from standard ones.
+
 ### Document Metadata
 
 | Legacy | New |
@@ -200,11 +217,30 @@ using (PdfDocument document = new PdfDocument(
 | `DevExpress.Pdf.PdfMetadata` | `DevExpress.Docs.Pdf.DocumentMetadata` |
 | `DevExpress.Pdf.Xmp.XmpMetadata` | `DevExpress.Docs.Pdf.XmpMetadata` |
 | `DevExpress.Pdf.Xmp.XmpSimpleNode` | `DevExpress.Docs.Pdf.XmpValue` |
-| `DevExpress.Pdf.Xmp.XmpArray` | `XmpBoolArray` / `XmpDateArray` / `XmpStringArray` |
+| `DevExpress.Pdf.Xmp.XmpArray` | `XmpArray<T>` / `XmpDateArray` / `XmpStringArray` |
+
+### Signatures, Compliance, Optimization, and Navigation
+
+| Legacy | New |
+|--------|-----|
+| `PdfDocumentSigner.SaveDocument(stream, PdfSignatureBuilder[])` | `PdfDocument.AddSignature(SignatureField, SignatureOptions)`, then `Save` |
+| `Pkcs7Signer` | `Pkcs7DocumentSigner` with `SignatureOptions` (see [digital-signatures.md](digital-signatures.md)) |
+| `PdfDocumentSigner.GetSignatureInfo()` | `PdfDocument.GetSignatures()` |
+| `PdfDocumentSigner.GetPdfPkcs7Signature(name)` / `PdfPkcs7Signature` | `PdfSignatureValidator.GetPkcs7Signature(name)` / `Pkcs7Signature` |
+| `PdfDocumentConverter.Convert(PdfCompatibility)` | `PdfDocument.ConvertToPdfA(PdfACompatibility)` |
+| `PdfConversionReport` / `PdfConversionIssue` | `ConversionResult` / `ComplianceIssue` |
+| `PdfConversionIssueSeverity` / `PdfConversionStatus` | `ComplianceIssueSeverity` / `ConversionStatus` |
+| `PdfDocumentProcessor.OptimizeDocument(PdfOptimizationOptions)` | `PdfDocument.Optimize(OptimizationOptions)` |
+| `PdfImageCompressionOptions` | `ImageCompressionOptions` |
+| `PdfDocumentProcessor.Document.Bookmarks` (`PdfBookmark`) | `PdfDocument.Bookmarks` (`Bookmark`) |
+| `PdfDocumentProcessor.CreateBitmap` / `CreateDXBitmap` / `CreateSvgImage` | `PdfDocument.ExportToImages(ImageExportOptions, params int[])` |
+| `PdfDocumentProcessor.CheckFormFieldNameCollisions` | `PdfDocument.GetFieldNameCollisions()` |
+
+Legacy page numbers start at 1 (`CreateBitmap(1, ...)` is the first page); `ExportToImages` takes zero-based page indexes.
 
 ## Coexistence
 
-Both namespaces can coexist in one project. Use aliases to avoid ambiguity:
+Both namespaces can coexist in one project. Some type names exist in both (`PdfDocument`, `PdfColor`), so in a file that imports both namespaces these names fail with `CS0104` (ambiguous reference). Use aliases:
 
 ```csharp
 using NewPdf = DevExpress.Docs.Pdf;

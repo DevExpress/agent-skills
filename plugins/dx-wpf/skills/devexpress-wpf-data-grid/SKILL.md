@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-data-grid
-description: Build WPF applications with the DevExpress Data Grid (GridControl) — a data-aware control that displays and edits data in table, card, and treelist layouts. Use when adding GridControl to a WPF project, configuring columns and editors, sorting, filtering, grouping, summaries, master-detail, conditional formatting, printing, and exporting (XLSX/CSV/PDF). Also use when someone mentions "DevExpress WPF grid", "GridControl", "TableView", "CardView", "TreeListView", "dxg:GridControl", "DevExpress.Xpf.Grid", "DevExpress.Wpf.Grid", "Items Source Wizard", "WPF data grid", or asks about grid CRUD operations, or already knows which data-binding API to use (Entity Framework Core, XPO, ICollectionView, or a specific server-mode/instant-feedback class they've already picked). For deciding *which* data source to use in the first place — including large datasets or real-time/streaming grids — see the `devexpress-wpf-grid-datasource` skill. Covers both .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). A valid DevExpress license is required.
+name: "devexpress-wpf-data-grid"
+description: "Build WPF applications with the DevExpress Data Grid (GridControl) — a data-aware control that displays and edits data in table, card, and treelist layouts. Use when adding GridControl to a WPF project, configuring columns and editors, sorting, filtering, AI semantic search, grouping, summaries, master-detail, conditional formatting, printing, and exporting (XLSX/CSV/PDF). Also use when someone mentions \"DevExpress WPF grid\", \"GridControl\", \"TableView\", \"CardView\", \"TreeListView\", \"dxg:GridControl\", \"DevExpress.Xpf.Grid\", \"DevExpress.Wpf.Grid\", \"Items Source Wizard\", \"WPF data grid\", or asks about grid CRUD operations, or already knows which data-binding API to use (Entity Framework Core, XPO, ICollectionView, or a specific server-mode/instant-feedback class they've already picked). For deciding *which* data source to use in the first place — including large datasets or real-time/streaming grids — see the `devexpress-wpf-grid-datasource` skill. Covers both .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Data Grid (GridControl)
@@ -39,13 +39,13 @@ Use this skill when you need to:
 | `DevExpress.Wpf.Grid.Core` | Code-first install — minimal runtime assemblies for `GridControl`, `GridColumn`, views |
 | `DevExpress.Wpf.Printing` | Required for `View.PrintPreview()`, `View.PrintDialog()`, and report-based export |
 
-### .NET 8+
+### .NET
 
 ```bash
 dotnet add package DevExpress.Wpf.Grid.Core
 ```
 
-Add `<TargetFramework>net8.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to your `.csproj`. The Data Grid is Windows-only.
+For a new project, add `<TargetFramework>net10.0-windows</TargetFramework>` and `<UseWPF>true</UseWPF>` to your `.csproj`. In an existing project, keep its `-windows` target framework. The Data Grid is Windows-only.
 
 ### .NET Framework (4.6.2+)
 
@@ -60,9 +60,9 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **New or existing project**: Creating a new WPF app, or adding `GridControl` to an existing one?
-3. **DevExpress version**: Which version are you targeting (e.g., 24.2, 25.1, 26.1)? All DX packages must use the same version.
+3. **DevExpress version**: Which version are you targeting (e.g., 25.2, 26.1, 26.2)? All DX packages must use the same version.
 
 ### WPF and Setup
 4. **Designer or code**: Do you prefer the Visual Studio designer (toolbox + Items Source Wizard) or a code-only / MVVM approach? Designer-based setup is faster for prototypes; code-first is preferred for MVVM apps.
@@ -118,7 +118,7 @@ This three-line setup binds the grid to a collection, auto-generates columns, an
 Refer to [references/getting-started.md](references/getting-started.md)
 
 When you need to:
-- Set up `GridControl` in a new .NET 8+ WPF project
+- Set up `GridControl` in a new .NET 10 WPF project
 - Add the NuGet package and namespaces
 - Bind to a local collection or Entity Framework Core source
 - See a complete working example end-to-end
@@ -133,7 +133,7 @@ For an agent-driven advisor that inspects your ViewModel/DbContext/service code 
 When you need to:
 - Pick the right source type (decision matrix: local, **`ChunkList<T>`**, EF Core, Server Mode, Instant Feedback, Virtual Sources, `RealTimeSource`, `ICollectionView`, `DataTable`)
 - Bind to Entity Framework / XPO / OData / LINQ to SQL / WCF (6 server-mode source classes + 6 instant-feedback)
-- Implement Virtual Sources (`InfiniteAsyncSource` / `PagedAsyncSource` / `FetchRowsAsyncSource`) for REST/NoSQL/custom paging APIs
+- Implement Virtual Sources (`InfiniteAsyncSource` / `PagedAsyncSource`; there is no `FetchRowsAsyncSource` class) for REST/NoSQL/custom paging APIs
 - Tune frequent-update performance (`BeginDataUpdate`/`EndDataUpdate`, `OptimizeSummaryCalculation`, `RealTimeSource`, timer-based refresh)
 - Configure CRUD with `ValidateRow` / `ValidateRowDeletion` / `DataSourceRefresh` MVVM commands (Items Source Wizard pattern)
 - Understand **Server Mode limitations** (display-text sort/filter, custom sort, master-detail, TreeListView, etc.) and **Virtual Source limitations** (default-disabled features, grouping, search highlighting, etc.)
@@ -143,6 +143,7 @@ Refer to [references/views.md](references/views.md)
 
 When you need to:
 - Switch between Table, Card, and TreeList views; auto-fit columns (`AutoWidth`, `BestFitModeOnSourceChange`); reordering, resizing, Column Chooser; hierarchical data with `TreeListView`
+- Round grid corners (`CornerRadius` + `Padding`), recolor row/cell separators (`RowSeparatorBrush`, `CellSeparatorThickness`, etc.), extend row backgrounds into tree indents (`ShowRowBackgroundInTreeIndent`) — all v26.2+
 
 ### Card View
 Refer to [references/card-view.md](references/card-view.md)
@@ -162,6 +163,7 @@ When you need to:
 - Organize columns into **bands** (XAML / code / `[Display(GroupName)]` / nested / multi-row); fix to left/right (`BaseColumn.Fixed`)
 - Generate columns from ViewModel via `ColumnsSource` + `ColumnGeneratorTemplate`; handle `AutoGeneratedColumns` event
 - Access columns at runtime (`FieldName` / `Name` / index / `VisibleColumns`)
+- Display / edit `DateTimeOffset` columns, optionally converted to one time zone via `DataControlBase.TimeZone` (v26.2+)
 
 ### Sorting, Filtering, Grouping
 Refer to [references/sorting-filtering-grouping.md](references/sorting-filtering-grouping.md)
@@ -209,6 +211,7 @@ When you need to:
 - Surface errors via `ValidationErrorInfo` (Critical / Warning / Information); validate existing data on load via `IDXDataErrorInfo` / `IDataErrorInfo` / `INotifyDataErrorInfo`
 - Use DataAnnotations (`[Required]`, `[Range]`, `[StringLength]`, etc.); customize error window (`InvalidRowExceptionCommand`); check state (`HasValidationError` vs `HasErrors`)
 - Validate inside Edit Forms or with custom `CellTemplate` (needs `PART_Editor`)
+- Hide, resize, or replace cell error icons (`ShowCellValidationError`, `CellValidationErrorTemplateSelector` / `Size` / `Margin`, v26.2+)
 
 ### Focus and Selection
 Refer to [references/focus-and-selection.md](references/focus-and-selection.md)
@@ -336,6 +339,8 @@ Auto-generates columns from the `Order` type, displays them in a `TableView` wit
 | `AutoGenerateColumns` | `AutoGenerateColumnsMode` | `None`, `AddNew`, or `AddNewAndReplace`. Default `None`. |
 | `EnableSmartColumnsGeneration` | `bool` | Optimizes auto-generated columns (editor type per data type). |
 | `AllowLiveDataShaping` | `bool` | If `true`, the grid recalculates sort/filter/summary when the bound source changes. |
+| `TimeZone` | `TimeZoneInfo` | v26.2+. Time zone for all `DateTimeOffset` columns; `null` (default) shows values as stored. |
+| `CornerRadius` | `CornerRadius` | v26.2+. Rounds the grid border; default depends on the theme (`8` in FluentLight). |
 | `TotalSummary` | `SummaryItemCollection` | Collection of `GridSummaryItem` for total summaries. |
 | `GroupSummary` | `SummaryItemCollection` | Collection of `GridSummaryItem` for group summaries. |
 | `ExpandMasterRow(int, DetailDescriptorBase)` | `void` | Expands the master row at a row handle. |
@@ -447,9 +452,9 @@ XAML wires the commands:
 Follow these rules in every interaction:
 
 1. **Build verification**: After any changes to a project, run `dotnet build` and report errors before claiming success. WPF type errors often only surface in build, not at edit time.
-2. **Target framework**: Data Grid is Windows-only. The `.csproj` must target `net8.0-windows` (or earlier) with `<UseWPF>true</UseWPF>`. Do not target `net8.0` (without the `-windows` suffix).
+2. **Target framework**: Data Grid is Windows-only. The `.csproj` must target a `-windows` TFM (for example, `net10.0-windows`) with `<UseWPF>true</UseWPF>`. Do not target `net10.0` (without the `-windows` suffix).
 3. **NuGet packages**: Use only the packages listed in Prerequisites. Do not invent package names. If unsure, search nuget.org (DevExpress is a public publisher) or use the DxDocs MCP.
-4. **Version consistency**: All DevExpress packages must use the same version number (e.g., all 26.1.x). Mixing versions causes runtime assembly conflicts.
+4. **Version consistency**: All DevExpress packages must use the same version number (e.g., all 26.2.x). Mixing versions causes runtime assembly conflicts.
 5. **Namespace imports**: XAML files need `xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"` (and `xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"` for editors). C# files need `using DevExpress.Xpf.Grid;`. Always include them explicitly.
 6. **License**: DevExpress requires a valid license. Remind the developer if they hit license-related build or runtime errors.
 7. **No destructive changes**: Preserve existing using directives, XAML namespaces, and unrelated controls. Only add or modify what is necessary.

@@ -92,28 +92,24 @@ using (var server = new RichEditDocumentServer())
 
 ## Open a Password-Encrypted File
 
-Specify the password via `BeforeImport` event options, or handle the `EncryptedFilePasswordRequested` event interactively.
+Handle the `EncryptedFilePasswordRequested` event to supply the password (a known value or user input). Importer options do not have a password property.
 
 ```csharp
 using DevExpress.XtraRichEdit;
 using DevExpress.XtraRichEdit.API.Native;
 
-// Simple: supply the password before import
 var server = new RichEditDocumentServer();
-server.BeforeImport += (s, e) =>
-{
-    if (e.DocumentFormat == DocumentFormat.Docx)
-        ((DocxDocumentImporterOptions)e.Options).EncryptionPassword = "12345";
-};
-server.LoadDocument("encrypted.docx");
 
-// Interactive: prompt the user on failure
+// Supply the password when the server requests it
+// (use a known value, or prompt the user as shown here)
 server.EncryptedFilePasswordRequested += (s, e) =>
 {
-    Console.Write("Enter password: ");
-    e.Password = Console.ReadLine();
+    Console.Write($"Enter password for {e.DocumentName}: ");
+    e.Password = Console.ReadLine(); // or: e.Password = "12345";
     e.Handled = true;
 };
+
+// Ask again if the password is wrong
 server.EncryptedFilePasswordCheckFailed += (s, e) =>
 {
     if (e.Error == RichEditDecryptionError.WrongPassword)
@@ -132,7 +128,7 @@ server.LoadDocument("encrypted.docx");
 | `Document.Protect(password, type)` | Enable protection with a password and restriction type |
 | `Document.Unprotect()` | Remove protection (no password required) |
 | `Document.IsDocumentProtected` | Returns `true` when protection is active |
-| `DocumentProtectionType` | Enum: `ReadOnly`, `AllowComments`, `FillInForms`, `AllowOnlyRevisions` |
+| `DocumentProtectionType` | Enum: `None`, `ReadOnly`, `AllowComments`, `TrackedChanges`, `FillInForms`. `Protect(password)` without a type uses `ReadOnly` |
 | `Section.ProtectedForForms` | Lock a single section from editing |
 | `RangePermissionCollection` | Collection returned by `BeginUpdateRangePermissions` |
 | `RangePermission` | Represents one user/group edit grant on a document range |
@@ -140,7 +136,7 @@ server.LoadDocument("encrypted.docx");
 | `RangePermission.Group` | Group name of permitted users |
 | `Document.Encryption` | Provides `Type` (`EncryptionType`) and `Password` for encrypting on save |
 | `EncryptionSettings` | Passed to `SaveDocument` overload to encrypt a file |
-| `EncryptionType` | Enum: `Strong` (AES-256), `Compatible` (RC4) |
+| `EncryptionType` | Enum: `Strong` (ECMA-376 Agile encryption, AES-256; the default of `Document.Encryption`), `Compatible` (ECMA-376 Standard encryption, for old Office versions). Always set it: a new `EncryptionSettings()` has no valid type until you do |
 | `EncryptedFilePasswordRequested` | Event raised when a password-protected file is opened without a password |
 | `EncryptedFilePasswordCheckFailed` | Event raised when the supplied password is wrong |
 | `RichEditDecryptionError` | Enum returned in `EncryptedFilePasswordCheckFailedEventArgs.Error` |

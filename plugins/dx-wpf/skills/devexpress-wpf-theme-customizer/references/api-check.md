@@ -43,6 +43,31 @@ For a composite control's children — TargetType-only style (no `x:Key`) in the
 </dxg:SearchControl.Resources>
 ```
 
+## v26.2+ appearance APIs — check these before any template work
+
+Each goal below has a public API **from v26.2 on** (none of these exist in 26.1 or older — confirm the
+project's version first). Report the API with the limitation quoted; a template override for any of
+these goals is the wrong route on 26.2+ while the API takes effect under the project's active theme.
+When a row's limitations name themes, check the active theme first (see "Verify against the active
+theme" below). If that theme ignores grid `CornerRadius`/`Padding`, wrap the control in `dx:ThemedBorder`
+instead; go to template work only if that does not cover the need either.
+
+| Goal | Public API (v26.2+) | Stated limitations (docs, verbatim) |
+|------|---------------------|-------------------------------------|
+| Rounded corners, a frame or a shadow around any control or group of elements | `dx:ThemedBorder` (a `Border`): `CornerRadius`, `BorderThickness`, `ShowShadow`, `ShadowColor`, `ShadowBlurRadius`, `ShadowDirection`, `ShadowDepth`, `ShadowOpacity`; it clips the child to the rounded inner edge (`ClipChild`, default `true`) | "`CornerRadius`, `BorderThickness`, and `Padding` are `0` in all DevExpress themes" · "The shadow does not take part in layout. Set the Margin to at least `ShadowBlurRadius` + `ShadowDepth`" |
+| Rounded corners / inner padding of `GridControl`, `TreeListControl`, `GanttControl` | `CornerRadius` (`DataControlBase.CornerRadius`) and `Padding` on the control | "The default corner radius depends on the applied theme. In the FluentLight theme, the default value is `8`. In other themes, the default value is `0` (square corners)." · Take effect only in these theme families: Win11, Win10, Office2019, VS2019, VS2017, Office2016 SE, Lightweight · "Other themes ignore these properties." |
+| Mica / Acrylic window background | `dx:ThemedWindow` `BackdropType` (`Mica`, `MicaAlt`, `Acrylic`, `None`), `BackdropTint`, `BackdropOpacity`; app-wide statics `ThemedWindow.DefaultBackdropType` / `DefaultBackdropTint` / `DefaultBackdropOpacity` | "Backdrops require Windows 11 or newer." · `EnableAcrylic` is Windows 10 only: "The two APIs are mutually exclusive - an attempt to enable both raises an InvalidOperationException." |
+| Swap an icon for one from the DevExpress Icon Library, or switch every icon to the Fluent set | `{dx:DXImage Icon=<name>, Set=…, Palette=…, Size=…}` (in code: `DXImageExtension.CreateImageSource`); app-wide `ApplicationThemeHelper.ActiveIconSet = XpfIconSet.Fluent` | "Specify the `ActiveIconSet` property before the application creates its first window. Images that are already displayed are not updated when the property value changes." |
+| Colour of a one-colour (Neutral) icon | `dx:WpfSvgPalette` holding a `SolidColorBrush x:Key="currentColor"`, attached with the inherited `dx:WpfSvgPalette.Palette` attached property on the item (or a container, to cover its children) | "The `currentColor` keyword does not use the control's `Foreground` property value." |
+
+```xml
+<dx:ThemedBorder CornerRadius="8" BorderThickness="1" ShowShadow="True" Margin="16">
+    <dxg:GridControl ItemsSource="{Binding Orders}" ShowBorder="False"/>
+</dx:ThemedBorder>
+```
+
+Icon names follow `xaml-rules.md` → "Verify a `DXImage` path before you write it".
+
 ## Search broadly — terminology often doesn't match
 
 If `devexpress_docs_search` is available to you:

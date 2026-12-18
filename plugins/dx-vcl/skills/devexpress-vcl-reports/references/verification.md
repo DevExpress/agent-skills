@@ -52,12 +52,18 @@ What the harness does for you:
 
 ### C++Builder
 
-The harness is a Delphi program and does not build against C++ units.
-- **Layout in a `.repx` file or in code:** verify with a small C++ console exporter that loads the same layout and
-  connection and calls `ExportToPDF`/`ExportToText`, as in [non-interactive-export.md](non-interactive-export.md)
-  (C++Builder paragraph: `ParamByName`, object-file links). Then check the output as below.
-- **Layout only in a form's `.dfm`:** there is no tested C++ harness. Build, run `check-form-load.ps1`, and tell the
-  developer that the report output is not verified.
+Use `scripts/harness/Build-CppHarness.ps1` with `scripts/harness/ExportHarness.cpp`:
+
+```bat
+powershell -ExecutionPolicy Bypass -File <this skill>\scripts\harness\Build-CppHarness.ps1 -Project <project>.cbproj -OutDir <output folder>
+```
+
+It builds a temporary copy of the project with the harness as the main `.cpp` (the project's `USEFORM` and
+`CreateForm` lines are copied in for you), runs it and prints `result.txt`. The project is not changed. Without edits it
+exports every `TdxReport` and `TdxReportControl` owned by a form or data module to `reportN.html` and `reportN.txt`,
+including one created in code. When a button prepares the report or it needs parameters, copy `ExportHarness.cpp` to a
+folder outside the project, edit `RunChecks` and pass the copy with `-Harness <copy>`. `OK` only means that the export
+ran: check the exported rows as below.
 
 ## Check the output
 

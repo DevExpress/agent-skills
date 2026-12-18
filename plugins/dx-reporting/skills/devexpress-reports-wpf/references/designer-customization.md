@@ -125,6 +125,20 @@ Restrict the SQL providers displayed in the Data Source Wizard through
     SqlWizardSettings={dxda:SqlWizardSettings AvailableDataProviders=MSSqlServer}}" />
 ```
 
+To hide whole **data source types** (for example Excel or Object) from the first wizard page, prefer `DataSourceWizardSettings.AvailableDataSourceTypes`. It is a flags enum (`WizardDataSourceType`). The designer's default value is `WizardDataSourceType.Default`: every type except XPO, which the WPF wizard hides. Remove types from the existing value instead of assigning a new `DataSourceWizardSettings`, so XPO stays hidden and other settings (such as `SqlWizardSettings`) are kept:
+
+```csharp
+using DevExpress.DataAccess.UI.Wizard;
+using DevExpress.Xpf.Reports.UserDesigner;
+
+designer.DataSourceWizardSettings.AvailableDataSourceTypes &=
+    ~(WizardDataSourceType.Excel | WizardDataSourceType.Object);
+```
+
+In XAML, list the types that stay: `AvailableDataSourceTypes="Sql, EF, Federation, Json, MongoDB"` (the default without Excel and Object). Starting from `WizardDataSourceType.All` also turns on XPO.
+
+`IWizardCustomizationService` can remove data source types too (the "Remove Data Source Types from the Report Wizard" topic), and it is the tool for page-level changes at runtime.
+
 For different restrictions at runtime, use an `IWizardCustomizationService` registered through
 `ReportDesigner.ServicesRegistry`.
 

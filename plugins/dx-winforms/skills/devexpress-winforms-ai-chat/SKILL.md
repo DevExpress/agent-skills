@@ -1,21 +1,16 @@
 ---
-name: devexpress-winforms-ai-chat
-description: >
-  AI agent skill for the DevExpress WinForms AIChatControl. Covers NuGet setup,
-  the project SDK change, AI client registration (OpenAI, Azure OpenAI, Ollama),
-  adding the control to a form, streaming, Markdown rendering, manual message
-  handling (MessageSending), and chat history (SaveMessages/LoadMessages).
-  Use for any DevExpress WinForms AIChatControl scenario.
-compatibility: Requires DevExpress v26.1+ (AIChatControl is new in 26.1) and .NET 8+ targeting Windows with a Razor SDK project (Project Sdk=Microsoft.NET.Sdk.Razor). NuGet package `DevExpress.AIIntegration.WinForms.Chat` plus an AI provider (for example OpenAI + Microsoft.Extensions.AI.OpenAI). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+name: "devexpress-winforms-ai-chat"
+description: "AI agent skill for the DevExpress WinForms AIChatControl. Covers NuGet setup, the project SDK change, AI client registration (OpenAI, Azure OpenAI, Ollama), adding the control to a form, streaming, Markdown rendering, manual message handling (MessageSending), and chat history (SaveMessages/LoadMessages). Use for any DevExpress WinForms AIChatControl scenario."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) targeting Windows with a Razor SDK project (Project Sdk=Microsoft.NET.Sdk.Razor). NuGet package `DevExpress.AIIntegration.WinForms.Chat` plus an AI provider (for example OpenAI + Microsoft.Extensions.AI.OpenAI). Packages come from nuget.org or the local Unified Component Installer feed. AIChatControl needs DevExpress v26.1+ and is not available on .NET Framework. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms AI Chat Control
 
-`AIChatControl` (namespace `DevExpress.AIIntegration.WinForms.Chat`) embeds a ready-made chat UI in a WinForms app. It is a Blazor/WebView2-hosted control: you register an `IChatClient` (OpenAI, Azure OpenAI, Ollama) once at startup, add the control to a form, and it handles the message list, streaming, Markdown rendering, and history. It is **.NET 8+ only** (the project must use the `Microsoft.NET.Sdk.Razor` SDK).
+`AIChatControl` (namespace `DevExpress.AIIntegration.WinForms.Chat`) embeds a ready-made chat UI in a WinForms app. It is a Blazor/WebView2-hosted control: you register an `IChatClient` (OpenAI, Azure OpenAI, Ollama) once at startup, add the control to a form, and it handles the message list, streaming, Markdown rendering, and history. It needs **.NET 10+** (DevExpress v26.2+; .NET 8+ for earlier versions) and does not run on .NET Framework (the project must use the `Microsoft.NET.Sdk.Razor` SDK).
 
 ## When to Use This Skill
 
@@ -29,7 +24,7 @@ metadata:
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-1. **Target framework?** `AIChatControl` requires **.NET 8+** with the `Microsoft.NET.Sdk.Razor` SDK. On .NET Framework it is unsupported — see [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md).
+1. **Target framework?** `AIChatControl` requires **.NET 10+** (DevExpress v26.2+; .NET 8+ for earlier versions) with the `Microsoft.NET.Sdk.Razor` SDK. On .NET Framework it is unsupported — see [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md).
 2. **Which AI provider?** OpenAI, Azure OpenAI, or a local model via Ollama? This decides the provider NuGet package and the `IChatClient` registration.
 3. **One provider or several?** A single `RegisterChatClient`, or multiple keyed providers selected via `ChatResponseProviderServiceKey`?
 4. **How are credentials supplied?** Environment variables, a secrets store, or configuration — never hardcode API keys.
@@ -51,7 +46,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 // 1. Install: DevExpress.AIIntegration.WinForms.Chat, DevExpress.Win.Design
 //    + one AI provider package, e.g. OpenAI (≥ 2.2.0) + Microsoft.Extensions.AI.OpenAI
 // 2. Change .csproj: <Project Sdk="Microsoft.NET.Sdk.Razor">
-// 3. Target .NET 8+
+// 3. Target .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions)
 
 // Program.cs
 using Microsoft.Extensions.AI;
@@ -202,7 +197,7 @@ aiChatControl1.SetMessageTemplate(message => builder => {
 | `WebView2RuntimeNotFoundException` | Install WebView2 runtime on target machine (Windows 10 / Server) |
 | "No registered service of type IChatClient" | Call `RegisterChatClient()` before `Application.Run()`; check `ChatResponseProviderServiceKey` matches |
 | Build error about Razor components | Set `<Project Sdk="Microsoft.NET.Sdk.Razor">` in `.csproj` |
-| Control not available on .NET Framework | `AIChatControl` is .NET 8+ only; use the native WinForms Chat example for .NET Framework |
+| Control not available on .NET Framework | `AIChatControl` needs .NET, not .NET Framework; use the native WinForms Chat example for .NET Framework |
 | Markdown not rendering | Set `ContentFormat = ResponseContentFormat.Markdown` and handle `MarkdownConvert` event |
 | XSS in rendered messages | Sanitize all AI-generated HTML with `HtmlSanitizer` before assigning `e.HtmlText` |
 
@@ -214,7 +209,7 @@ Follow these rules in every interaction:
 
 1. **Verify builds**: after code changes, run `dotnet build` and fix every error before you claim success. If the build cannot be executed in this environment, say so explicitly and report the change as unverified — never report success on an unverified build.
 2. **Do not mix DevExpress package versions**: reference the control through the `DevExpress.AIIntegration.WinForms.Chat` NuGet package — never assembly DLLs by path — and keep every DevExpress package in the project on the same version.
-3. **.NET 8+ and the Razor SDK are mandatory**: the project must target .NET 8+ (Windows) and use `<Project Sdk="Microsoft.NET.Sdk.Razor">`. The control is **not** available on .NET Framework. `AIChatControl` was introduced in **DevExpress v26.1** — it does not exist in earlier versions.
+3. **.NET and the Razor SDK are mandatory**: the project must target .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) (Windows) and use `<Project Sdk="Microsoft.NET.Sdk.Razor">`. The control is **not** available on .NET Framework. `AIChatControl` was introduced in **DevExpress v26.1** — it does not exist in earlier versions.
 4. **Register an `IChatClient` before `Application.Run`**: call `AIExtensionsContainerDesktop.Default.RegisterChatClient(...)` (or register keyed providers) at startup, or the control reports "No registered service of type IChatClient".
 5. **Never hardcode API keys**: read them from environment variables / a secrets store, not source.
 6. **Sanitize Markdown/HTML**: when handling `MarkdownConvert`, run the generated HTML through `HtmlSanitizer` before assigning `e.HtmlText` — AI output is untrusted and can carry XSS.

@@ -41,7 +41,7 @@ public partial class MainWindow : Window {
         }
     }
 
-    // Progress updates — update via manager.ViewModel (cross-thread marshalling is internal).
+    // Progress updates — set manager.ViewModel properties; WPF binding delivers them to the splash thread.
     async void LoadWithProgress() {
         var manager = SplashScreenManager.CreateThemed(
             new DXSplashScreenViewModel {

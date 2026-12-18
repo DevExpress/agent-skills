@@ -1,12 +1,14 @@
 # Getting Started — DevExpress WPF Accordion Control
 
-This guide walks through setting up `AccordionControl` in a .NET 8+ WPF project. The end result: a sidebar that's bound to a hierarchical ViewModel collection with department → employee structure.
+This guide walks through setting up `AccordionControl` in a .NET WPF project. The end result: a sidebar that's bound to a hierarchical ViewModel collection with department → employee structure.
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Install the NuGet Package
 
@@ -24,7 +26,7 @@ All DevExpress packages in a project must share the same version.
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -135,7 +137,7 @@ Required assembly references (when not using NuGet):
 
 - [Data Binding](data-binding.md) — full reference: `ChildrenPath` vs `ChildrenSelector` vs `HierarchicalDataTemplate`, plus static XAML items
 - [When to Use](when-to-use.md) — choose between `AccordionControl`, `NavBarControl`, and `HamburgerMenu`
-- [View Modes](view-modes.md) — Default vs NavigationPane
+- [View Modes](view-modes.md) — Accordion vs NavigationPane vs NavigationRail (v26.2+)
 - [Items](items.md) — header, glyph, content customization
 - [Search](search.md) — enable and configure the search box
 

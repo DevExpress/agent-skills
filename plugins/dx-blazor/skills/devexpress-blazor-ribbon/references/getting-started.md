@@ -8,7 +8,7 @@
 
 ## Prerequisites
 
-- .NET 8.0, 9.0, or 10.0
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
 - Interactive render mode for click handling (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto)
 - Access to NuGet.org and a valid DevExpress license
 
@@ -46,6 +46,7 @@ Add to `_Imports.razor` to avoid repeating `@using` in every file:
 
 ```razor
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 ```
 
 ## Step 4: Add DxRibbon to a Page
@@ -119,8 +120,8 @@ DxRibbon
 │   │   │   └── DxRibbonToggleItem  ← Toggle button
 │   │   ├── DxRibbonComboBoxItem    ← Inline combobox
 │   │   ├── DxRibbonSpinEditItem    ← Inline spin editor
-│   │   ├── DxRibbonColorGroup      ← Color palette container
-│   │   │   └── DxRibbonColorPaletteItem
+│   │   ├── DxRibbonColorPaletteItem ← Color palette button
+│   │   │   └── DxRibbonColorGroup  ← Optional palette section (Header, Colors)
 │   │   └── DxRibbonItem (SplitDropDownButton="true")  ← Split button
 │   └── DxRibbonGroup               ← Additional group in same tab
 └── DxRibbonTab (Contextual="true") ← Contextual tab (conditional visibility)

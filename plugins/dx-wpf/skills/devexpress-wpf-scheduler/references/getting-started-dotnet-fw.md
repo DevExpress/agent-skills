@@ -2,7 +2,9 @@
 
 ## When to Use This Reference
 
-Use when targeting .NET Framework 4.6.2 or later with the DevExpress WPF `SchedulerControl`. For .NET 8+ (SDK-style projects), use [getting-started.md](getting-started.md) instead — the Scheduler API is identical; only the project plumbing differs.
+Use when targeting .NET Framework 4.6.2 or later with the DevExpress WPF `SchedulerControl`. For .NET 10+ (SDK-style projects), use [getting-started.md](getting-started.md) instead — the Scheduler API is identical; only the project plumbing differs.
+
+In an existing project, keep its target framework and DevExpress version. For a new .NET Framework project, target 4.6.2+ and use DevExpress `26.2.*`.
 
 ## NuGet Setup
 
@@ -27,7 +29,7 @@ When referencing the offline assemblies (Unified Component Installer) directly, 
 - `DevExpress.XtraScheduler.v<XX.X>.Core.Desktop.dll`
 - `DevExpress.Mvvm.v<XX.X>.dll`
 
-Replace `<XX.X>` with your installed version (for example `v26.1`).
+Replace `<XX.X>` with your installed version (for example `v26.2`).
 
 ## Minimal Bound Scheduler
 
@@ -85,9 +87,9 @@ namespace MyApp {
 
 `Start` and `End` are the only required mappings for non-recurring appointments. See [data-binding.md](data-binding.md) for the full mapping reference and recurrence (`Type` + `RecurrenceInfo`).
 
-## Differences from .NET 8+
+## Differences from .NET 10+
 
-| Aspect | .NET Framework 4.x | .NET 8+ |
+| Aspect | .NET Framework 4.x | .NET 10+ |
 |---|---|---|
 | Project file | Standard (non-SDK) `.csproj` | SDK-style `.csproj` |
 | `UseWPF` | Not used (WPF is implicit) | Required in `.csproj` |
@@ -103,8 +105,8 @@ If you hit assembly-version conflicts, add redirects for the DevExpress assembli
 <runtime>
   <assemblyBinding xmlns="urn:schemas-microsoft-com:asm.v1">
     <dependentAssembly>
-      <assemblyIdentity name="DevExpress.Xpf.Scheduling.v26.1" publicKeyToken="b88d1754d700e49a" />
-      <bindingRedirect oldVersion="0.0.0.0-65535.65535.65535.65535" newVersion="26.1.X.0" />
+      <assemblyIdentity name="DevExpress.Xpf.Scheduling.v26.2" publicKeyToken="b88d1754d700e49a" />
+      <bindingRedirect oldVersion="0.0.0.0-65535.65535.65535.65535" newVersion="26.2.X.0" />
     </dependentAssembly>
   </assemblyBinding>
 </runtime>

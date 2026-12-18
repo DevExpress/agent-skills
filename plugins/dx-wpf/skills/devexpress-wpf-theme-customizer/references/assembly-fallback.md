@@ -22,7 +22,7 @@ anything** — return the "not found" signal at the end if recovery fails.
 This is a **mechanical sub-agent** task (Haiku class — see SKILL.md "Sub-agents"). It
 is heavier and more fragile than the source grep, so keep it strictly to the no-source
 case. The recipe below is verified end-to-end from the NuGet cache, from a modern MSI
-install's `Bin\NetCore` (DX 26.1.3), and from an MSI install that has **no source component
+install's `Bin\NetCore` (checked on DevExpress v26.1), and from an MSI install that has **no source component
 at all** under `Program Files (x86)\DevExpress 20.1\Components\Bin\Framework` — the same
 resource came out structurally identical in all three, and was diffed against the installed
 `.xaml` source where that was available. The BAML layout has been stable across those
@@ -73,12 +73,12 @@ Both exist under every origin — only the folder layout differs:
 
 | Origin | Where the DLLs sit |
 |--------|--------------------|
-| NuGet package cache | `…\.nuget\packages\devexpress.wpf.core\{fullver}\lib\{tfm}\DevExpress.Xpf.Core.v26.1.dll` — one package folder per assembly, so the theme DLL is under `devexpress.wpf.themes.{theme}\…` |
+| NuGet package cache | `…\.nuget\packages\devexpress.wpf.core\{fullver}\lib\{tfm}\DevExpress.Xpf.Core.v26.2.dll` — one package folder per assembly, so the theme DLL is under `devexpress.wpf.themes.{theme}\…` |
 | MSI install `Bin` | `C:\Program Files\DevExpress {ver}\Components\Bin\{Framework\|NetCore}\` — **all** assemblies side by side in one folder |
 | Project references | wherever the `HintPath` points (often a vendored `lib\` folder in the repo) |
 
-Pick the framework flavor that matches the project's target: NuGet `lib\net8.0-windows`
-(or `lib\net462`); install `Bin\NetCore` for .NET, `Bin\Framework` for .NET Framework. Then
+Pick the framework flavor that matches the project's target: NuGet `lib\net10.0-windows`
+(`lib\net8.0-windows` for earlier versions, or `lib\net462`); install `Bin\NetCore` for .NET, `Bin\Framework` for .NET Framework. Then
 **check the theme DLL is really in that folder before trusting the choice**. A flavor folder can
 exist, be well populated, and still hold no WPF: a real DX 20.1 install was found whose `NetCore`
 folder has 20 WinForms/XAF assemblies and no `DevExpress.Xpf.*` at all, with every theme assembly
@@ -123,7 +123,7 @@ skipping them silently discards the very resource you want:
   hits every dictionary that merges another via `ResourceDictionaryEx.Source` — which is
   exactly where the **per-theme style definitions** live, so without it you extract the
   theme-independent structure and silently lose the theme's brushes and styles.
-- `FileNotFoundException: Could not load file or assembly 'DevExpress.Xpf.<Control>.v26.1'`
+- `FileNotFoundException: Could not load file or assembly 'DevExpress.Xpf.<Control>.v26.2'`
   — you did not reference the control's own assembly (see the project files above).
 
 **If the extractor prints nothing at all, assume one of these** rather than concluding the
@@ -161,45 +161,45 @@ licensed feed or token — you do not need the customer to restore anything firs
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
     <!-- match the project's version + the control's package + the ACTIVE theme -->
-    <PackageReference Include="DevExpress.Wpf.Core" Version="26.1.3" />
-    <PackageReference Include="DevExpress.Wpf.Grid" Version="26.1.3" />
-    <PackageReference Include="DevExpress.Wpf.Themes.Win11Light" Version="26.1.3" />
+    <PackageReference Include="DevExpress.Wpf.Core" Version="26.2.*" />
+    <PackageReference Include="DevExpress.Wpf.Grid" Version="26.2.*" />
+    <PackageReference Include="DevExpress.Wpf.Themes.Win11Light" Version="26.2.*" />
   </ItemGroup>
 </Project>
 ```
 
 **If the origin is the install `Bin` folder or a vendored `lib\` folder** (no packages to
 restore), point `HintPath` at the DLLs directly. Reference **three** assemblies: Core, the
-active theme, **and the control's own assembly** (e.g. `DevExpress.Xpf.PropertyGrid.v26.1`,
-`DevExpress.Xpf.Grid.v26.1`). The control assembly is **not optional** — the theme
+active theme, **and the control's own assembly** (e.g. `DevExpress.Xpf.PropertyGrid.v26.2`,
+`DevExpress.Xpf.Grid.v26.2`). The control assembly is **not optional** — the theme
 assembly's own dependencies come along automatically, but the control assembly does not,
 and without it the control's dictionaries fail with
-`FileNotFoundException: Could not load file or assembly 'DevExpress.Xpf.<Control>.v26.1'`:
+`FileNotFoundException: Could not load file or assembly 'DevExpress.Xpf.<Control>.v26.2'`:
 
 ```xml
 <!-- extractor.csproj — install-Bin / vendored origin -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
     <!-- DXBIN = the folder Step 3 resolved, e.g.
-         C:\Program Files\DevExpress 26.1\Components\Bin\NetCore -->
-    <Reference Include="DevExpress.Xpf.Core.v26.1">
-      <HintPath>$(DXBIN)\DevExpress.Xpf.Core.v26.1.dll</HintPath>
+         C:\Program Files\DevExpress 26.2\Components\Bin\NetCore -->
+    <Reference Include="DevExpress.Xpf.Core.v26.2">
+      <HintPath>$(DXBIN)\DevExpress.Xpf.Core.v26.2.dll</HintPath>
     </Reference>
-    <Reference Include="DevExpress.Xpf.Themes.Win11Light.v26.1">
-      <HintPath>$(DXBIN)\DevExpress.Xpf.Themes.Win11Light.v26.1.dll</HintPath>
+    <Reference Include="DevExpress.Xpf.Themes.Win11Light.v26.2">
+      <HintPath>$(DXBIN)\DevExpress.Xpf.Themes.Win11Light.v26.2.dll</HintPath>
     </Reference>
-    <Reference Include="DevExpress.Xpf.PropertyGrid.v26.1">
-      <HintPath>$(DXBIN)\DevExpress.Xpf.PropertyGrid.v26.1.dll</HintPath>
+    <Reference Include="DevExpress.Xpf.PropertyGrid.v26.2">
+      <HintPath>$(DXBIN)\DevExpress.Xpf.PropertyGrid.v26.2.dll</HintPath>
     </Reference>
   </ItemGroup>
 </Project>
@@ -212,7 +212,7 @@ absolute path. Put the extractor in its **own folder with no nested projects**: 
 
 ```csharp
 // Program.cs — args: <ControlKeyword> <ResourceKey> <ThemeAssemblySimpleName>
-// e.g.  PagerControl  Template  DevExpress.Xpf.Themes.Win11Light.v26.1
+// e.g.  PagerControl  Template  DevExpress.Xpf.Themes.Win11Light.v26.2
 using System; using System.Collections; using System.Collections.Generic;
 using System.IO; using System.Linq; using System.Reflection; using System.Resources;
 using System.Text; using System.Windows; using System.Windows.Baml2006;
@@ -222,7 +222,7 @@ class P {
   [STAThread] static void Main(string[] a) {
     string kw = a[0], want = a[1], themeName = a[2];
     if (Application.Current == null) new Application();   // REQUIRED — registers pack:// URIs
-    var core = Load("DevExpress.Xpf.Core.v26.1");         // adjust vNN to the version
+    var core = Load("DevExpress.Xpf.Core.v26.2");         // adjust vNN to the version
     var theme = Load(themeName);
     // Part 1: confirm the ThemeKeys type + key names
     foreach (var t in All().Where(t => t.Name.EndsWith("ThemeKeys") &&
@@ -264,7 +264,7 @@ class P {
 }
 ```
 
-`dotnet run -- PagerControl Template DevExpress.Xpf.Themes.Win11Light.v26.1` writes
+`dotnet run -- PagerControl Template DevExpress.Xpf.Themes.Win11Light.v26.2` writes
 `extracted_1.xaml` = the real shipped `ControlTemplate`, plus one file per matched
 dependency (glyphs/inner templates).
 

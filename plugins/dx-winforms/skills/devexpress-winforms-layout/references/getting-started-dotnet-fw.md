@@ -1,13 +1,15 @@
 # Getting Started (.NET Framework 4.6.2+)
 
-This guide is for **.NET Framework** projects. For .NET 8+, see [getting-started.md](getting-started.md). Once the project is configured, all layout/docking code (`LayoutControl`, `DataLayoutControl`, `DockManager`, `StackPanel`, `TablePanel`) is identical on both platforms.
+This guide is for **.NET Framework** projects. For .NET 10+, see [getting-started.md](getting-started.md). Once the project is configured, all layout/docking code (`LayoutControl`, `DataLayoutControl`, `DockManager`, `StackPanel`, `TablePanel`) is identical on both platforms.
 
 ## System Requirements
 
 - .NET Framework 4.6.2 or newer, targeting Windows
-- Visual Studio 2022+ (Visual Studio 2019 also supported)
+- Visual Studio 2022+
 - DevExpress WinForms subscription with the [Unified Component Installer](https://www.devexpress.com/Products/Try/), or DevExpress NuGet packages from nuget.org
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new .NET Framework project, target 4.6.2+ and use DevExpress `26.2.*`.
 
 ## Install the NuGet Package
 
@@ -25,7 +27,7 @@ Install-Package DevExpress.Win.Navigation
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DevExpress.Win.Navigation" Version="26.1.*" />
+  <PackageReference Include="DevExpress.Win.Navigation" Version="26.2.*" />
 </ItemGroup>
 ```
 
@@ -33,7 +35,7 @@ Install-Package DevExpress.Win.Navigation
 
 ## Required Assemblies (Manual Reference)
 
-If you reference assemblies directly (no NuGet, no installer), add references from `C:\Program Files\DevExpress {version}\Components\Bin\Framework\` (replace `<version>` with your DevExpress version, e.g., `26.1`). The layout controls span several assemblies:
+If you reference assemblies directly (no NuGet, no installer), add references from `C:\Program Files\DevExpress {version}\Components\Bin\Framework\` (replace `<version>` with your DevExpress version, e.g., `26.2`). The layout controls span several assemblies:
 
 | Control | Assembly | Namespace |
 |---|---|---|
@@ -57,7 +59,7 @@ using DevExpress.Utils.Layout;        // StackPanel, TablePanel
 
 ## LayoutControl — Minimum Setup
 
-The API is identical to the .NET 8+ guide:
+The API is identical to the .NET 10+ guide:
 
 ```csharp
 public partial class MainForm : DevExpress.XtraEditors.XtraForm {
@@ -82,7 +84,7 @@ public partial class MainForm : DevExpress.XtraEditors.XtraForm {
 ## .NET Framework–Specific Gotchas
 
 - **Platform architecture**: 64-bit .NET Framework targets need 64-bit DevExpress assemblies — they ship in the same location.
-- **MSBuild Targets**: The installer path registers MSBuild `.targets` files that resolve version-specific assembly references (for example, `DevExpress.XtraLayout.v26.1.dll`) automatically. Without the installer (NuGet only), make sure project references use real version strings.
+- **MSBuild Targets**: The installer path registers MSBuild `.targets` files that resolve version-specific assembly references (for example, `DevExpress.XtraLayout.v26.2.dll`) automatically. Without the installer (NuGet only), make sure project references use real version strings.
 - **License file**: .NET Framework projects must include the `licenses.licx` file in the project (the installer adds it automatically). NuGet-only projects need to add it manually — see the DevExpress licensing documentation.
 
 ## What to Learn Next

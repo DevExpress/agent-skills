@@ -120,7 +120,7 @@ MVVMContext.RegisterXtraDialogService();  // global
 mvvmContext1.RegisterService(DialogService.CreateXtraDialogService(this));  // local (title optional)
 ```
 
-> **.NET 8 SDK-style projects:** the unified `DevExpress.Mvvm` package also carries WPF dialog
+> **.NET SDK-style projects:** the unified `DevExpress.Mvvm` package also carries WPF dialog
 > overloads, so `IDialogService.ShowDialog(...)` can fail to compile with a `MessageBoxResult` /
 > `PresentationFramework` reference error in a WinForms-only project. If you hit this, add
 > `<UseWPF>true</UseWPF>` alongside `<UseWindowsForms>true</UseWindowsForms>` in the `.csproj`.

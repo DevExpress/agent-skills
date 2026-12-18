@@ -1,14 +1,9 @@
 ---
-name: devextreme-button
-description: >
-    Help developers use the DevExtreme Button component (dxButton) in Angular, React, Vue, jQuery, and ASP.NET Core Controls.
-    Use when someone asks about Button configuration, click handling, icons, styling, button types,
-    form submission, validation, custom templates, or any scenario involving dxButton or DxButton.
-    Trigger phrases: "DevExtreme Button", "dxButton", "DxButton", "how do I handle button click",
-    "button icon", "button type", "button styling", "submit form with button", "custom button template".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-button"
+description: "Help developers use the DevExtreme Button component (dxButton) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Use when someone asks about Button configuration, click handling, icons, styling, button types, form submission, validation, custom templates, or any scenario involving dxButton or DxButton. Trigger phrases: \"DevExtreme Button\", \"dxButton\", \"DxButton\", \"how do I handle button click\", \"button icon\", \"button type\", \"button styling\", \"submit form with button\", \"custom button template\"."
+compatibility: "DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -27,9 +22,13 @@ A skill for building and configuring the DevExtreme Button UI component (`dxButt
 
 ## Before You Start
 
+If DevExtreme is not installed or its theme fails to load, use
+devextreme-app-setup, then return to Button
+configuration. A working app does not need setup repeated.
+
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use the DevExtreme Button (`dxButton` / `DxButton`). Never use a plain HTML `<button>`, Material UI Button, Ant Design Button, or any other library.**
+> This skill covers the DevExtreme Button (`dxButton` / `DxButton`). Use it when the user asks for a DevExtreme button or the project already uses DevExtreme components.
 
 Before writing any code, ask the developer:
 
@@ -344,7 +343,7 @@ Conventions that still hold:
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
 2. **No fabricated API**: Never guess option names or event names. Use the DxDocs MCP to verify if unsure.
-3. **Version consistency**: All DevExtreme packages in a project must use the same version.
+3. **Version consistency**: Keep `devextreme` and its UI wrapper (`devextreme-react`, `devextreme-angular`, `devextreme-vue`) on the same version. The CLI and data adapters follow separate schedules.
 4. **Framework conventions**: Angular uses `(onClick)` binding + `DxButtonComponent`; React imports from `devextreme-react/button`; Vue imports from `devextreme-vue/button`; jQuery uses `$(...).dxButton({})`.
 5. **TypeScript by default**: For Angular, React (TSX), and Vue, generate TypeScript unless the developer explicitly asks for JavaScript.
 6. **React — no inline objects or functions in JSX**: Define event handlers with `useCallback` and render/template functions outside the component body. Never pass `() => {}` literals directly as JSX props.

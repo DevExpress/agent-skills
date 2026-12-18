@@ -10,6 +10,8 @@ Use this when you need to:
 > — Need to let users create and save reports → 📄 [getting-started-js-designer-server.md](getting-started-js-designer-server.md)
 > — Need a JS-Based Document Viewer (JavaScript callbacks, mobile-friendly, includes rich export panel) → 📄 [getting-started-js-viewer-server.md](getting-started-js-viewer-server.md)
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
+
 ## Setup Workflow
 
 Follow these steps to integrate `DxReportViewer` into your Blazor app:
@@ -36,11 +38,11 @@ dotnet add package DevExpress.Drawing.Skia
 ```bash
 dotnet add package DevExpress.Blazor.Reporting.Viewer
 dotnet add package DevExpress.Drawing.Skia
-dotnet add package SkiaSharp.Views.Blazor
 dotnet add package SkiaSharp.NativeAssets.WebAssembly
-dotnet add package SkiaSharp.HarfBuzz
 dotnet add package HarfBuzzSharp.NativeAssets.WebAssembly
 ```
+
+The native viewer does not need `SkiaSharp.Views.Blazor`, `SkiaSharp.HarfBuzz`, or a HarfBuzz `<NativeFileReference>` in the `.csproj` (the JS-based standalone WebAssembly components still do).
 
 > **Version consistency**: If your project already references other DevExpress packages, ensure all DevExpress packages listed above use the **same version** as existing ones.
 

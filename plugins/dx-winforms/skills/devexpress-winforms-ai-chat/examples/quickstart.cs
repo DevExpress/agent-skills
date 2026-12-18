@@ -4,7 +4,7 @@
 // (For Markdown rendering, see the "Markdown rendering" pattern in SKILL.md —
 //  it needs Markdig/HtmlSanitizer and a MarkdownConvert handler.)
 // Packages: DevExpress.AIIntegration.WinForms.Chat (+ an AI provider, e.g. OpenAI)
-// Requires: .NET 8+, <Project Sdk="Microsoft.NET.Sdk.Razor">
+// Requires: .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions), <Project Sdk="Microsoft.NET.Sdk.Razor">
 
 using System;
 using System.Collections.Generic;

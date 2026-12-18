@@ -21,7 +21,7 @@ Use this when you need to:
 | `Table` | Represents a table; access via `Document.Tables` or `table[row, col]` indexer |
 | `TableRow` | A row in a table; access via `Table.Rows` |
 | `TableCell` | A cell in a row; access via `TableRow.Cells[i]` or `table[row, col]` |
-| `TableBorderLineStyle` | Border style enum (Single, Double, Dotted, Dashed, None, etc.) |
+| `BorderLineStyle` | Border style enum (Single, Double, Dotted, Dashed, None, etc.) |
 | `TableCellVerticalAlignment` | Top, Center, Bottom |
 | `WidthType` | Fixed, Auto, FiftiethsOfPercent |
 | `TableLayoutType` | Fixed, Autofit |
@@ -93,13 +93,13 @@ foreach (TableRow row in table.Rows)
 {
     foreach (TableCell cell in row.Cells)
     {
-        cell.Borders.Left.LineStyle = TableBorderLineStyle.Single;
+        cell.Borders.Left.LineStyle = BorderLineStyle.Single;
         cell.Borders.Left.LineThickness = 1;
-        cell.Borders.Right.LineStyle = TableBorderLineStyle.Single;
+        cell.Borders.Right.LineStyle = BorderLineStyle.Single;
         cell.Borders.Right.LineThickness = 1;
-        cell.Borders.Top.LineStyle = TableBorderLineStyle.Single;
+        cell.Borders.Top.LineStyle = BorderLineStyle.Single;
         cell.Borders.Top.LineThickness = 1;
-        cell.Borders.Bottom.LineStyle = TableBorderLineStyle.Single;
+        cell.Borders.Bottom.LineStyle = BorderLineStyle.Single;
         cell.Borders.Bottom.LineThickness = 1;
     }
 }
@@ -142,16 +142,16 @@ table.EndUpdate();
 table.BeginUpdate();
 
 // Set inside borders
-table.Borders.InsideHorizontalBorder.LineStyle = TableBorderLineStyle.Single;
+table.Borders.InsideHorizontalBorder.LineStyle = BorderLineStyle.Single;
 table.Borders.InsideHorizontalBorder.LineThickness = 1;
-table.Borders.InsideVerticalBorder.LineStyle = TableBorderLineStyle.Single;
+table.Borders.InsideVerticalBorder.LineStyle = BorderLineStyle.Single;
 table.Borders.InsideVerticalBorder.LineThickness = 1;
 
 // Set outside border (heavier)
-table.Borders.Left.LineStyle = TableBorderLineStyle.Double;
-table.Borders.Right.LineStyle = TableBorderLineStyle.Double;
-table.Borders.Top.LineStyle = TableBorderLineStyle.Double;
-table.Borders.Bottom.LineStyle = TableBorderLineStyle.Double;
+table.Borders.Left.LineStyle = BorderLineStyle.Double;
+table.Borders.Right.LineStyle = BorderLineStyle.Double;
+table.Borders.Top.LineStyle = BorderLineStyle.Double;
+table.Borders.Bottom.LineStyle = BorderLineStyle.Double;
 
 table.EndUpdate();
 ```
@@ -218,7 +218,7 @@ table.Rows.InsertAfter(2);
 table.Rows.InsertBefore(0);
 
 // Delete row at index 3
-table.Rows.Delete(3);
+table.Rows.RemoveAt(3);
 
 table.EndUpdate();
 ```

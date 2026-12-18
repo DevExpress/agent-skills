@@ -31,7 +31,7 @@ There is no "self-contained bundle" concept in this pattern — each script tag 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| HTTP 404 for `~/js/reporting/dx-webdocumentviewer.min.js` (or any `~/js/…`/`~/css/…` path referenced by a `<script>`/`<link>` tag) | LibMan didn't copy the file — `npm install` didn't run before build, or the `libman.json` `destination`/`files` entry doesn't match the `<script>`/`<link>` `src`/`href` | Run `npm install` before `dotnet build`; verify the `libman.json` entry's `destination` folder matches the tag's path exactly |
+| HTTP 404 for `~/js/reporting/dx-webdocumentviewer.min.js` (or any `~/js/…`/`~/css/…` path referenced by a `<script>`/`<link>` tag) | LibMan didn't copy the file — `npm install --ignore-scripts` didn't run before build, or the `libman.json` `destination`/`files` entry doesn't match the `<script>`/`<link>` `src`/`href` | Run `npm install --ignore-scripts` before `dotnet build`; verify the `libman.json` entry's `destination` folder matches the tag's path exactly |
 | Script tag 200s but `DevExpress is not defined` | A `<script>` tag was pasted in the wrong order, or a load-order-critical file (`dx.all.js`) was left out when copying the viewer's tag list onto a new page | Re-check the tag list against the dependencies in [../SKILL.md](../SKILL.md) Constraint 2 (load order) — Bootstrap's position is free; **ace's is not** (it must precede `dx.all.js`) |
 | Designer's Expression Editor is a blank box, no line numbers, **no console error** | `ace.js` tagged after the DevExpress scripts | Move the ace tag above `dx.all.js` |
 | Same file loaded twice (duplicate registration errors) | Both `_Layout.cshtml` and the reporting page tag the same file, or a LibMan-copied library duplicates one the app already ships in `wwwroot/lib` | Remove the duplicate tag; keep reporting-only libraries scoped to the reporting page(s), and keep the app's existing copy where it has one |
@@ -54,18 +54,20 @@ Use this for greenfield/demo projects, or when the user explicitly wants a minif
   "private": true,
   "dependencies": {
     "bootstrap": "^4.3.1",
-    "devextreme-dist": "26.1-stable",
-    "@devexpress/analytics-core": "26.1-stable",
-    "devexpress-reporting": "26.1-stable"
+    "devextreme-dist": "26.2-stable",
+    "@devexpress/analytics-core": "26.2-stable",
+    "devexpress-reporting": "26.2-stable"
   }
 }
 ```
 
+> **Match the NuGet version.** `26.2` is the version for a new project. In an existing project, use the major.minor of its DevExpress NuGet packages in all three DevExpress client packages (for example, `26.1-stable` for v26.1). This is the only change allowed when you transcribe this file.
+
 > **Keep `bootstrap` here even if the app already has one in `wwwroot/lib`.** It is an exception to the no-duplication rule because `package.json` does not register anything on the page.
 
-Run `npm install` **before** `dotnet build` — LibMan's `filesystem` provider reads from `node_modules/` at build time (LIB002 if missing).
+Run `npm install --ignore-scripts` **before** `dotnet build` — LibMan's `filesystem` provider reads from `node_modules/` at build time (LIB002 if missing).
 
-> **Optional — inline Rich Text Editor (Designer only).** For editable `XRRichText` controls, add `"devexpress-richedit": "26.1-stable"` (its `jszip` dependency comes transitively) and its files to the designer bundles below. [Docs](https://docs.devexpress.com/XtraReports/401255).
+> **Optional — inline Rich Text Editor (Designer only).** For editable `XRRichText` controls, add `"devexpress-richedit": "26.2-stable"` (its `jszip` dependency comes transitively) and its files to the designer bundles below. [Docs](https://docs.devexpress.com/XtraReports/401255).
 
 ### bundleconfig.json — Document Viewer only (MVC)
 

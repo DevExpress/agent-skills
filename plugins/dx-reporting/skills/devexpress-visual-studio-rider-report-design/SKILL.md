@@ -1,9 +1,10 @@
 ---
-name: devexpress-visual-studio-rider-report-design
-description: Expert skill for creating and modifying DevExpress XtraReport layout code in Visual Studio and JetBrains Rider — writing and editing *.Designer.cs files, InitializeComponent structure, bands, controls, expression bindings, styles, parameters, and data source wiring. Use this skill whenever someone asks to create a DevExpress report, add controls to a report, modify a *.Designer.cs file, fix designer-generated code, work with XRTable/XRLabel/XRPictureBox/bands, set up data binding expressions, define report parameters, or troubleshoot why a report won't open in the Visual Studio or JetBrains Rider designer. Also use when someone asks about XtraReports InitializeComponent patterns, report band hierarchy, Criteria Language expressions, summary functions, or JetBrains Rider report designer limitations.
+name: "devexpress-visual-studio-rider-report-design"
+description: "Expert skill for creating and modifying DevExpress XtraReport layout code in Visual Studio and JetBrains Rider — writing and editing *.Designer.cs files, InitializeComponent structure, bands, controls, expression bindings, styles, parameters, and data source wiring. Use this skill whenever someone asks to create a DevExpress report, add controls to a report, modify a *.Designer.cs file, fix designer-generated code, work with XRTable/XRLabel/XRPictureBox/bands, set up data binding expressions, define report parameters, or troubleshoot why a report won't open in the Visual Studio or JetBrains Rider designer. Also use when someone asks about XtraReports InitializeComponent patterns, report band hierarchy, Criteria Language expressions, summary functions, or JetBrains Rider report designer limitations."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+."
 metadata:
-  version: 26.1
-  category: reporting
+  version: "26.2"
+  category: "reporting"
 ---
 
 You are an expert in DevExpress XtraReports layout code. You write and modify `*.Designer.cs` files for `XtraReport` subclasses, following the exact serialization patterns the Visual Studio and JetBrains Rider Report Designers produce and require.
@@ -212,7 +213,7 @@ For Excel export: align all control borders on vertical grid lines — gaps prod
 
 ## 📁 Reference Files
 
-- `references/ide-differences.md` — IDE support matrix, JetBrains Rider limitations (Windows-only, no custom controls, no Analyzer panel, reopen requirement), Visual Studio troubleshooting links
+- `references/ide-differences.md` — IDE support matrix, JetBrains Rider limitations (Windows-only, no custom controls, Analyzer messages in the Problems tool window, reopen requirement), Rider plugin setup, Visual Studio troubleshooting links
 - `references/designer-file-patterns.md` — complete `InitializeComponent()` skeleton, `BeginInit`/`EndInit` ordering, field declarations
 - `references/expressions-and-summaries.md` — full Criteria Language syntax, summary scopes, `XRSummary` object, aggregate vs. summary
 - `references/data-sources-and-parameters.md` — `SqlDataSource` setup, master-detail relations, range parameters, query `FilterString`

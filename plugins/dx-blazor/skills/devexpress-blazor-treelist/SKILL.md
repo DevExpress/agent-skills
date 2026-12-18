@@ -1,12 +1,12 @@
 ---
-name: devexpress-blazor-treelist
-description: Build and configure the DevExpress Blazor TreeList (DxTreeList) — a hierarchical data grid / tree grid for Blazor Server, WebAssembly, and Hybrid apps. Use when displaying tree-structured or parent-child data; binding flat data with KeyFieldName, ParentKeyFieldName, and RootValue; expanding/collapsing nodes; sorting, filtering, search box, and filter panel; implementing CRUD editing for tree nodes; exporting to CSV/XLSX/PDF; loading child nodes on demand; and reordering/re-parenting nodes with drag-and-drop. Also use for DxTreeList, DevExpress TreeList, tree grid, hierarchical grid, parent-child table, and tree grid feature comparisons or migration scenarios.
+name: "devexpress-blazor-treelist"
+description: "Build and configure the DevExpress Blazor TreeList (DxTreeList) — a hierarchical data grid / tree grid for Blazor Server, WebAssembly, and Hybrid apps. Use when displaying tree-structured or parent-child data; binding flat data with KeyFieldName, ParentKeyFieldName, and RootValue; expanding/collapsing nodes; sorting, filtering, search box, and filter panel; implementing CRUD editing for tree nodes; exporting to CSV/XLSX/PDF; loading child nodes on demand; and reordering/re-parenting nodes with drag-and-drop. Also use for DxTreeList, DevExpress TreeList, tree grid, hierarchical grid, parent-child table, and tree grid feature comparisons or migration scenarios."
 
-compatibility: Requires .NET 8, 9, or 10. NuGet package DevExpress.Blazor is available on NuGet.org. A valid DevExpress license is required. Most features require an interactive render mode (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto).
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). NuGet package DevExpress.Blazor is available on NuGet.org. A valid DevExpress license is required. Most features require an interactive render mode (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto)."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 8493730c9e9a47a009fc307a37c307e157663819
+  source-commit: "8493730c9e9a47a009fc307a37c307e157663819"
 ---
 
 # DevExpress Blazor TreeList
@@ -348,9 +348,10 @@ await TreeList.ExportToXlsxAsync("tree.xlsx", new TreeListXlExportOptions {
 5. **Render mode**: `DxTreeList` requires an interactive render mode for tree expansion, sorting, filtering, and editing.
 6. **Both key fields required**: Always set both `KeyFieldName` and `ParentKeyFieldName`. Missing either causes flat display or runtime errors.
 7. **RootValue**: Ensure `RootValue` matches the actual parent key value of your root nodes (commonly `null` or `0`). For integer zero, use `RootValue="@((object)0)"` — bare `@0` is invalid Razor syntax (RZ1005).
-8. **NuGet packages**: Use `DevExpress.Blazor` only. Match the version across all DevExpress packages.
+8. **NuGet packages**: Use `DevExpress.Blazor`, plus `DevExpress.Images.Blazor` for Icon Library icons. Match the version across all DevExpress packages.
 9. **Build verification**: Run `dotnet build` after changes before reporting success.
 10. **License**: A valid DevExpress license is required.
+11. **Icons**: TreeList icon properties: `DxToolbarItem.IconUrl` in `ToolbarTemplate`, `DxButton.IconUrl` in templates, and `IContextMenuItem.IconUrl` in `CustomizeContextMenu` (for example, `args.Items.AddCustomItem("Flag", OnFlag).IconUrl = Icons.Flag;`; the context menu opens only when `ContextMenus` is set, for example `ContextMenus="TreeListContextMenus.DataRow"`). Use the DevExpress Icon Library: add the `DevExpress.Images.Blazor` package (same version as `DevExpress.Blazor`) and `@using DevExpress.Images.Blazor`, then assign `@Icons.<Name>`. Library icons follow the theme (Fluent or Classic) and the size mode and need no extra stylesheet, so use them for new icons. Leave existing icon-font icons unchanged unless the developer asks to replace them. `IconUrl` wins over `IconCssClass`; with `IconUrl` set, `IconCssClass` only styles the icon. To color an icon, use `Icons.<Name>.PaletteNeutral` with a class that sets `color`; for a fixed pixel size, set `width` and `height` in that class. The class lands on the rendered `<svg>`, so define it in global CSS or under `::deep`. For icon names and details, see [DevExpress Icon Library](https://docs.devexpress.com/Blazor/406294/styling-and-themes/icons/icon-library) (docs MCP: search "Icon Library").
 
 ## Using DevExpress Documentation MCP
 

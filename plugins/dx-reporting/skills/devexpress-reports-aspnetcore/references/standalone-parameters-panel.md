@@ -237,7 +237,7 @@ Handle `CustomizeParameterEditors` to replace built-in parameter editors with cu
 
 ```javascript
 <script type="text/html" id="custom-editor">
-    <div data-bind="dxNumberBox: { value: value, showSpinButtons: true, min: 1, max: 8 }"></div>
+    <div data-bind="dxNumberBox: { value: value, onValueChanged: onValueChanged, showSpinButtons: true, min: 1, max: 8 }"></div>
 </script>
 
 <script type="text/javascript">
@@ -248,6 +248,8 @@ Handle `CustomizeParameterEditors` to replace built-in parameter editors with cu
     }
 </script>
 ```
+
+> v26.2+: a template bound to the editor's `value` must also set `onValueChanged: onValueChanged`; otherwise, the parameter value is not updated. Earlier versions update it without this option.
 
 ### CustomizeParameterLookUpSource — Provide Custom Look-Up Data
 

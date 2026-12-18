@@ -4,7 +4,7 @@
    Demonstrates:
    - AdaptivityAutoCollapseItemsToGroups="true"  — each group collapses to its own button
    - AdaptivityAutoCollapseItemsToGroups="false" — all overflowing items share one overflow menu
-   - DxRibbonGroup.Text + IconCssClass           — label and icon of the collapsed group button
+   - DxRibbonGroup.Text + IconUrl                — label and icon of the collapsed group button
    - DxRibbonGroup.AdaptivePriority              — group collapse order
    - DxRibbonItem.AdaptivePriority               — item collapse order within a group
    - ShowTabs="false"                            — compact single-band toolbar mode
@@ -17,6 +17,7 @@
 @page "/ribbon-adaptive"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <PageTitle>Ribbon — Adaptive Layout</PageTitle>
 <h2>Ribbon — Adaptive Layout</h2>
@@ -54,9 +55,9 @@
 
         <!--
             AdaptivePriority on the GROUP: higher value collapses first.
-            Text + IconCssClass on the GROUP: appear on the collapsed overflow button.
+            Text + IconUrl on the GROUP: appear on the collapsed overflow button.
         -->
-        <DxRibbonGroup Text="Clipboard" IconCssClass="oi oi-clipboard" AdaptivePriority="3">
+        <DxRibbonGroup Text="Clipboard" IconUrl="@Icons.Clipboard" AdaptivePriority="3">
             <!-- AdaptivePriority on the ITEM: within the group, lower value collapses first -->
             <DxRibbonItem Text="Paste" SplitDropDownButton="true"
                           AdaptivePriority="1"
@@ -70,7 +71,7 @@
             <DxRibbonItem Text="Copy"  AdaptivePriority="3" Click="@(() => Log("Copy"))" />
         </DxRibbonGroup>
 
-        <DxRibbonGroup Text="Font" IconCssClass="oi oi-bold" AdaptivePriority="2">
+        <DxRibbonGroup Text="Font" IconUrl="@Icons.TextFontBold" AdaptivePriority="2">
             <DxRibbonComboBoxItem Data="@fontNames"
                                   @bind-Value="currentFont"
                                   NullText="Font"
@@ -84,7 +85,7 @@
         </DxRibbonGroup>
 
         <!-- Lowest priority group — stays visible longest -->
-        <DxRibbonGroup Text="Paragraph" IconCssClass="oi oi-list" AdaptivePriority="1">
+        <DxRibbonGroup Text="Paragraph" IconUrl="@Icons.ListBullet" AdaptivePriority="1">
             <DxRibbonToggleGroup>
                 <DxRibbonToggleItem Text="Left"   @bind-Checked="alignLeft" />
                 <DxRibbonToggleItem Text="Center" @bind-Checked="alignCenter" />

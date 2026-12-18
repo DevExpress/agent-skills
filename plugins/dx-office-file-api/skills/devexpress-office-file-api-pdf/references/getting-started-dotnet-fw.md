@@ -1,6 +1,6 @@
 # Getting Started with DevExpress PDF Document API (.NET Framework)
 
-This guide covers setting up the PDF Document API in .NET Framework 4.6.2+ projects. Key differences from .NET 8+ include the rendering engine (GDI+ instead of Skia) and assembly reference requirements.
+This guide covers setting up the PDF Document API in .NET Framework 4.6.2+ projects. Key differences from .NET 10+ include the rendering engine (GDI+ instead of Skia) and assembly reference requirements.
 
 ## When to Use This Reference
 
@@ -13,9 +13,11 @@ Use this when you need to:
 ## System Requirements
 
 - .NET Framework 4.6.2 or higher
-- Visual Studio 2019 or 2022
+- Visual Studio 2026+
 - DevExpress Unified Component Installer (optional — provides assemblies directly) OR DevExpress NuGet feed
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. A new .NET Framework project targets .NET Framework 4.6.2+ and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -33,18 +35,18 @@ If you have the DevExpress Unified Component Installer, add references to:
 
 | Assembly | Purpose |
 |----------|---------|
-| `DevExpress.Data.v25.2.dll` | Base data layer |
-| `DevExpress.Docs.v25.2.dll` | Document processing core |
-| `DevExpress.Drawing.v25.2.dll` | Cross-platform drawing abstractions |
-| `DevExpress.Office.v25.2.Core.dll` | Office file API core |
-| `DevExpress.Pdf.v25.2.Core.dll` | PDF processing engine |
-| `DevExpress.Pdf.v25.2.Drawing.dll` | PDF graphics and rendering |
+| `DevExpress.Data.v26.2.dll` | Base data layer |
+| `DevExpress.Docs.v26.2.dll` | Document processing core |
+| `DevExpress.Drawing.v26.2.dll` | Cross-platform drawing abstractions |
+| `DevExpress.Office.v26.2.Core.dll` | Office file API core |
+| `DevExpress.Pdf.v26.2.Core.dll` | PDF processing engine |
+| `DevExpress.Pdf.v26.2.Drawing.dll` | PDF graphics and rendering |
 
-Default install path: `%ProgramFiles%\DevExpress 25.2\Components\Bin\Framework\`
+Default install path: `%ProgramFiles%\DevExpress 26.2\Components\Bin\Framework\`
 
 ## Code Example — Create a New PDF
 
-The API surface is identical to .NET 8+. The difference is in rendering internals.
+The API surface is identical to .NET 10+. The difference is in rendering internals.
 
 ```csharp
 using DevExpress.Drawing;
@@ -59,13 +61,13 @@ static void Main(string[] args)
 
         using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
         {
-            using (DXFont titleFont = new DXFont("Times New Roman", 28, DXFontStyle.Bold))
-                graph.DrawString("Hello from .NET Framework!", titleFont,
-                    (DXSolidBrush)DXBrushes.Black, 80, 100);
+            DXFont titleFont = new DXFont("Times New Roman", 28, DXFontStyle.Bold);
+            graph.DrawString("Hello from .NET Framework!", titleFont,
+                (DXSolidBrush)DXBrushes.Black, 80, 100);
 
-            using (DXFont bodyFont = new DXFont("Arial", 12))
-                graph.DrawString("Generated with DevExpress PDF Document API on .NET Framework.",
-                    bodyFont, (DXSolidBrush)DXBrushes.Black, 80, 160);
+            DXFont bodyFont = new DXFont("Arial", 12);
+            graph.DrawString("Generated with DevExpress PDF Document API on .NET Framework.",
+                bodyFont, (DXSolidBrush)DXBrushes.Black, 80, 160);
 
             processor.RenderNewPage(PdfPaperSize.Letter, graph);
         }
@@ -94,9 +96,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 }
 ```
 
-## .NET Framework vs. .NET 8+ Differences
+## .NET Framework vs. .NET 10+ Differences
 
-| Feature | .NET Framework | .NET 8+ |
+| Feature | .NET Framework | .NET 10+ |
 |---------|---------------|---------|
 | Rendering engine | GDI+ (Windows only) | Skia (cross-platform) |
 | Required renderer package | None | `DevExpress.Pdf.SkiaRenderer` |
@@ -129,7 +131,7 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
 ## Troubleshooting
 
-- **Missing `DevExpress.Drawing` types**: Add a reference to `DevExpress.Drawing.v25.2.dll` from the DevExpress install directory, or ensure `DevExpress.Document.Processor` NuGet package is installed (it pulls in all required dependencies).
+- **Missing `DevExpress.Drawing` types**: Add a reference to `DevExpress.Drawing.v26.2.dll` from the DevExpress install directory, or ensure `DevExpress.Document.Processor` NuGet package is installed (it pulls in all required dependencies).
 - **GDI+ rendering issues in print**: Set `processor.RenderingEngine = PdfRenderingEngine.Gdi` to force GDI+ instead of DirectX. Note that GDI+ does not support text stroke rendering, transparency, or blend modes.
 - **Font not embedded**: By default, fonts are embedded. To skip specific families, use `PdfCreationOptions.NotEmbeddedFontFamilies`.
-- **Version mismatch**: All DevExpress assemblies and NuGet packages must use the exact same version number (e.g., all 25.2.x).
+- **Version mismatch**: All DevExpress assemblies and NuGet packages must use the exact same version number (e.g., all 26.2.x).

@@ -4,12 +4,12 @@ When you need to: install the package; configure data storage; display your firs
 
 ## Prerequisites
 
-- .NET 8, 9, or 10
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` and DevExpress `26.2.*`.
 - `DevExpress.Blazor` NuGet package from NuGet.org
 - A valid DevExpress license
 - Interactive render mode (`InteractiveServer`, `InteractiveWebAssembly`, or `InteractiveAuto`)
 
-> **Note**: DevExpress Blazor components require .NET 8 or later. .NET Framework is not supported — Blazor itself is a .NET Core/.NET 5+ technology.
+> **Note**: DevExpress Blazor components require .NET 10 or later (.NET 8 or later for earlier versions). .NET Framework is not supported — Blazor itself is a .NET Core/.NET 5+ technology.
 
 ## Step 1 — Install NuGet Package
 
@@ -55,7 +55,7 @@ In `_Imports.razor`:
 </DxScheduler>
 
 @code {
-    DxSchedulerDataStorage DataStorage;
+    DxSchedulerDataStorage DataStorage = null!;
 
     protected override void OnInitialized() {
         DataStorage = new DxSchedulerDataStorage {
@@ -81,13 +81,13 @@ In `_Imports.razor`:
         public int AppointmentType { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public string Caption { get; set; }
-        public string Description { get; set; }
-        public string Location { get; set; }
+        public string? Caption { get; set; }
+        public string? Description { get; set; }
+        public string? Location { get; set; }
         public bool AllDay { get; set; }
         public int Label { get; set; }
         public int Status { get; set; }
-        public string Recurrence { get; set; }
+        public string? Recurrence { get; set; }
     }
 }
 ```

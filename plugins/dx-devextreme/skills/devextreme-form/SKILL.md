@@ -1,16 +1,9 @@
 ---
-name: devextreme-form
-description: >
-    Help developers use the DevExtreme Form component (dxForm) in Angular, React, Vue, jQuery, and ASP.NET Core Controls.
-    Use when someone asks about Form configuration, formData binding, simple items, editor types,
-    editorOptions, groups, columns, tabs, validation rules, form submission, runtime changes,
-    custom item templates, Smart Paste, AI form filling, or any scenario involving dxForm or DxForm.
-    Trigger phrases: "DevExtreme Form", "dxForm", "DxForm", "form builder", "data entry form",
-    "form validation", "form fields", "form groups", "form columns", "form submit", "form editorOptions",
-    "Smart Paste", "AI paste", "form AI".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-form"
+description: "Help developers use the DevExtreme Form component (dxForm) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Use when someone asks about Form configuration, formData binding, simple items, editor types, editorOptions, groups, columns, tabs, validation rules, form submission, runtime changes, custom item templates, Smart Paste, AI form filling, or any scenario involving dxForm or DxForm. Trigger phrases: \"DevExtreme Form\", \"dxForm\", \"DxForm\", \"form builder\", \"data entry form\", \"form validation\", \"form fields\", \"form groups\", \"form columns\", \"form submit\", \"form editorOptions\", \"Smart Paste\", \"AI paste\", \"form AI\"."
+compatibility: "DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -31,7 +24,7 @@ A skill for building and configuring the DevExtreme Form UI component (`dxForm`)
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use the DevExtreme Form (`dxForm` / `DxForm`). Never use react-hook-form, Formik, Yup, or any other form library.**
+> This skill covers the DevExtreme Form (`dxForm` / `DxForm`). Use it when the user asks for a DevExtreme form or the project already uses DevExtreme components.
 
 Before writing any code, ask:
 
@@ -217,7 +210,7 @@ Conventions that still hold:
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
 2. **No fabricated API**: Never guess option or item property names. Use the DxDocs MCP to verify if unsure.
-3. **Version consistency**: All DevExtreme packages must use the same version.
+3. **Version consistency**: Keep `devextreme` and its UI wrapper (`devextreme-react`, `devextreme-angular`, `devextreme-vue`) on the same version. The CLI and data adapters follow separate schedules.
 4. **Framework conventions**: Angular uses `DxFormComponent` + `<dxi-form-simple-item>` (for field items), `<dxi-form-group-item>`, `<dxi-form-tabbed-item>`, `<dxi-form-button-item>`; React imports named item components from `devextreme-react/form`; Vue imports `DxForm`, `DxSimpleItem`, etc. from `devextreme-vue/form`; jQuery uses `$(...).dxForm({})`,
 5. **`editorOptions` shape**: Options in `editorOptions` must match the target editor's API exactly. Cross-reference the relevant editor skill or use the DxDocs MCP.
 6. **TypeScript by default**: For Angular, React (TSX), and Vue, generate TypeScript unless explicitly asked otherwise.
@@ -227,6 +220,7 @@ Conventions that still hold:
 10. **jQuery — always output both HTML and JS**: Every jQuery snippet must include the container element (e.g. `<div id="form"></div>`) alongside the JavaScript initializer.
 11. **Angular — markup-first for form items**: Always define form items as nested template components (`<dxi-form-simple-item>`, `<dxi-form-group-item>`, `<dxi-form-tabbed-item>`, `<dxi-form-button-item>`). Only fall back to `[items]` TypeScript array binding when the item structure is entirely dynamic at runtime.
 12. **`scrollingEnabled` needs an explicit `height`**: Scrolling has no effect unless the Form's container has a bounded height (set `height` on the Form or its parent element) — otherwise the Form just grows to fit its content and there's nothing to scroll.
+13. **Editors do not encode input**: Text editors in a Form return the typed text as is, including any markup. Sanitize or encode string values with a sanitizing library before submitting them to the server, so that markup typed by a user cannot run as script when it is rendered later.
 
 <!-- BEGIN GENERATED: DEVEXTREME-DXDOCS-MCP -->
 ## Using the DxDocs MCP

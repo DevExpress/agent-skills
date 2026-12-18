@@ -21,8 +21,8 @@
 </DxScheduler>
 
 @code {
-    List<AppointmentData> Appointments;
-    DxSchedulerDataStorage DataStorage;
+    List<AppointmentData> Appointments = null!;
+    DxSchedulerDataStorage DataStorage = null!;
 
     protected override void OnInitialized() {
         Appointments = new List<AppointmentData> {
@@ -81,22 +81,33 @@
                 StatusId = nameof(AppointmentData.Status),
                 RecurrenceInfo = nameof(AppointmentData.Recurrence)
             },
-            AppointmentLabels = {
-                new DxSchedulerAppointmentLabelItem { Id = 1, Caption = "Important", Color = System.Drawing.Color.Red },
-                new DxSchedulerAppointmentLabelItem { Id = 2, Caption = "Meeting",   Color = System.Drawing.Color.Blue },
-                new DxSchedulerAppointmentLabelItem { Id = 3, Caption = "Personal",  Color = System.Drawing.Color.Green },
+            AppointmentLabelsSource = new List<LabelData> {
+                new LabelData { Id = 1, Caption = "Important", Color = System.Drawing.Color.Red },
+                new LabelData { Id = 2, Caption = "Meeting",   Color = System.Drawing.Color.Blue },
+                new LabelData { Id = 3, Caption = "Personal",  Color = System.Drawing.Color.Green },
             },
-            AppointmentStatuses = {
-                new DxSchedulerAppointmentStatusItem { Id = 0, Caption = "Free", Color = System.Drawing.Color.LightGray },
-                new DxSchedulerAppointmentStatusItem { Id = 1, Caption = "Busy", Color = System.Drawing.Color.DodgerBlue },
+            AppointmentLabelMappings = new DxSchedulerAppointmentLabelMappings {
+                Id = nameof(LabelData.Id),
+                Caption = nameof(LabelData.Caption),
+                Color = nameof(LabelData.Color)
+            },
+            AppointmentStatusSource = new List<StatusData> {
+                new StatusData { Id = 0, Caption = "Free", Color = System.Drawing.Color.LightGray },
+                new StatusData { Id = 1, Caption = "Busy", Color = System.Drawing.Color.DodgerBlue },
+            },
+            AppointmentStatusMappings = new DxSchedulerAppointmentStatusMappings {
+                Id = nameof(StatusData.Id),
+                Caption = nameof(StatusData.Caption),
+                Color = nameof(StatusData.Color)
             }
         };
     }
 
     Task OnInsert(SchedulerAppointmentOperationEventArgs e) {
         var appt = (AppointmentData)e.Appointment.SourceObject;
+        // In-memory sample only. With a database or service, use the key it returns: Max + 1 duplicates keys on concurrent inserts.
         appt.Id = Appointments.Count > 0 ? Appointments.Max(a => a.Id) + 1 : 1;
-        Appointments.Add(appt);
+        // The Scheduler adds the object to AppointmentsSource after this handler (unless e.Cancel is set).
         return Task.CompletedTask;
     }
 
@@ -106,7 +117,8 @@
     }
 
     Task OnRemove(SchedulerAppointmentOperationEventArgs e) {
-        Appointments.Remove((AppointmentData)e.Appointment.SourceObject);
+        // The Scheduler removes the object from AppointmentsSource after this handler (unless e.Cancel is set).
+        // Delete the record in your database here, if you use one.
         return Task.CompletedTask;
     }
 
@@ -115,12 +127,26 @@
         public int AppointmentType { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public string Caption { get; set; }
-        public string Description { get; set; }
-        public string Location { get; set; }
+        public string? Caption { get; set; }
+        public string? Description { get; set; }
+        public string? Location { get; set; }
         public bool AllDay { get; set; }
         public int Label { get; set; }
         public int Status { get; set; }
-        public string Recurrence { get; set; }
+        public string? Recurrence { get; set; }
+    }
+
+    // Label and status items come from your own source objects.
+    // Map their fields via AppointmentLabelMappings / AppointmentStatusMappings.
+    public class LabelData {
+        public int Id { get; set; }
+        public string? Caption { get; set; }
+        public System.Drawing.Color Color { get; set; }
+    }
+
+    public class StatusData {
+        public int Id { get; set; }
+        public string? Caption { get; set; }
+        public System.Drawing.Color Color { get; set; }
     }
 }

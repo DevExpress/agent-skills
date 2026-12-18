@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-loading-indicators
+name: "devexpress-winforms-loading-indicators"
 description: "DevExpress WinForms Loading Indicators — SplashScreenManager (namespace DevExpress.XtraSplashScreen) is the single entry point. Covers four types: (1) Splash Screen for app startup — Fluent (ShowFluentSplashScreen with FluentSplashScreenOptions, FluentLoadingIndicatorType Dots/Ring/Spinner), Skin, Default, and Splash Image, shown before Application.Run() and closed via CloseForm(); (2) Wait Form — a modal full-form overlay for long operations (ShowWaitForm, SetWaitFormCaption/Description, SendCommand, CloseWaitForm); (3) Overlay Form — a semi-transparent overlay over a control (ShowOverlayForm returning IOverlaySplashScreenHandle, CloseOverlayForm in try/finally, custom painting); (4) ProgressPanel — an inline control with Caption, Description, WaitAnimationType Ring/Line/Bar. NuGet DevExpress.Win.Navigation; host on XtraForm/RibbonForm. Use for splash screens, wait indicators, busy overlays, and progress panels."
-compatibility: Requires .NET Framework 4.6.2+ or .NET 8+ targeting Windows. NuGet package — `DevExpress.Win.Navigation` (ships `SplashScreenManager`, Overlay Form, Wait Form, ProgressPanel in `DevExpress.XtraEditors.v*.dll`). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package — `DevExpress.Win.Navigation` (ships `SplashScreenManager`, Overlay Form, Wait Form, ProgressPanel in `DevExpress.XtraEditors.v*.dll`). DevExpress NuGet packages are published on nuget.org and via the local Unified Component Installer feed. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms Loading Indicators
@@ -40,7 +40,7 @@ using DevExpress.XtraSplashScreen;   // SplashScreenManager, IOverlaySplashScree
 using DevExpress.XtraWaitForm;        // WaitForm base class, ProgressPanel
 ```
 
-Assembly: `DevExpress.XtraEditors.v26.1.dll`
+Assembly: `DevExpress.XtraEditors.v26.2.dll`
 
 ### Host Form
 
@@ -59,7 +59,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 ## Documentation & Navigation Guide
 
 ### Getting Started (NuGet, Setup, Minimal Code)
-Refer to [references/getting-started.md](references/getting-started.md) (.NET 8+) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
+Refer to [references/getting-started.md](references/getting-started.md) (.NET) or [references/getting-started-dotnet-fw.md](references/getting-started-dotnet-fw.md) (.NET Framework 4.x)
 When you need to: install the NuGet package, know which assembly/namespace to reference, or see the minimum code to show any of the four indicator types.
 
 ### Indicator Types — Comparison and API Patterns

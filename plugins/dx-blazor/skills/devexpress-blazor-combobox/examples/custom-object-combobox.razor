@@ -1,6 +1,6 @@
 @* custom-object-combobox.razor
    DevExpress Blazor ComboBox — Custom Object Binding
-   Demonstrates: TextFieldName, KeyFieldName, Equals/GetHashCode
+   Demonstrates: TextFieldName, ValueFieldName, Equals/GetHashCode
    Requires: @rendermode InteractiveServer
 *@
 
@@ -17,10 +17,10 @@
             ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
 <p>Selected: @SelectedPerson?.Text</p>
 
-<h4>Bind to Key Field (no Equals/GetHashCode needed)</h4>
+<h4>Bind to Value Field (no Equals/GetHashCode needed)</h4>
 <DxComboBox Data="@Staff.DataSource"
             TextFieldName="@nameof(Person.Text)"
-            KeyFieldName="@nameof(Person.Id)"
+            ValueFieldName="@nameof(Person.Id)"
             @bind-Value="@SelectedPersonId"
             NullText="Select a person…" />
 <p>Selected Id: @SelectedPersonId</p>

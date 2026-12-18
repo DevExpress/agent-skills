@@ -1,12 +1,11 @@
 # Authentication Providers, Security Tiers & Audit Trail — Code Snippets
 
-## Adding OAuth2 (Blazor)
+## Windows Authentication
 
 ```csharp
 // Startup.cs
 builder.Security
     .UseIntegratedMode(options => { /* ... */ })
-    .AddPasswordAuthentication()
     .AddWindowsAuthentication(options => {
         options.CreateUserAutomatically((objectSpace, user) => {
             var defaultRole = objectSpace.FirstOrDefault<PermissionPolicyRole>(
@@ -14,22 +13,11 @@ builder.Security
             ((ApplicationUser)user).Roles.Add(defaultRole);
         });
     });
-
-// Add external providers
-services.AddAuthentication()
-    .AddMicrosoftAccount(options => {
-        options.ClientId = Configuration["OAuth:Microsoft:ClientId"];
-        options.ClientSecret = Configuration["OAuth:Microsoft:ClientSecret"];
-        options.CallbackPath = "/signin-microsoft";
-    })
-    .AddGoogle(options => {
-        options.ClientId = Configuration["OAuth:Google:ClientId"];
-        options.ClientSecret = Configuration["OAuth:Google:ClientSecret"];
-        options.CallbackPath = "/signin-google";
-        options.Scope.Add("email");
-        options.Scope.Add("profile");
-    });
 ```
+
+## OAuth2 / Microsoft Entra ID
+
+See "OAuth2 / Microsoft Entra ID in Blazor" in [security-setup.md](security-setup.md): follow the XAF article for the provider wiring, and keep `ClientSecret` in Secret Manager, environment variables, or a vault — never in code or committed configuration.
 
 ## Security Tiers
 
@@ -39,15 +27,7 @@ services.AddAuthentication()
 | **Middle Tier** | Security runs on a separate server; client communicates via service API and does not access DB directly | Distributed clients and sensitive data scenarios |
 | **UI Level** | Client-side UI visibility only | UX convenience only; not a security boundary |
 
-```csharp
-// Integrated (default):
-builder.Security.UseIntegratedMode(options => { /* ... */ });
-
-// Middle Tier (EF Core):
-builder.Security.UseMiddleTierMode(options => {
-    options.BaseAddress = new Uri("https://localhost:5001/");
-});
-```
+Integrated Mode is configured with `builder.Security.UseIntegratedMode(...)`. Middle Tier clients use `builder.Security.UseMiddleTierMode(...)` and set `BaseAddress` to the Middle Tier server URL; read that URL from configuration rather than hardcoding it.
 
 Use Middle Tier when the client executable is distributed and direct database access must be blocked.
 
@@ -61,11 +41,6 @@ builder.Modules.AddAuditTrailEFCore();
 
 // XPO
 builder.Modules.AddAuditTrailXpo();
-
-// Optional custom audit item type
-builder.Modules.AddAuditTrailEFCore(options => {
-    options.AuditDataItemPersistentType = typeof(AuditDataItemPersistent);
-});
 ```
 
 ### Tracked Changes

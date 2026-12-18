@@ -122,7 +122,9 @@ async function exportToPdf() {
 
 ## Blazor
 
-**Server-side export is identical to ASP.NET Core** — same `AspNetCoreDashboardExporter`, same controller, same options. `DxDashboard` (`DevExpress.DashboardBlazor`) wraps the JavaScript `DashboardControl` over an ASP.NET Core backend with `DashboardConfigurator`, so everything above applies unchanged. Do not write a Blazor-specific exporter.
+**In controller mode, server-side export is identical to ASP.NET Core** — same `AspNetCoreDashboardExporter`, same controller, same options. `DxDashboard` (`DevExpress.DashboardBlazor`) wraps the JavaScript `DashboardControl` over an ASP.NET Core backend with `DashboardConfigurator`, so everything above applies unchanged. Do not write a Blazor-specific exporter.
+
+> **Blazor circuit mode (v26.2+, detected in SKILL.md Step 1):** see the circuit-mode note in SKILL.md. The built-in export UI works. For custom export, do not use the controller above: call `AspNetCoreDashboardExporter` from a Razor component.
 
 Two caveats:
 

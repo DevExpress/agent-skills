@@ -55,7 +55,7 @@ sig.SignatureOptions.DisplayDocumentSignature = true;  // this control renders t
 
 // Wire up the actual certificate on the report's PDF export options:
 var signatureOptions = report.ExportOptions.Pdf.SignatureOptions;
-var certificate = new System.Security.Cryptography.X509Certificates.X509Certificate2(@"Data\AndrewFuller.pfx", "AndrewFullerPassword");
+var certificate = new System.Security.Cryptography.X509Certificates.X509Certificate2(@"YOUR_CERTIFICATE.pfx", "YOUR_CERTIFICATE_PASSWORD");
 signatureOptions.Certificate = certificate;
 signatureOptions.ImageSource = ImageSource.FromFile(@"Images\signature.png");
 signatureOptions.Reason = "Approved";

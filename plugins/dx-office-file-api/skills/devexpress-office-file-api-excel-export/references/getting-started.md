@@ -1,6 +1,6 @@
 # Getting Started with the DevExpress Excel Export Library (.NET)
 
-This guide walks you through setting up and using the Excel Export Library in a .NET 8/9/10+ project.
+This guide walks you through setting up and using the Excel Export Library in a .NET 10+ project.
 
 ## When to Use This Reference
 
@@ -13,9 +13,11 @@ Use this when you need to:
 
 ## System Requirements
 
-- .NET 8.0 / 9.0 / 10.0+
-- Visual Studio 2022+ (recommended) or JetBrains Rider
+- .NET 10+
+- Visual Studio 2026+ (recommended) or JetBrains Rider
 - Valid DevExpress license (Office File API or Universal Subscription)
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -51,7 +53,7 @@ The Excel Export Library is a **streaming API**. This means:
 
 The object hierarchy is: `XlExport` → `IXlExporter` → `IXlDocument` → `IXlSheet` → `IXlRow` → `IXlCell`.
 
-Every level must be disposed (via `using`) before moving to the next element at the same level.
+Every level from `IXlDocument` down must be disposed (via `using`) before moving to the next element at the same level. `IXlExporter` is not disposable: create it and do not wrap it in `using`.
 
 ## Your First Excel File
 
@@ -145,9 +147,10 @@ using (IXlDocument document = exporter.CreateDocument(stream))
                 using (IXlCell cell = row.CreateCell())
                 {
                     // Amount = Qty * Unit Price using SUBTOTAL-compatible expression
+                    // XlCellRange is itself a formula parameter (cell reference)
                     cell.SetFormula(XlOper.Multiply(
-                        XlFunc.Param(new XlCellPosition(1, row.RowIndex)),
-                        XlFunc.Param(new XlCellPosition(2, row.RowIndex))));
+                        new XlCellRange(new XlCellPosition(1, row.RowIndex)),
+                        new XlCellRange(new XlCellPosition(2, row.RowIndex))));
                 }
             }
         }
@@ -220,7 +223,7 @@ using (IXlSheet sheet = document.CreateSheet())
 |--------|--------------------------|-------|
 | Excel 2007+ | `XlDocumentFormat.Xlsx` | Recommended; full feature support |
 | Excel 97-2003 | `XlDocumentFormat.Xls` | Legacy; some features unavailable |
-| CSV | `XlDocumentFormat.Csv` | Text only; no formatting or formulas |
+| CSV | `XlDocumentFormat.Csv` | Text only; no formulas or styles. Number formats still decide the text of each value. Separator, culture, encoding and formula-injection protection: `CsvDataAwareExporterOptions` (see SKILL.md, Pattern 5) |
 
 ## What to Learn Next
 

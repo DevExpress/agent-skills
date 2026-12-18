@@ -103,7 +103,7 @@ When the data source has 100K+ rows and you want **server-side aggregation** (so
 | LINQ to SQL | `LinqServerModeSource` | `LinqInstantFeedbackSource` |
 | eXpress Persistent Objects | `XPServerCollectionSource` | `XPInstantFeedbackSource` |
 | OData v4 | `ODataServerModeSource` | `ODataInstantFeedbackSource` |
-| WCF Data Services | `WcfServerModeSource` | `WcfInstantFeedbackSource` |
+| WCF Data Services (.NET Framework only) | `WcfServerModeSource` | `WcfInstantFeedbackSource` |
 | Parallel LINQ to Objects | `PLinqServerModeSource` | `PLinqInstantFeedbackSource` |
 
 All under `DevExpress.Data.*` (or `DevExpress.Xpo.*` for XPO) — confirm the exact member signatures from the fetched page below, not from this table alone.
@@ -124,7 +124,8 @@ Use Virtual Sources when the backend exposes a **page-based** or **skip/take** A
 |---|---|
 | `InfiniteAsyncSource` | Infinite scrolling (no pages); fetches portions on demand |
 | `PagedAsyncSource` | Page-based (page navigation buttons) |
-| `FetchRowsAsyncSource` | Custom fetch with skip tokens — for cursor-based APIs |
+
+There is no `FetchRowsAsyncSource` class — for cursor / skip-token APIs, use `InfiniteAsyncSource` and read the token from `FetchRowsAsyncEventArgs.SkipToken`.
 
 Unlike Server Mode, sorting, filtering, total summaries, searching, and grouping (not supported at all) are **disabled by default** and must be opted in per column/view via `ColumnBase.AllowSorting`, `Allowed*Filters`, etc. CRUD only supports Edit Entire Row (`ShowUpdateRowButtons`), validated via `GridViewBase.ValidateRow` with an async `UpdateRowResult`.
 

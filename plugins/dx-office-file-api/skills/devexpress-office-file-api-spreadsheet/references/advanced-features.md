@@ -37,20 +37,20 @@ table.Name = "ProductTable";
 // Apply a built-in table style
 table.Style = workbook.TableStyles["TableStyleMedium9"];
 
-// Show banded rows and filter button
-table.ShowRowStripes = true;
-table.ShowAutoFilterButton = true;
+// Show banded rows. Filter buttons are shown by default;
+// call table.AutoFilter.Disable() to hide them.
+table.ShowTableStyleRowStripes = true;
 ```
 
 ### Work with Table Columns
 
 ```csharp
-// Access a table column
-TableColumn priceCol = table.Columns["Price"];
+// Access a table column by its zero-based index (there is no indexer by name)
+TableColumn priceCol = table.Columns[1];
 
-// Set a totals row formula for the column
+// Set a totals row function for the column
 table.ShowTotals = true;
-priceCol.TotalsRowFunction = TotalsRowFunction.Average;
+priceCol.TotalRowFunction = TotalRowFunction.Average;
 
 // Add a calculated column using structured references
 TableColumn taxCol = table.Columns.Add();
@@ -79,7 +79,7 @@ DataValidation validation = sheet.DataValidations.Add(
     sheet.Range["B2:B100"],
     DataValidationType.List,
     DataValidationOperator.Between,
-    "\"North,South,East,West\"",
+    "North,South,East,West",  // A literal list: comma-separated, no extra quotes
     null);
 
 validation.ShowDropDown = true;
@@ -90,7 +90,15 @@ validation.ShowErrorMessage = true;
 validation.ErrorStyle = DataValidationErrorStyle.Stop;
 validation.ErrorTitle = "Invalid Entry";
 validation.ErrorMessage = "Please select a valid region.";
+
+// A dropdown list from cells, also from another sheet
+DataValidation productValidation = sheet.DataValidations.Add(
+    sheet.Range["A2:A21"],
+    DataValidationType.List,
+    ValueObject.FromRange(workbook.Worksheets["Products"].Range["A2:A9"].GetRangeWithAbsoluteReference()));
 ```
+
+Criteria are `ValueObject` values. A number, a `DateTime` or a cell range is used as is. A string that starts with `=` is a formula. Any other string is a text constant: `"100"` is the text "100", not the number, and `"TODAY()"` is text, so no number or date passes the rule.
 
 ### Numeric Range Validation
 
@@ -100,11 +108,11 @@ DataValidation numValidation = sheet.DataValidations.Add(
     sheet.Range["C2:C100"],
     DataValidationType.WholeNumber,
     DataValidationOperator.Between,
-    "1",
-    "100");
+    1,
+    100);
 
 numValidation.ShowErrorMessage = true;
-numValidation.ErrorStyle = DataValidationErrorStyle.Warning;
+numValidation.ErrorStyle = DataValidationErrorStyle.Stop; // Warning and Information let the user keep an invalid value
 numValidation.ErrorMessage = "Value must be between 1 and 100.";
 ```
 
@@ -116,8 +124,16 @@ DataValidation dateValidation = sheet.DataValidations.Add(
     sheet.Range["D2:D100"],
     DataValidationType.Date,
     DataValidationOperator.GreaterThanOrEqual,
-    "TODAY()",
+    "=TODAY()",
     null);
+
+// Allow only dates in 2027
+DataValidation yearValidation = sheet.DataValidations.Add(
+    sheet.Range["E2:E100"],
+    DataValidationType.Date,
+    DataValidationOperator.Between,
+    new DateTime(2027, 1, 1),
+    new DateTime(2027, 12, 31));
 ```
 
 ### Custom Formula Validation
@@ -139,7 +155,7 @@ DataValidation customValidation = sheet.DataValidations.Add(
 bool isValid = sheet.DataValidations.Validate(sheet.Cells["B5"]);
 
 // Get all cells that fail validation
-IList<Cell> invalidCells = sheet.DataValidations.GetInvalidCells();
+IEnumerable<Cell> invalidCells = sheet.DataValidations.GetInvalidCells();
 foreach (Cell c in invalidCells)
     Console.WriteLine($"Invalid: {c.GetReferenceA1()}");
 ```
@@ -156,14 +172,16 @@ Worksheet sheet = workbook.Worksheets[0];
 // Data range: A1:D4 (4 rows of data, each row produces one sparkline)
 // Sparkline location: column E (one cell per row)
 SparklineGroup group = sheet.SparklineGroups.Add(
-    SparklineGroupType.Line,          // Type: Line, Column, WinLoss
+    sheet.Range["E2:E5"],             // Position (one cell per sparkline)
     sheet.Range["A2:D5"],             // Data range
-    sheet.Range["E2:E5"]);            // Location (one cell per sparkline)
+    SparklineGroupType.Line);         // Type: Line, Column, Stacked (win/loss)
 
 // Style the sparklines
-group.MarkersVisible = true;
-group.HighPointColor = System.Drawing.Color.Green;
-group.LowPointColor = System.Drawing.Color.Red;
+group.Points.Markers.IsVisible = true;
+group.Points.Highest.IsVisible = true;
+group.Points.Highest.Color = System.Drawing.Color.Green;
+group.Points.Lowest.IsVisible = true;
+group.Points.Lowest.Color = System.Drawing.Color.Red;
 group.LineWeight = 1.5;
 ```
 
@@ -182,7 +200,9 @@ workbook.Unit = DevExpress.Office.DocumentUnit.Point;
 Shape shape = sheet.Shapes.AddShape(ShapeGeometryPreset.Rectangle, 50, 50, 200, 100);
 
 // Add text to the shape
-shape.ShapeText.Characters("Important Note").Font.Bold = true;
+ShapeTextRange text = shape.ShapeText.Characters();
+text.Text = "Important Note";
+text.Font.Bold = true;
 
 // Style the shape
 shape.Fill.SetSolidFill(Color.LightBlue);
@@ -212,11 +232,12 @@ Picture sized = sheet.Pictures.AddPicture("logo.png", 10, 10, 80, 30, lockAspect
 ```csharp
 using System.IO;
 
-// The overload that accepts a stream requires position + size parameters
+// Wrap the stream in a SpreadsheetImageSource, then pass position + size
 workbook.Unit = DevExpress.Office.DocumentUnit.Point;
 using (FileStream imageStream = File.OpenRead("logo.png"))
 {
-    Picture picture = sheet.Pictures.AddPicture(imageStream, 50, 50, 150, 100);
+    SpreadsheetImageSource source = SpreadsheetImageSource.FromStream(imageStream);
+    Picture picture = sheet.Pictures.AddPicture(source, 50, 50, 150, 100);
 }
 ```
 
@@ -249,8 +270,8 @@ Worksheet sheet = workbook.Worksheets[0];
 Hyperlink link = sheet.Hyperlinks.Add(sheet.Cells["A1"],
     "https://www.devexpress.com", isExternal: true, "DevExpress");
 
-// ScreenTip tooltip
-link.ScreenTip = "Visit DevExpress website";
+// Tooltip shown on hover
+link.TooltipText = "Visit DevExpress website";
 
 // Internal hyperlink (to another cell in the workbook)
 Hyperlink internalLink = sheet.Hyperlinks.Add(sheet.Cells["B2"],
@@ -338,7 +359,7 @@ workbook.DefinedNames.Add("MAILMERGEMODE", "=\"Worksheets\"");
 workbook.MailMergeDataSource = GetCustomerList();
 
 // Execute the mail merge
-IList<Workbook> results = workbook.GenerateMailMergeDocuments();
+IList<IWorkbook> results = workbook.GenerateMailMergeDocuments();
 
 // Save the first result
 results[0].SaveDocument("merged_output.xlsx");

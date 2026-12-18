@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-charts
-description: Build WPF applications with the DevExpress Chart Control (ChartControl) — 2D bar, line, area, pie, financial, polar, radar, funnel, box plot, point, bubble, and scatter series. Use when adding ChartControl to a WPF project; building XYDiagram2D, SimpleDiagram2D (pie/funnel), PolarDiagram2D, or RadarDiagram2D; binding series via DataSource + ArgumentDataMember/ValueDataMember or Diagram.SeriesItemsSource; configuring axes and scale types (Numerical, DateTime, TimeSpan, Qualitative); aggregating data; styling Legend; configuring tooltips and the Crosshair Cursor; or enabling selection. Also use when someone mentions "DevExpress WPF chart", "dxc:ChartControl", "DevExpress.Xpf.Charts", "AreaSeries2D", "LineSeries2D", "BarSideBySideSeries2D", "StockSeries2D", "PieSeries2D", "AxisX2D", "AxisY2D", or "SeriesItemsSource".
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). A valid DevExpress license is required.
+name: "devexpress-wpf-charts"
+description: "Build WPF applications with the DevExpress Chart Control (ChartControl) — 2D bar, line, area, pie, financial, polar, radar, funnel, box plot, point, bubble, and scatter series. Use when adding ChartControl to a WPF project; building XYDiagram2D, SimpleDiagram2D (pie/funnel), PolarDiagram2D, or RadarDiagram2D; binding series via DataSource + ArgumentDataMember/ValueDataMember or Diagram.SeriesItemsSource; configuring axes and scale types (Numerical, DateTime, TimeSpan, Qualitative); aggregating data; styling Legend; configuring tooltips and the Crosshair Cursor; or enabling selection. Also use when someone mentions \"DevExpress WPF chart\", \"dxc:ChartControl\", \"DevExpress.Xpf.Charts\", \"AreaSeries2D\", \"LineSeries2D\", \"BarSideBySideSeries2D\", \"StockSeries2D\", \"PieSeries2D\", \"AxisX2D\", \"AxisY2D\", or \"SeriesItemsSource\"."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Chart Control
@@ -40,17 +40,17 @@ Use this skill when you need to:
 
 All DevExpress packages in a project must share the same version.
 
-### .NET 8+
+### .NET
 
 ```bash
 dotnet add package DevExpress.Wpf.Charts
 ```
 
-Add to `.csproj`:
+For a new project, add to `.csproj` (in an existing project, keep its `-windows` target framework):
 
 ```xml
 <PropertyGroup>
-  <TargetFramework>net8.0-windows</TargetFramework>
+  <TargetFramework>net10.0-windows</TargetFramework>
   <UseWPF>true</UseWPF>
 </PropertyGroup>
 ```
@@ -69,7 +69,7 @@ A valid DevExpress license is required.
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **Chart type**: What kind of data is being visualized? See [series-types.md](references/series-types.md) for the picker. Common starting points:
    - Categories vs values → bar / column
    - Continuous trend over time → line / area
@@ -126,7 +126,7 @@ Every series has:
 Refer to [references/getting-started.md](references/getting-started.md)
 
 When you need to:
-- Set up a new .NET 8+ WPF project with `DevExpress.Wpf.Charts`
+- Set up a new .NET 10 WPF project with `DevExpress.Wpf.Charts`
 - Place a `ChartControl` on a window
 - Build a simple bar chart bound to an `ObservableCollection<T>`
 

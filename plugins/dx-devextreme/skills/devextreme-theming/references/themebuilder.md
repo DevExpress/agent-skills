@@ -79,9 +79,11 @@ npx -p devextreme-cli devextreme build-theme \
     ],
     "baseTheme": "material.blue.light",
     "outputColorScheme": "pink",
-    "version": "25.2.7"
+    "version": "{version}"
 }
 ```
+
+Replace `{version}` with the exact `devextreme` version the project uses (from `package.json` or `node_modules/devextreme/package.json`, for example `26.2.3`). The ThemeBuilder version must match the installed `devextreme` package.
 
 Key color token names (Generic / Material themes):
 

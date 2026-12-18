@@ -1,13 +1,14 @@
 {
   "name": "dx-office-file-api",
-  "description": "DevExpress Office File API skills: Spreadsheet, Word Processing, legacy PDF, new PDF (CTP), Presentation, Barcode, Unit Conversion, Excel Export, Zip, and AI-Powered Extensions for headless .NET document automation.",
-  "version": "1.8.0",
+  "description": "DevExpress Office File API skills: Spreadsheet, Word Processing, legacy PDF, new PDF, Presentation, Barcode, Unit Conversion, Excel Export, Zip, and AI-Powered Extensions for headless .NET document automation.",
+  "version": "2.1.0",
   "license": "MIT",
   "author": {
     "name": "DevExpress",
     "email": "clientservices@devexpress.com",
     "url": "https://www.devexpress.com"
   },
+  "privacyPolicyUrl": "https://www.devexpress.com/aboutus/privacy-policy.xml",
   "skills": "./skills/",
   "keywords": [
     "devexpress",

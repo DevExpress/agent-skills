@@ -33,7 +33,9 @@ control was picked. Three shapes of the same mistake, all measured in real runs:
   its top edge, an area at its bottom: the DevExpress window exposes its own item collections for
   these. A heavier control brought in to obtain one of them arrives with chrome the mockup does not
   have, that chrome then has to be suppressed, and suppressing it usually takes the thing you came
-  for with it.
+  for with it. From v26.2 this also covers a **Back arrow** in the caption — the themed window's own
+  Back button, driven by a navigation frame with `SyncWithWindowBackButton` — and a **☰ pane button**,
+  which the navigation-rail accordion below places in the window header by itself.
 - **The data control already has the feature.** A fill, a bar, an icon or a highlight inside a data
   cell is conditional formatting, and the data controls carry a `FormatConditions` collection for it
   (in the WPF grid: `FormatCondition`, `DataBarFormatCondition`, `ColorScaleFormatCondition`,
@@ -58,6 +60,10 @@ Does the app already use a themed window? It is not a precondition — a ribbon 
 a plain `Window` — but inside a DevExpress themed window it merges into the window header instead,
 which is what a mockup showing one continuous title-and-ribbon band is asking for. Match what the
 app does now; switching the whole app's window type to serve one screen is not this skill's call.
+A translucent, wallpaper-tinted window background is the Windows 11 Mica or Acrylic material: from
+v26.2 a property of the themed window (`BackdropType`), set on the window this screen owns. The
+app-wide default (`ThemedWindow.DefaultBackdropType`) reaches every window, so like the theme it is
+the user's decision.
 
 **A strip of commands along the top.**
 Is it a small fixed set of buttons, or grouped commands with categories, sizes and overflow?
@@ -70,6 +76,16 @@ Ask three things: does it collapse to icons; are the entries grouped; and does s
 replace the whole working area or filter what is in it? "Collapses and groups" and "switches the
 main content" point at different navigation control families, and the answer also tells you
 whether the region is one control or a container plus a list.
+From v26.2 the Windows Settings / Microsoft Store / Teams pattern — a tree of icons and captions that
+collapses to a narrow icon rail, a ☰ pane button, items pinned to the bottom (Settings), count badges —
+is one control: `AccordionControl` with `ViewMode="NavigationRail"`. Before 26.2 that mode does not
+exist; ask the API phase what the project's version offers instead, and do not propose upgrading
+DevExpress unless the developer asks: a pinned version is a constraint, not a gap to close. On 26.1 the
+nearest candidates are the accordion's collapse mode (`IsCollapseButtonVisible`, `CollapsedItemDisplayMode`)
+or the separate `HamburgerMenu` control (`DevExpress.Xpf.WindowsUI`); `AccordionControl` has no hamburger
+view type of its own. Item glyphs can come from the
+DevExpress Icon Library by name (`{dx:DXImage Icon=<name>, Palette=Neutral}`, v26.2+) — a name the API
+phase confirmed, never a guessed one.
 
 **The main working area.**
 Does it hold one thing at a time, several things the user switches between, or several things
@@ -82,6 +98,11 @@ Can the user add, remove, drag and resize them, and does that arrangement surviv
 That single question separates a tile/dashboard control from a simple wrapping panel of cards.
 If the mockup is a static picture and the request says nothing about customizing, ask at the
 announce step rather than assuming the expensive answer.
+Rounded corners and a soft shadow around a card or panel are appearance, not function: keep the
+control the function picks and frame it in `dx:ThemedBorder` (v26.2+ — `CornerRadius`,
+`BorderThickness`, `ShowShadow`; it clips its child to the rounded corners and takes its brushes from
+the theme, so it survives a theme change). A data grid has its own `CornerRadius` and `Padding` from
+v26.2. Prefer either to a hand-built `Border` with a `DropShadowEffect` or a restyled template.
 
 **Rows and columns of data.**
 Is it flat rows, a hierarchy, or rows with expandable detail? Are there totals, grouping, or a

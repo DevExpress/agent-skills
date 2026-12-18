@@ -84,7 +84,7 @@ using DevExpress.DataAccess.Sql;
 var sql = new SqlDataSource {
     ConnectionName = "Northwind",
     ConnectionParameters = new MsSqlConnectionParameters(
-        "server=.;database=Northwind;trusted_connection=true")
+        "YOUR_CONNECTION_STRING")
 };
 
 var query = new CustomSqlQuery {

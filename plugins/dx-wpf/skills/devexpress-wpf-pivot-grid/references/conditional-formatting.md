@@ -228,7 +228,7 @@ Use `False` for measure-wide rules (e.g., color scale across all sales); use `Tr
 ```xaml
 <dxpg:PivotGridControl AllowConditionalFormattingMenu="True"
                        AllowConditionalFormattingManager="True"
-                       .../>
+                       ... />
 ```
 
 | Property | Use |

@@ -1,8 +1,10 @@
-# Getting Started — WPF Reporting (.NET 8+)
+# Getting Started — WPF Reporting (.NET)
 
 ## When to Use This Reference
 
-Use when setting up a new .NET 8+ WPF project with DevExpress reporting.
+Use when setting up a new .NET WPF project with DevExpress reporting.
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## NuGet Setup
 

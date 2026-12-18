@@ -1,12 +1,14 @@
 # Getting Started — Ribbon and Bars
 
-This guide walks through adding the DevExpress Ribbon control (and/or toolbars) to a .NET 8+ WPF project. The critical step is converting the main window from `System.Windows.Window` to `DevExpress.Xpf.Core.ThemedWindow` — without this, Ribbon integration won't render correctly (you'll see two title bars, broken hit-testing in the header, and no support for `WindowKind="Ribbon"`).
+This guide walks through adding the DevExpress Ribbon control (and/or toolbars) to a .NET WPF project. The critical step is converting the main window from `System.Windows.Window` to `DevExpress.Xpf.Core.ThemedWindow` — without this, Ribbon integration won't render correctly (you'll see two title bars, broken hit-testing in the header, and no support for `WindowKind="Ribbon"`).
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Install NuGet Packages
 
@@ -30,7 +32,7 @@ All DevExpress packages in a project must share the same version.
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -89,11 +91,22 @@ If the Window is selected in the designer, you can use **Quick Actions** → **C
 
 | Value | Use |
 |---|---|
-| `Ribbon` | The window hosts a `RibbonControl`. Ribbon tab headers and the QAT integrate into the title bar. |
-| `Dialog` | A modal-dialog look. |
-| `Default` | Plain ThemedWindow. |
+| `Auto` (default) | The window type is defined automatically based on the hosted control. |
+| `Ribbon` | Integrates the `RibbonControl` with the window. Ribbon tab headers and the QAT integrate into the title bar. |
+| `Tabbed` | Integrates a tab control (`DXTabControl`) with the window header. |
+| `Normal` | Disables Ribbon / tab control integration — a plain themed window. |
 
 For a bars-only UI (no Ribbon), `ThemedWindow` is still helpful (themed title bar, `HeaderItems` / `ToolbarItems` integration) but not strictly required. A plain `Window` works fine for `MainMenuControl` / `ToolBarControl` placed inside the client area.
+
+### Optional: Mica / Acrylic Backdrop (v26.2+)
+
+`ThemedWindow.BackdropType` applies a Windows 11 backdrop material behind the window content and title bar: `Mica`, `MicaAlt`, `Acrylic`, or `None` (default — solid background). Backdrops require Windows 11.
+
+```xaml
+<dx:ThemedWindow ... WindowKind="Ribbon" BackdropType="MicaAlt">
+```
+
+For all windows (including DevExpress dialogs), set the static `ThemedWindow.DefaultBackdropType` at startup; `DefaultBackdropTint` / `DefaultBackdropOpacity` (or per-window `BackdropTint` / `BackdropOpacity`) colorize the material.
 
 ## Step 4: Add the Ribbon
 
@@ -114,8 +127,8 @@ In `MainWindow.xaml`:
                 <dxr:RibbonPage Caption="Home">
                     <dxr:RibbonPageGroup Caption="Clipboard">
                         <dxb:BarButtonItem Content="Paste"
-                                           Glyph="{dx:DXImage Image=Paste_16x16.png}"
-                                           LargeGlyph="{dx:DXImage Image=Paste_32x32.png}"
+                                           Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
+                                           LargeGlyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                                            Command="{Binding PasteCommand}"/>
                     </dxr:RibbonPageGroup>
                 </dxr:RibbonPage>
@@ -160,11 +173,11 @@ For a classic toolbar + menu + status bar layout (no Ribbon), `ThemedWindow` is 
 
         <dxb:ToolBarControl DockPanel.Dock="Top">
             <dxb:BarButtonItem Content="Cut"
-                               Glyph="{dx:DXImage Cut_16x16.png}"/>
+                               Glyph="{dx:DXImage SvgImages/Edit/Cut.svg}"/>
             <dxb:BarButtonItem Content="Copy"
-                               Glyph="{dx:DXImage Copy_16x16.png}"/>
+                               Glyph="{dx:DXImage SvgImages/Edit/Copy.svg}"/>
             <dxb:BarButtonItem Content="Paste"
-                               Glyph="{dx:DXImage Paste_16x16.png}"/>
+                               Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"/>
         </dxb:ToolBarControl>
 
         <dxb:StatusBarControl DockPanel.Dock="Bottom">
@@ -198,3 +211,4 @@ dotnet run
 - getting-started: https://docs.devexpress.com/content/WPF/11443?md=true
 - ribbon-control: https://docs.devexpress.com/content/WPF/7954?md=true
 - dxribbonwindow: https://docs.devexpress.com/content/WPF/7980?md=true
+- fluent-design-support (window backdrop): https://docs.devexpress.com/content/WPF/401394?md=true

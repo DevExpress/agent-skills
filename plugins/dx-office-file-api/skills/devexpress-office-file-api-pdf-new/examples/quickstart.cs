@@ -1,10 +1,10 @@
-// DevExpress.Docs.Pdf — New PDF Document API (CTP) Quick Start Example
+// DevExpress.Docs.Pdf — New PDF Document API Quick Start Example
 // NuGet: dotnet add package DevExpress.Docs.Pdf
-// NOTE: This is a Community Technology Preview. Do not use in mission-critical production applications.
 
 using DevExpress.Docs.Pdf;
 using DevExpress.Drawing;
 using DevExpress.Drawing.Printing;
+using System;
 using System.Drawing;
 using System.IO;
 
@@ -153,9 +153,15 @@ public class Program
 
     static void EncryptDocument(string inputPath, string outputPath)
     {
+        // Never hardcode passwords: read them from configuration, user secrets, or a vault
+        string ownerPassword = Environment.GetEnvironmentVariable("PDF_OWNER_PASSWORD")
+            ?? throw new InvalidOperationException("PDF_OWNER_PASSWORD is not set.");
+        string userPassword = Environment.GetEnvironmentVariable("PDF_USER_PASSWORD")
+            ?? throw new InvalidOperationException("PDF_USER_PASSWORD is not set.");
+
         using (PdfDocument doc = new PdfDocument(File.OpenRead(inputPath)))
         {
-            var opts = new EncryptionOptions("ownerPass", "userPass")
+            var opts = new EncryptionOptions(ownerPassword, userPassword)
             {
                 Algorithm = EncryptionAlgorithm.AES256,
                 PrintPermissions = DocumentPrintPermissions.LowQuality,

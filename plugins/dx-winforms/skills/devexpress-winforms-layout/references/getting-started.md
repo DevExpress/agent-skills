@@ -2,6 +2,8 @@
 
 This reference covers how to add DevExpress WinForms Layout controls to a project: which NuGet packages to install, which assemblies and namespaces to reference, and the minimum code required to get each control on screen.
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 All layout and docking controls ship in a single NuGet package:
@@ -14,10 +16,10 @@ Install it with `dotnet add package DevExpress.Win.Navigation`. This package inc
 
 | Control | Assembly | Namespace |
 |---|---|---|
-| `LayoutControl` | `DevExpress.XtraLayout.v26.1.dll` | `DevExpress.XtraLayout` |
-| `DataLayoutControl` | `DevExpress.XtraLayout.v26.1.dll` | `DevExpress.XtraDataLayout` |
-| `DockManager` + `DockPanel` | `DevExpress.XtraBars.v26.1.dll` | `DevExpress.XtraBars.Docking` |
-| `StackPanel` / `TablePanel` | `DevExpress.Utils.v26.1.dll` | `DevExpress.Utils.Layout` |
+| `LayoutControl` | `DevExpress.XtraLayout.v26.2.dll` | `DevExpress.XtraLayout` |
+| `DataLayoutControl` | `DevExpress.XtraLayout.v26.2.dll` | `DevExpress.XtraDataLayout` |
+| `DockManager` + `DockPanel` | `DevExpress.XtraBars.v26.2.dll` | `DevExpress.XtraBars.Docking` |
+| `StackPanel` / `TablePanel` | `DevExpress.Utils.v26.2.dll` | `DevExpress.Utils.Layout` |
 
 > If your project already references `DevExpress.Win` or `DevExpress.Win.Design`, no additional package is needed — they both include `DevExpress.Win.Navigation` transitively.
 

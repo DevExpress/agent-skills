@@ -40,6 +40,8 @@ Use this when you need to:
 
 `SummaryType` values: `None`, `Sum`, `Min`, `Max`, `Count`, `Average`, `Custom`.
 
+v26.2+: summaries support `DateTimeOffset` columns and display their values in `DataControlBase.TimeZone` (the local time zone if it is `null`). See [columns.md § DateTimeOffset Columns and Time Zones](columns.md).
+
 ## Group Summary
 
 Group summaries render inside group rows. Same `GridSummaryItem` shape, different collection:
@@ -56,9 +58,12 @@ Group summaries render inside group rows. Same `GridSummaryItem` shape, differen
 To calculate summaries only against selected rows:
 
 ```xaml
-<dxg:TableView SelectionMode="Row"
-               SummaryCalculationMode="SelectedRows"
-               TotalSummaryPosition="Bottom"/>
+<dxg:GridControl SelectionMode="Row">   <!-- SelectionMode belongs to the grid, not the view -->
+    <dxg:GridControl.View>
+        <dxg:TableView SummaryCalculationMode="SelectedRows"
+                       TotalSummaryPosition="Bottom"/>
+    </dxg:GridControl.View>
+</dxg:GridControl>
 ```
 
 `SelectedRows` → summary against selected rows only.

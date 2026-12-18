@@ -84,7 +84,7 @@ public class MarketDataViewModel {
 
     public MarketDataViewModel() {
         Source = new RealTimeSource { DataSource = _quotes };
-        var connection = new HubConnectionBuilder().WithUrl("https://.../marketdatahub").Build();
+        var connection = new HubConnectionBuilder().WithUrl("https://<your-server>/marketdatahub").Build();
         connection.On<Quote>("QuoteUpdated", quote => {
             var existing = _quotes.FirstOrDefault(q => q.Symbol == quote.Symbol);
             if (existing != null) _quotes[_quotes.IndexOf(existing)] = quote;

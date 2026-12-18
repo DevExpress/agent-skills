@@ -55,7 +55,7 @@ public class MainViewModel {
 // 3. Handle item selection
 // ------------------------------------------------------------------
 public partial class MainWindow : Window {
-    void OnSelectedItemChanged(object sender, SelectedItemChangedEventArgs e) {
+    void OnSelectedItemChanged(object sender, AccordionSelectedItemChangedEventArgs e) {
         if (e.NewItem is Employee emp)
             System.Diagnostics.Debug.WriteLine($"Selected: {emp.Name}");
     }

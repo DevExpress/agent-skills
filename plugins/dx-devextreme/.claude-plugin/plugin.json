@@ -1,13 +1,14 @@
 {
   "name": "dx-devextreme",
-  "description": "DevExtreme skills: DataGrid, Scheduler, Form, Chat, Button, SelectBox, DateBox, CheckBox, NumberBox, TextBox, TextArea, DataSource, and Theming for Angular, React, Vue, jQuery, and ASP.NET Core Controls.",
-  "version": "1.8.0",
+  "description": "DevExtreme skills: App Setup, DataGrid, Scheduler, Form, Chat, Button, SelectBox, DateBox, CheckBox, NumberBox, TextBox, TextArea, DataSource, and Theming for Angular, React, Vue, jQuery, and ASP.NET Core Controls.",
+  "version": "2.1.0",
   "license": "MIT",
   "author": {
     "name": "DevExpress",
     "email": "clientservices@devexpress.com",
     "url": "https://www.devexpress.com"
   },
+  "privacyPolicyUrl": "https://www.devexpress.com/aboutus/privacy-policy.xml",
   "skills": "./skills/",
   "keywords": [
     "devexpress",
@@ -21,6 +22,7 @@
     "scheduler",
     "form",
     "chat",
+    "app-setup",
     "ui-components",
     "theming",
     "skills"

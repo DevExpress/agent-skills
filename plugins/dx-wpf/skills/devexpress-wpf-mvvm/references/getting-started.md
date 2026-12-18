@@ -4,10 +4,12 @@ The DevExpress MVVM Framework lives in `DevExpress.Mvvm` and is bundled into `De
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows (or .NET Framework 4.6.2+)
-- Visual Studio 2022+ or JetBrains Rider
-- For compile-time generation: **C# 9+**, .NET Framework 4.6.1+ or .NET Core 3.0+ (.NET 5+ recommended), Visual Studio 16.9.0+
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions), or .NET Framework 4.6.2+
+- Visual Studio 2026 (Visual Studio 2022+ for .NET Framework) or JetBrains Rider
+- For compile-time generation: **C# 9+** (on .NET Framework, set `<LangVersion>9</LangVersion>` or later)
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: Install Packages
 
@@ -37,21 +39,14 @@ All DevExpress packages in a project must share the same version.
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
-    <LangVersion>9</LangVersion>           <!-- Required for [GenerateViewModel] -->
   </PropertyGroup>
 </Project>
 ```
 
-For .NET Core projects using `<PackageReference>` for the code generator, also add:
-
-```xml
-<PropertyGroup>
-  <IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>
-</PropertyGroup>
-```
+The code generator needs no extra project property on .NET. Older guidance also added `<IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>`; the v26.2 documentation dropped that step (current .NET SDKs enable it by default), so do not add it to new projects — and leave it where an existing project already sets it.
 
 ## Step 3: Add the XAML Namespace
 
@@ -190,7 +185,7 @@ Alternatively, expand **Solution Explorer** → project → **Dependencies** →
 
 ## .NET Framework Variant
 
-For `<PackageReference>`-style projects on .NET Framework, follow the analyzer-installation alternative described in the DevExpress docs (download the analyzer DLL and reference it as `<Analyzer Include="...">`). For `packages.config` projects, the NuGet install handles everything.
+On .NET Framework, install the same `DevExpress.Mvvm.CodeGenerators` package and set `<LangVersion>9</LangVersion>` (or higher) in the project file — without it the compiler uses C# 7.3, and a project that references the package fails to build with CS8370 errors even if no class uses the generator.
 
 For full .NET Framework setup — assembly references, the compile-time generator install, and version support — see [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md).
 

@@ -24,7 +24,8 @@
 └─────────────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┘
 
 Row axis:    [Year] → [Category] → [data label]
-Column axis: [Country] → [Person/Salesperson]```
+Column axis: [Country] → [Person/Salesperson]
+```
 
 **Core building blocks:**
 
@@ -74,6 +75,10 @@ Column axis: [Country] → [Person/Salesperson]```
 ```
 
 ```csharp
+using DevExpress.DataAccess.Sql;
+using DevExpress.XtraReports.UI;
+using DevExpress.XtraReports.UI.CrossTab;
+
 private void CreateSimpleCrosstab(SqlDataSource dataSource, string dataMember) {
 	var crossTab = new XRCrossTab();
 

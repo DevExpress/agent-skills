@@ -17,8 +17,8 @@ Use this when you need to:
 | Class/Interface | Purpose |
 |----------------|---------|
 | `RichEditDocumentServer` | Hosts the template and executes the merge |
-| `Document.MailMergeDataSource` | Property to set the flat data source |
-| `MailMergeOptions` | Configures the merge operation (output format, range, region tags) |
+| `RichEditDocumentServer.Options.MailMerge.DataSource` | Property to set the data source on the server (preview and default for merges) |
+| `MailMergeOptions` | Configures the merge operation (`DataSource`, `MergeMode`, record range, region tags). `MailMergeOptions` and `MergeMode` are in `DevExpress.XtraRichEdit.API.Native` |
 | `Field` | Represents a document field (MERGEFIELD, DOCVARIABLE, etc.) |
 | `FieldCollection.Create()` | Programmatically inserts fields into a template |
 | `MailMergeRegionInfo` | Describes the master-detail region hierarchy |
@@ -67,15 +67,15 @@ customers.Columns.Add("Email");
 customers.Rows.Add("Alice", "Smith", "alice@example.com");
 customers.Rows.Add("Bob", "Jones", "bob@example.com");
 
-// Assign data source
-server.Document.MailMergeDataSource = customers;
+// Assign data source (used by server.MailMerge() and for previewing merged data)
+server.Options.MailMerge.DataSource = customers;
 ```
 
 ### Object Collection
 
 ```csharp
 List<Customer> customers = GetCustomers(); // IEnumerable<T>
-server.Document.MailMergeDataSource = customers;
+server.Options.MailMerge.DataSource = customers;
 ```
 
 ### DataSet (for Master-Detail)
@@ -83,10 +83,14 @@ server.Document.MailMergeDataSource = customers;
 For master-detail reports, pass the `DataSet` directly as the data source. The template region names must match the `DataTable` names in the `DataSet`.
 
 ```csharp
+using System.Data;
+
 DataSet orderData = LoadOrderData(); // Contains "Orders" and "OrderDetails" tables
 // Add relation: orderData.Relations.Add("Orders_OrderDetails", ...)
-server.Document.MailMergeDataSource = orderData;
+server.Options.MailMerge.DataSource = orderData;
 ```
+
+An object collection works for master-detail too: a `TableStart:Lines` ... `TableEnd:Lines` region binds to a `List<T>` property named `Lines` of each record. No `DataSet` is needed.
 
 ## Step 4: Define Master-Detail Regions
 
@@ -129,10 +133,15 @@ Console.WriteLine($"Regions found: {regionInfo.Regions.Count}");
 MailMergeOptions mergeOptions = server.CreateMailMergeOptions();
 mergeOptions.DataSource = customers; // DataTable or collection
 mergeOptions.MergeMode = MergeMode.NewSection; // One section per record
+// The new sections keep their headers and footers linked to the first one, so every record's header
+// would show the first record's values. Unlink them when the header has merge fields:
+mergeOptions.HeaderFooterLinkToPrevious = false;
 
-// Merge and save
+// Merge and save. MailMerge does not create the output folder.
 server.MailMerge(mergeOptions, "merged_output.docx", DocumentFormat.Docx);
 ```
+
+Unlinking the headers after the merge does not help: the later sections already hold the first record's text.
 
 ### Merge to a Stream
 
@@ -146,8 +155,12 @@ using (FileStream outputStream = new FileStream("output.docx", FileMode.Create))
 ### Merge to PDF
 
 ```csharp
-server.MailMerge(mergeOptions, "output.pdf", DocumentFormat.Pdf);
-// Or export via ExportToPdf after merging to a new server instance
+// DocumentFormat has no PDF value: merge into another document, then export it
+using (var resultServer = new RichEditDocumentServer())
+{
+    server.MailMerge(mergeOptions, resultServer.Document);
+    resultServer.ExportToPdf("output.pdf");
+}
 ```
 
 ### Merge a Single Record
@@ -157,6 +170,24 @@ mergeOptions.FirstRecordIndex = 2; // Zero-based
 mergeOptions.LastRecordIndex = 2;
 server.MailMerge(mergeOptions, "single_record.docx", DocumentFormat.Docx);
 ```
+
+## Change Each Record's Content During the Merge
+
+`MailMergeRecordStarted` gives the copy of the template for the current record (`e.RecordDocument`) and its index in the data source (`e.RecordIndex`). Changes to `e.RecordDocument` go into the merged result. For example, a picture per record without a field in the template:
+
+```csharp
+server.MailMergeRecordStarted += (sender, e) =>
+{
+    if (!string.IsNullOrEmpty(e.MailMergeRegionInfo?.Name))
+        return; // The event also fires for every row of a merge region (TableStart/TableEnd)
+
+    Document record = e.RecordDocument;
+    record.Paragraphs.Insert(record.Range.Start); // An empty paragraph for the picture
+    record.Images.Insert(record.Range.Start, DocumentImageSource.FromFile(customers[e.RecordIndex].LogoPath));
+};
+```
+
+For top-level records, `e.MailMergeRegionInfo.Name` is an empty string. Inside a region, `e.RecordIndex` counts the region's rows and starts at 0 again for each record.
 
 ## Insert Images from a Database
 

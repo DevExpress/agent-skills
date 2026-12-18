@@ -30,10 +30,10 @@ Install the required NuGet package for your platform:
 >
 > `using DevExpress.Win.Dashboard;` does not compile — there is no `DevExpress.Win` namespace.
 
-Target framework must be `net8.0-windows` or later.
+For a new project, target `net10.0-windows` (earlier versions: `net8.0-windows` or later). In an existing project, keep its target framework.
 
 ```xml
-<TargetFramework>net8.0-windows</TargetFramework>
+<TargetFramework>net10.0-windows</TargetFramework>
 ```
 
 ### .NET Framework
@@ -84,7 +84,7 @@ Dashboard dashboard = new Dashboard();
 DashboardEFDataSource efDataSource = new DashboardEFDataSource();
 efDataSource.ConnectionParameters = new EFConnectionParameters(
     typeof(OrdersContext),      // your DbContext type
-    "SalesPersonModel");        // connection string name — appsettings.json (.NET 8+)
+    "SalesPersonModel");        // connection string name — appsettings.json (.NET)
                                 //   or app.config <connectionStrings> (.NET Framework)
 
 dashboard.DataSources.Add(efDataSource);
@@ -95,7 +95,7 @@ dashboardDesigner1.Dashboard = dashboard;
 
 ## SQL Data Source (WinForms / WPF)
 
-**Prerequisite (.NET 8+)**: requires the ADO.NET driver for the database behind the connection string — `Microsoft.Data.SqlClient` for `XpoProvider=MSSqlServer`, `Microsoft.Data.Sqlite` for `XpoProvider=SQLite`. It is loaded by reflection on the first data request, so a missing package builds cleanly and fails at runtime. Read the `.csproj` and add it if missing before generating code (Rule 5).
+**Prerequisite (.NET)**: requires the ADO.NET driver for the database behind the connection string — `Microsoft.Data.SqlClient` for `XpoProvider=MSSqlServer`, `Microsoft.Data.Sqlite` for `XpoProvider=SQLite`. It is loaded by reflection on the first data request, so a missing package builds cleanly and fails at runtime. Read the `.csproj` and add it if missing before generating code (Rule 5).
 
 ```csharp
 using DevExpress.DashboardCommon;
@@ -119,12 +119,12 @@ dashboardDesigner1.Dashboard = dashboard;
 
 Where the connection string lives depends on the target framework — DevExpress reads both automatically, with no extra NuGet packages or manual configuration code.
 
-#### .NET 8+ — `appsettings.json`
+#### .NET — `appsettings.json`
 
 ```json
 {
   "ConnectionStrings": {
-    "NWindConnectionString": "XpoProvider=MSSqlServer;data source=localhost;Initial Catalog=Northwind;Integrated Security=True;TrustServerCertificate=True;Encrypt=True;"
+    "NWindConnectionString": "XpoProvider=MSSqlServer;data source=localhost;Initial Catalog=Northwind;User ID=YOUR_USER;Password=YOUR_PASSWORD;TrustServerCertificate=True;Encrypt=True;"
   }
 }
 ```
@@ -149,7 +149,7 @@ Same connection name, different file: put it in `app.config` under `<connectionS
 <configuration>
   <connectionStrings>
     <add name="NWindConnectionString"
-         connectionString="XpoProvider=MSSqlServer;data source=localhost;Initial Catalog=Northwind;Integrated Security=True;TrustServerCertificate=True;Encrypt=True;" />
+         connectionString="XpoProvider=MSSqlServer;data source=localhost;Initial Catalog=Northwind;User ID=YOUR_USER;Password=YOUR_PASSWORD;TrustServerCertificate=True;Encrypt=True;" />
   </connectionStrings>
 </configuration>
 ```
@@ -162,7 +162,7 @@ DevExpress resolves the name at runtime from whichever file the project uses:
 
 ```csharp
 DashboardSqlDataSource sqlDataSource = new DashboardSqlDataSource(
-    "SQL Data Source", "NWindConnectionString"); // resolved from appsettings.json (.NET 8+)
+    "SQL Data Source", "NWindConnectionString"); // resolved from appsettings.json (.NET)
                                                  // or app.config (.NET Framework)
 ```
 
@@ -304,4 +304,4 @@ Same rule as EFDS: if the assembly containing the custom item or report control 
 | Object data source class not loaded at all | Class not trusted (Safe Deserialization) | Call `DevExpress.Utils.DeserializationSettings.RegisterTrustedClass(typeof(...))` at startup |
 | SQL connection fails / "login failed" even though `appsettings.json` looks correct | Code manually re-read the connection string (`ConfigurationBuilder`) and rebuilt it with an extra `XpoProvider=` prefix, doubling the one already in the stored value | Delete the manual config-reading code; pass the plain connection **name** string to the `DashboardSqlDataSource` constructor — DevExpress resolves it from `appsettings.json`/`app.config` automatically |
 | `CustomAssemblyLoadingProhibitedException` on EF source | Assembly not loaded and `CustomAssemblyLoading` not handled | Handle the event and set `e.AllowLoading = true`, or reference the assembly directly in the project |
-| SQL Server connection fails at runtime on .NET 8+ | `Microsoft.Data.SqlClient` not referenced — it is required, not optional | Add the `Microsoft.Data.SqlClient` package; check the `.csproj` before generating connection code (Rule 5) |
+| SQL Server connection fails at runtime on .NET | `Microsoft.Data.SqlClient` not referenced — it is required, not optional | Add the `Microsoft.Data.SqlClient` package; check the `.csproj` before generating connection code (Rule 5) |

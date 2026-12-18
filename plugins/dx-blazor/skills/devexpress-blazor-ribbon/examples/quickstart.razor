@@ -4,6 +4,7 @@
    Prerequisites:
    1. Install NuGet package:
       dotnet add package DevExpress.Blazor
+      dotnet add package DevExpress.Images.Blazor   (same version; Icon Library icons)
 
    2. Register DevExpress in Program.cs:
       builder.Services.AddDevExpressBlazor();
@@ -14,6 +15,7 @@
 @page "/ribbon-demo"
 @rendermode InteractiveServer
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <PageTitle>Ribbon Demo</PageTitle>
 
@@ -74,18 +76,10 @@
 
         <!-- Highlight color group -->
         <DxRibbonGroup>
-            <DxRibbonColorGroup>
-                <DxRibbonColorPaletteItem @bind-Value="HighlightColor"
-                                           Colors="@StandardColors"
-                                           ShowNoColorTile="true">
-                    <IconTemplate>
-                        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
-                            <span style="font-size:14px">A</span>
-                            <span style="height:4px;width:16px;background:@HighlightColor;display:block"></span>
-                        </div>
-                    </IconTemplate>
-                </DxRibbonColorPaletteItem>
-            </DxRibbonColorGroup>
+            <DxRibbonColorPaletteItem @bind-Value="HighlightColor"
+                                       Colors="@StandardColors"
+                                       ShowNoColorTile="true"
+                                       IconUrl="@Icons.Highlight" />
         </DxRibbonGroup>
 
     </DxRibbonTab>

@@ -100,7 +100,7 @@ Default view. Headers stay in a single row; scroll buttons appear when overflow 
 | `AllowScrollOnMouseWheel` | Mouse wheel scrolls the header strip |
 | `AllowAnimation` | Smooth scroll animation |
 | `HeaderAutoFill` | When `True`, tabs stretch to fill available header width |
-| `HeaderOrientation` | `Horizontal` (default) or `Vertical` (good with `HeaderLocation="Left"` / `"Right"`) |
+| `HeaderOrientation` | `Default` (default), `Horizontal`, or `Vertical` (good with `HeaderLocation="Left"` / `"Right"`) |
 
 ### `ScrollButtonShowMode` Values
 
@@ -156,7 +156,7 @@ Headers stay in one row but **shrink** rather than scroll when overflow happens.
 <dx:TabControlStretchView TabNormalSize="120"
                           TabMinSize="32"
                           SelectedTabMinSize="80"
-                          DragDropMode="All"/>
+                          DragDropMode="Full"/>
 ```
 
 ### Tab Sizes
@@ -170,33 +170,32 @@ Headers stay in one row but **shrink** rather than scroll when overflow happens.
 ### Pinning
 
 ```xaml
-<dx:DXTabItem Header="Pinned" dx:TabControlStretchView.PinMode="Pinned">...</dx:DXTabItem>
+<dx:DXTabItem Header="Pinned" dx:TabControlStretchView.PinMode="Left">...</dx:DXTabItem>
 ```
 
 | Property | Use |
 |---|---|
-| `TabControlStretchView.PinMode` (attached) | `Unpinned` (default), `Pinned` |
+| `TabControlStretchView.PinMode` (attached, `TabPinMode`) | `None` (default, unpinned), `Left`, `Right` — the side of the header panel the tab is pinned to |
 | `PinnedTabSize` | Width of pinned tabs (typically narrower than `TabNormalSize`) |
 | `PinnedTabAllowDrag` | Whether pinned tabs can be dragged |
 | `PinnedTabAllowHide` | Whether pinned tabs show the close (×) button |
 
-Pinned tabs stay on the left, unaffected by scroll/shrink of other tabs.
+Pinned tabs stay at the pinned edge, unaffected by scroll/shrink of other tabs.
 
 ### Drag and Drop
 
 ```xaml
-<dx:TabControlStretchView DragDropMode="All" DragDropRegion="Workspace"/>
+<dx:TabControlStretchView DragDropMode="Full" DragDropRegion="Workspace"/>
 ```
 
-| `DragDropMode` | What's allowed |
+| `DragDropMode` (`TabControlDragDropMode`) | What's allowed |
 |---|---|
-| `None` (default) | No drag-drop |
-| `Reorder` | Reorder tabs within the same control |
-| `DragDrop` | Drag tabs between different `DXTabControl`s |
-| `OutsideWindow` | Drag a tab outside any tab control to create a new pop-out window |
-| `All` | Reorder + DragDrop + OutsideWindow |
+| `ReorderOnly` (default) | Reorder tabs within the same control |
+| `ReorderAndMove` | Reorder + move tabs between `DXTabControl`s with the same `DragDropRegion` |
+| `Full` | Reorder + move between controls + drop outside the control to create a new window with a tab control |
+| `None` | No drag-drop |
 
-`DragDropRegion` (string) gates drag-drop between controls — only controls with matching `DragDropRegion` exchange tabs. Defaults to empty (allowed between any).
+`DragDropRegion` (string) gates drag-drop between controls — only controls with matching `DragDropRegion` exchange tabs.
 
 | Property | Use |
 |---|---|
@@ -218,7 +217,7 @@ Pinned tabs stay on the left, unaffected by scroll/shrink of other tabs.
                 TabNormalSize="140"
                 TabMinSize="40"
                 SelectedTabMinSize="100"
-                DragDropMode="All"
+                DragDropMode="Full"
                 PinnedTabSize="32"
                 PinnedTabAllowHide="False"/>
     </dx:DXTabControl.View>
@@ -241,9 +240,9 @@ Pinned tabs stay on the left, unaffected by scroll/shrink of other tabs.
                                  HeaderOrientation="Vertical"
                                  ScrollButtonShowMode="AutoHideBothButtons"/>
     </dx:DXTabControl.View>
-    <dx:DXTabItem Header="Profile"      Glyph="{dx:DXImage User_16x16.png}"/>
-    <dx:DXTabItem Header="Notifications" Glyph="{dx:DXImage Bell_16x16.png}"/>
-    <dx:DXTabItem Header="Security"      Glyph="{dx:DXImage Lock_16x16.png}"/>
+    <dx:DXTabItem Header="Profile"      Glyph="{dx:DXImage SvgImages/Business Objects/BO_User.svg}"/>
+    <dx:DXTabItem Header="Notifications" Glyph="{dx:DXImage SvgImages/Icon Builder/Actions_Bell.svg}"/>
+    <dx:DXTabItem Header="Security"      Glyph="{dx:DXImage SvgImages/Icon Builder/Security_Lock.svg}"/>
 </dx:DXTabControl>
 ```
 
@@ -268,7 +267,7 @@ Pinned tabs stay on the left, unaffected by scroll/shrink of other tabs.
 
 - **Scroll buttons never appear** — `ScrollButtonShowMode="Never"`, or the panel has enough room for all tabs. Use `Always` to verify.
 - **Drag-drop doesn't work** — drag-drop is **Stretch-view-only**; switch to `TabControlStretchView` and set `DragDropMode`.
-- **Pinned tabs don't show** — `PinMode` is an attached property on `TabControlStretchView`, not on `DXTabItem`. Use `dx:TabControlStretchView.PinMode="Pinned"` on the item.
+- **Pinned tabs don't show** — `PinMode` is an attached property on `TabControlStretchView`, not on `DXTabItem`. Use `dx:TabControlStretchView.PinMode="Left"` (or `"Right"`) on the item — the `TabPinMode` values are `None`, `Left`, `Right`.
 - **Vertical headers but tabs are still horizontal text** — set both `HeaderLocation="Left"` and `HeaderOrientation="Vertical"`; one without the other gives partial behavior.
 - **`MultiLineView` line moves around on every selection** — default is `FixedHeaders="False"`. Set `FixedHeaders="True"` if the reordering is disorienting.
 - **Pop-out window doesn't pick up the theme** — host window is `Window`, not `ThemedWindow`; pop-out clones the host's chrome.

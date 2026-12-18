@@ -13,9 +13,11 @@ Use this when you need to:
 
 ## System Requirements
 
-- .NET 8.0 / 9.0 / 10.0+ or .NET Framework 4.6.2+
-- Visual Studio 2022+ (recommended) or JetBrains Rider
+- .NET 10+ or .NET Framework 4.6.2+
+- Visual Studio 2026+ (recommended) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -23,15 +25,15 @@ Use this when you need to:
 
 **.NET CLI:**
 ```bash
-dotnet add package DevExpress.Document.Processor
+dotnet add package DevExpress.Docs.Barcode
 ```
 
 **Package Manager Console:**
 ```
-Install-Package DevExpress.Document.Processor
+Install-Package DevExpress.Docs.Barcode
 ```
 
-The `DevExpress.Document.Processor` package includes the `DevExpress.Docs.Barcode` namespace used by the modern Barcode Generation API.
+The `DevExpress.Docs.Barcode` package contains `BarcodeGenerator` and the options classes of the modern Barcode Generation API. `DevExpress.Document.Processor` does not contain them (it has only the legacy `DevExpress.BarCodes` API). Add `DevExpress.Document.Processor` as well only when you put barcodes into Word, Excel, or PDF documents, with the same version as `DevExpress.Docs.Barcode`.
 
 ## Non-Windows Platform Support (Linux, macOS, Docker, Cloud)
 
@@ -48,7 +50,7 @@ dotnet add package DevExpress.Drawing.Skia
 | Issue | Cause | Solution |
 |-------|-------|----------|
 | `System.DllNotFoundException` referencing `DevExpress.Drawing.*.Skia` or a SkiaSharp/HarfBuzz assembly | `DevExpress.Drawing.Skia` package missing, or (if referencing DevExpress.Drawing assemblies directly instead of via NuGet) the SkiaSharp native asset packages for your OS aren't referenced | Add the `DevExpress.Drawing.Skia` NuGet package — normal NuGet restores handle native assets automatically. If the exception persists, explicitly add `SkiaSharp`, `SkiaSharp.HarfBuzz`, and the native asset package matching your target platform: `SkiaSharp.NativeAssets.Linux` (also add `HarfBuzzSharp.NativeAssets.Linux` on Linux), `SkiaSharp.NativeAssets.macOS`, or `SkiaSharp.NativeAssets.WebAssembly`. See the [DevExpress.Drawing troubleshooting guide](https://docs.devexpress.com/CoreLibraries/404254/devexpress-drawing-library/troubleshooting). |
-| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 8+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
+| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 10+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
 
 Platform-specific guides:
 - macOS: https://docs.devexpress.com/OfficeFileAPI/401532

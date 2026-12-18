@@ -1,5 +1,5 @@
 // DevExpress Zip Compression and Archive API — Quickstart
-// NuGet: DevExpress.Document.Processor (v25.2)
+// NuGet: DevExpress.Document.Processor
 // Namespace: DevExpress.Compression
 //
 // This console app demonstrates two operations in sequence:

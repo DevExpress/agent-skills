@@ -1,6 +1,6 @@
 # Safe Spreadsheet Processing — Spreadsheet Document API
 
-**v26.1+** — Available in `DevExpress.Spreadsheet` namespace.
+Available in `DevExpress.Spreadsheet` namespace.
 
 ## When You Need to:
 - Reject oversized or structurally abnormal workbooks before full parsing (DoS protection)

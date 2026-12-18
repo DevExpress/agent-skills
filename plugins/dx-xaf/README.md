@@ -6,7 +6,7 @@ AI agent skills for [DevExpress XAF](https://www.devexpress.com/products/net/app
 
 ## Prerequisites
 
-- .NET 8+
+- .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions)
 - DevExpress XAF v26.1+
 - [DevExpress Universal subscription license](https://www.devexpress.com/buy/winforms-wpf-blazor-asp-net-maui/)
 
@@ -28,6 +28,7 @@ AI agent skills for [DevExpress XAF](https://www.devexpress.com/products/net/app
 | [devexpress-xaf-validation](skills/devexpress-xaf-validation/) | Validation: RuleRequiredField, RuleCriteria, RuleRange, RuleRegularExpression, RuleUniqueValue, DefaultContexts, soft validation, programmatic validation, custom rules | [Overview](https://docs.devexpress.com/eXpressAppFramework/113008/validation-module) |
 | [devexpress-xaf-security](skills/devexpress-xaf-security/) | Security System: authentication (password, Windows, OAuth2), user logins, authorization (type/object/member/navigation permissions), roles and access rights, CurrentUserID, ApplicationUser/ISecurityUserWithRoles/ISecurityProvider/IsGrantedExtensions, Permission Policy, security tiers | [Overview](https://docs.devexpress.com/eXpressAppFramework/113366/data-security-and-safety/security-system) |
 | [devexpress-xaf-reports](skills/devexpress-xaf-reports/) | Reports V2 & Data Export: AddReports, CollectionDataSource/ViewDataSource, predefined reports, in-place reports, report preview from code, export to CSV/XLS/XLSX/PDF, Report Designer/Viewer | [Overview](https://docs.devexpress.com/eXpressAppFramework/113591/shape-export-print-data/reports) |
+| [devexpress-xaf-application-model](skills/devexpress-xaf-application-model/) | Application Model & XAFML: model layers (generated, Model.DesignedDiffs.xafml, Model.xafml, user), nodes generators and default values, "compiling" generated nodes and writing only differences, node schema (element names, keys, XML attribute names), BOModel, ListView columns, DetailView layout, Variants, Appearance Rules, Validation rules, navigation, actions | [Overview](https://docs.devexpress.com/eXpressAppFramework/112580/ui-construction/application-model-ui-settings-storage/how-application-model-works) |
 | [devexpress-xaf-performance](skills/devexpress-xaf-performance/) | Performance Optimization: server-mode data sources, data access modes, EF Core eager/lazy/delayed loading, XPO delayed loading, calculated fields, PersistentAliasAttribute, N+1 Select Problem, database indexing, SQL query profiling | - |
 
 ---
@@ -52,6 +53,8 @@ devexpress-xaf-<name>/
 ├── SKILL.md      -- YAML frontmatter (activators, prerequisites), navigation guide
 └── references/   -- scenario-focused deep dives
 ```
+
+`devexpress-xaf-application-model` also includes `references/schema/` (Application Model node schema generated from XAF's model classes) and `scripts/extract-model-schema.ps1`, which regenerates that schema from a dump of an application's generated model code.
 
 ---
 

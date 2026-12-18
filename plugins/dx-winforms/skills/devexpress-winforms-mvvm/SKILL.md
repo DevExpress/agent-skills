@@ -1,11 +1,11 @@
 ---
-name: devexpress-winforms-mvvm
+name: "devexpress-winforms-mvvm"
 description: "DevExpress WinForms MVVM Framework with the MVVMContext component. Covers ViewModel types and priority order (compile-time DevExpress.Mvvm.CodeGenerators with [GenerateViewModel]/[GenerateProperty]/[GenerateCommand] preferred; runtime POCO with public virtual properties for legacy projects; ViewModelBase with SetProperty/DelegateCommand/AsyncCommand; CommunityToolkit.Mvvm as an alternative), property bindings (RaisePropertyChanged, INPC), DelegateCommand and AsyncCommand with CanExecute, the Fluent API (SetBinding, BindCommand, BindCancelCommand, WithEvent, EventToCommand), DevExpress services (IMessageBoxService, IDialogService, IDocumentManagerService, INavigationService, IDispatcherService, ISplashScreenService, file-dialog services), behaviors (ConfirmationBehavior, EventToCommandBehavior), and ViewModel communication (Messenger, parent-child chains, ISupportParameter). Use for any DevExpress WinForms MVVM scenario — MVVMContext, ViewModels, bindings, commands, services, behaviors."
-compatibility: Requires .NET 6+ for compile-time source generators (DevExpress.Mvvm.CodeGenerators). Runtime POCO and ViewModelBase work on .NET Framework 4.6.2+ and .NET 8+. Primary NuGet packages — `DevExpress.Mvvm.CodeGenerators` and `DevExpress.Mvvm` (both free, NuGet.org) for the compile-time approach; `DevExpress.Utils` or any `DevExpress.Win.*` package for MVVMContext and the runtime POCO framework. A valid DevExpress license is required for MVVMContext and UI control integration.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+. Compile-time generators need .NET 6+; runtime POCO and ViewModelBase work on both. Primary NuGet packages — `DevExpress.Mvvm.CodeGenerators` and `DevExpress.Mvvm` (both free, NuGet.org) for the compile-time approach; `DevExpress.Utils` or any `DevExpress.Win.*` package for MVVMContext and runtime POCO. A valid DevExpress license is required for MVVMContext and UI control integration."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c
+  source-commit: "12b6ef2be47e805fd5fb7c9ce6f27cf705151d1c"
 ---
 
 # DevExpress WinForms MVVM Framework
@@ -191,7 +191,7 @@ DevExpress MVVM is a niche framework, so base models frequently fabricate plausi
 | Binding doesn't update UI | POCO property has a backing field | Remove the backing field (use pure auto-property) or add `[BindableProperty]` |
 | Command button stays disabled | `CanXxx()` not re-evaluated on property change | Call `this.RaiseCanExecuteChanged(x => x.Save())` in `OnXChanged()` (pass the command **method call**). POCO auto-calls `OnXChanged()`; the **code generator** does not — wire it with `[GenerateProperty(OnChangedMethod = nameof(OnXChanged))]` |
 | Codegen `OnXChanged()` never fires | Plain `[GenerateProperty]` does not auto-call it | Add `OnChangedMethod = nameof(OnXChanged)` to the attribute; the callback is a regular method (receives the old value), not a `partial void` |
-| NuGet restore fails on `DevExpress.Mvvm.CodeGenerators` | Pinned to the DevExpress product version (e.g. `26.1.*`) | Use `Version="*"` — the generator package is versioned independently (latest ~`22.1.x`) |
+| NuGet restore fails on `DevExpress.Mvvm.CodeGenerators` | Pinned to the DevExpress product version (e.g. `26.2.*`) | Use `Version="*"` — the generator package is versioned independently (latest ~`22.1.x`) |
 | `GetService<T>()` returns `null` | Service not registered | Register the service in the View constructor |
 | Compile-time generator not running | Project targets .NET Framework | Switch to .NET 6+ or use runtime POCO instead |
 | Designer throws on POCO ViewModel | Designer tries to instantiate proxy class | Move ViewModel instantiation outside `InitializeComponent` |
@@ -203,8 +203,8 @@ DevExpress MVVM is a niche framework, so base models frequently fabricate plausi
 Follow these rules in every interaction:
 
 1. **Verify builds**: after code changes, run `dotnet build` and fix every error before you claim success. If the build cannot be executed in this environment, say so explicitly and report the change as unverified — never report success on an unverified build.
-2. **Do not mix DevExpress package versions**: reference the framework through the `DevExpress.Win` (or the standalone `DevExpress.Mvvm`) NuGet package — never assembly DLLs by path — and keep the DevExpress **product** packages (`DevExpress.Win.*`, `DevExpress.Utils`, `DevExpress.Mvvm`) on the same version. **Exception:** `DevExpress.Mvvm.CodeGenerators` is versioned independently on NuGet.org (latest ~`22.1.x`, no 26.1 build) — reference it with `Version="*"`; pinning it to the product version (e.g. `26.1.*`) fails NuGet restore.
-3. **Target Windows**: this is WinForms-only. Target .NET Framework 4.6.2+ or .NET 8+ with the `-windows` TFM suffix for SDK-style projects. Compile-time `[GenerateViewModel]` requires .NET 6+; on .NET Framework use runtime POCO (`ViewModelSource`) instead.
+2. **Do not mix DevExpress package versions**: reference the framework through the `DevExpress.Win` (or the standalone `DevExpress.Mvvm`) NuGet package — never assembly DLLs by path — and keep the DevExpress **product** packages (`DevExpress.Win.*`, `DevExpress.Utils`, `DevExpress.Mvvm`) on the same version. **Exception:** `DevExpress.Mvvm.CodeGenerators` is versioned independently on NuGet.org (latest ~`22.1.x`, no 26.1 build) — reference it with `Version="*"`; pinning it to the product version (e.g. `26.2.*`) fails NuGet restore.
+3. **Target Windows**: this is WinForms-only. Target .NET Framework 4.6.2+ or .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) with the `-windows` TFM suffix for SDK-style projects. Compile-time `[GenerateViewModel]` requires .NET 6+; on .NET Framework use runtime POCO (`ViewModelSource`) instead.
 4. **Pick one ViewModel strategy per project** — compile-time `[GenerateViewModel]` or runtime POCO/`ViewModelSource` — and don't mix them without a deliberate reason. Both are current: `DevExpress.Mvvm.CodeGenerators` is the modern **source-generator** approach (real, debuggable generated partial classes; needs .NET 6+), while runtime POCO (`ViewModelSource`) builds the proxy at run time and is the choice on .NET Framework. Either way, the Fluent API, services, and commands are identical.
 5. **POCO requires `public virtual` auto-properties** (no backing field) on a non-sealed class for the framework to generate change notifications. A property with a backing field is ignored unless decorated with `[BindableProperty]`.
 6. **Commands follow conventions**: a public `void`/`Task` method is a command; its `Can<MethodName>()` companion controls `CanExecute`. Re-evaluate it with `this.RaiseCanExecuteChanged(x => x.MethodName())`.

@@ -1,11 +1,11 @@
-# Getting Started with DevExpress PDF Document API (.NET 8+)
+# Getting Started with DevExpress PDF Document API (.NET 10+)
 
-This guide walks you through setting up and using the PDF Document API for the first time in a .NET 8/9/10+ application.
+This guide walks you through setting up and using the PDF Document API for the first time in a .NET 10+ application.
 
 ## When to Use This Reference
 
 Use this when you need to:
-- Set up the PDF Document API in a new or existing .NET 8+ project
+- Set up the PDF Document API in a new or existing .NET 10+ project
 - Install and configure required NuGet packages
 - Create your first PDF document from scratch
 - Load and modify an existing PDF file
@@ -13,9 +13,11 @@ Use this when you need to:
 
 ## System Requirements
 
-- .NET 8.0 / 9.0 / 10.0+
-- Visual Studio 2022+ (recommended) or JetBrains Rider 2022+
+- .NET 10+
+- Visual Studio 2026+ (recommended) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -33,7 +35,7 @@ Install-Package DevExpress.Document.Processor
 Install-Package DevExpress.Pdf.SkiaRenderer
 ```
 
-`DevExpress.Pdf.SkiaRenderer` provides cross-platform PDF rendering (used internally for image export and cross-platform printing). It is required on .NET 8+ for most rendering operations.
+`DevExpress.Pdf.SkiaRenderer` provides cross-platform PDF rendering (used internally for image export and cross-platform printing). It is required to render pages on Linux and macOS. On Windows, `CreateDXBitmap` renders without it.
 
 ## Non-Windows Platform Support (Linux, macOS, Docker, Cloud)
 
@@ -50,7 +52,7 @@ dotnet add package DevExpress.Drawing.Skia
 | Issue | Cause | Solution |
 |-------|-------|----------|
 | `System.DllNotFoundException` referencing `DevExpress.Drawing.*.Skia`, `DevExpress.Pdf.*.Skia`, or a SkiaSharp/HarfBuzz assembly | `DevExpress.Drawing.Skia` or `DevExpress.Pdf.SkiaRenderer` package missing, or (if referencing DevExpress assemblies directly instead of via NuGet) the SkiaSharp native asset packages for your OS aren't referenced | Add the `DevExpress.Drawing.Skia` and `DevExpress.Pdf.SkiaRenderer` NuGet packages — normal NuGet restores handle native assets automatically. If the exception persists, explicitly add `SkiaSharp`, `SkiaSharp.HarfBuzz`, and the native asset package matching your target platform: `SkiaSharp.NativeAssets.Linux` (also add `HarfBuzzSharp.NativeAssets.Linux` on Linux), `SkiaSharp.NativeAssets.macOS`, or `SkiaSharp.NativeAssets.WebAssembly`. See the [DevExpress.Drawing troubleshooting guide](https://docs.devexpress.com/CoreLibraries/404254/devexpress-drawing-library/troubleshooting). |
-| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 8+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
+| `System.TypeInitializationException` on Linux/Docker | Missing native libraries | Install required libraries: `apt-get install -y libc6 libicu-dev libfontconfig1` (Debian/Ubuntu) or `yum install -y glibc-devel libicu fontconfig` (RHEL/CentOS). On .NET 10+, the `Microsoft.ICU.ICU4C.Runtime` package can supply ICU instead (not available for .NET Framework). |
 | Fonts missing or rendered incorrectly on non-Windows | System fonts unavailable | Register fonts explicitly at runtime via [DXFontRepository](https://docs.devexpress.com/CoreLibraries/404255/devexpress-drawing-library/use-font-repository-to-add-custom-fonts): `DXFontRepository.Instance.AddFont(...)`. |
 | Printing on Linux/macOS | GDI/XPS printing pipeline is Windows-only | Use `PdfPrinterSettings.DXSettings` with [CUPS](https://en.wikipedia.org/wiki/Common_UNIX_Printing_System) (install `libcups2` separately) — see [Printing in PDF Document API](https://docs.devexpress.com/OfficeFileAPI/404300). |
 
@@ -83,14 +85,14 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
         // Draw a title string
-        using (DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold))
-            graph.DrawString("Hello, DevExpress PDF!", titleFont,
-                new DXSolidBrush(Color.Black), 50, 50);
+        DXFont titleFont = new DXFont("Arial", 24, DXFontStyle.Bold);
+        graph.DrawString("Hello, DevExpress PDF!", titleFont,
+            new DXSolidBrush(Color.Black), 50, 50);
 
         // Draw a subtitle
-        using (DXFont bodyFont = new DXFont("Arial", 12))
-            graph.DrawString("Created with the DevExpress PDF Document API.",
-                bodyFont, new DXSolidBrush(Color.DarkGray), 50, 110);
+        DXFont bodyFont = new DXFont("Arial", 12);
+        graph.DrawString("Created with the DevExpress PDF Document API.",
+            bodyFont, new DXSolidBrush(Color.DarkGray), 50, 110);
 
         // Draw a rectangle
         graph.DrawRectangle(new DXPen(Color.Navy, 2), new RectangleF(40, 40, 520, 200));
@@ -130,7 +132,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 ```csharp
 using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 {
-    processor.LoadDocument("protected.pdf", "userPassword");
+    // LoadDocument has no password parameter: supply it in PasswordRequested
+    processor.PasswordRequested += (sender, e) => e.PasswordString = "userPassword";
+    processor.LoadDocument("protected.pdf");
     processor.SaveDocument("unprotected_copy.pdf");
 }
 ```
@@ -148,9 +152,9 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
     using (PdfGraphics graph = processor.CreateGraphicsPageSystem())
     {
-        using (DXFont font = new DXFont("Arial", 12))
-            graph.DrawString("PDF/A-2b compliant content", font,
-                new DXSolidBrush(System.Drawing.Color.Black), 50, 50);
+        DXFont font = new DXFont("Arial", 12);
+        graph.DrawString("PDF/A-2b compliant content", font,
+            new DXSolidBrush(System.Drawing.Color.Black), 50, 50);
         processor.RenderNewPage(PdfPaperSize.A4, graph);
     }
 }
@@ -168,7 +172,7 @@ The PDF Document API uses three coordinate systems:
 
 | System | Origin | Y direction | DPI | Used by |
 |--------|--------|-------------|-----|---------|
-| **World** | Top-left | Downward | 96 (default) | `CreateGraphicsWorldSystem()` |
+| **World** | Top-left | Downward | 72 (1 unit = 1 pt) | `CreateGraphicsWorldSystem()` |
 | **Page** | Bottom-left of crop box | Upward | 72 | `CreateGraphicsPageSystem()` |
 | **User** | Flexible (PDF internal) | Upward | 72 | Low-level document model API |
 

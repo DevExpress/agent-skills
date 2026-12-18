@@ -11,7 +11,9 @@ Use this when you need to:
 - Delete or reorder pages
 - Rotate or resize pages
 - Scale, rotate, or offset page content
-- Convert an existing PDF to PDF/A-2b or PDF/A-3b
+- Convert an existing PDF to PDF/A-1b, PDF/A-2b or PDF/A-3b
+- Read bookmarks and split a document by chapters
+- Attach a ZUGFeRD / Factur-X invoice
 - Reduce file size using object streams
 
 ## Key Classes and Types
@@ -191,21 +193,88 @@ page.OffsetContent(50, 100);
 
 ## PDF/A Conversion
 
-Convert an existing PDF to PDF/A-2b or PDF/A-3b:
+Convert an existing PDF with `PdfDocumentConverter`. It fixes what PDF/A requires (embedded fonts, color profiles, XMP metadata) and reports what it could not fix.
 
 ```csharp
-using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
+using (PdfDocumentConverter converter = new PdfDocumentConverter("input.pdf", password: ""))
 {
-    processor.LoadDocument("input.pdf");
+    converter.Convert(PdfCompatibility.PdfA3b);   // or PdfA1b, PdfA2b
 
-    processor.SaveDocument("archive.pdf", new PdfSaveOptions
-    {
-        // Use PdfCompatibility via CreationOptions on conversion — see note below
-    });
+    PdfConversionReport report = converter.ConversionReport;
+    if (report.ConversionStatus is PdfConversionStatus.Errors or PdfConversionStatus.Fail)
+        foreach (PdfConversionIssue issue in report.Issues)
+            Console.WriteLine($"{issue.Severity}: {issue.Message}");
+
+    converter.SaveDocument("archive.pdf");
 }
 ```
 
-> **Note**: For PDF/A conversion of existing documents, use `PdfDocumentProcessor.CreateEmptyDocument` with `PdfCreationOptions.Compatibility` set to the target level, then `AppendDocument` to pull in the existing content. Alternatively, check the DevExpress documentation for the `ConvertToPdfA` method if available in your version.
+`PdfCreationOptions.Compatibility` (see [document-generation.md](document-generation.md)) only applies to documents you create with `CreateEmptyDocument`; it does not convert content you append to them.
+
+## Bookmarks
+
+`PdfDocument.Bookmarks` holds the top-level bookmarks; each `PdfBookmark` has `Title`, `Children` and a `Destination`. `Destination.PageIndex` is the 0-based index of the target page.
+
+### Split a Document by Top-Level Bookmarks
+
+```csharp
+using (PdfDocumentProcessor source = new PdfDocumentProcessor())
+{
+    source.LoadDocument("book.pdf");
+    IList<PdfBookmark> chapters = source.Document.Bookmarks;
+    int pageCount = source.Document.Pages.Count;
+
+    for (int i = 0; i < chapters.Count; i++)
+    {
+        int first = chapters[i].Destination.PageIndex;
+        int last = i + 1 < chapters.Count ? chapters[i + 1].Destination.PageIndex - 1 : pageCount - 1;
+
+        using (PdfDocumentProcessor part = new PdfDocumentProcessor())
+        {
+            part.CreateEmptyDocument($"part-{i + 1}.pdf");
+            for (int p = first; p <= last; p++)
+                part.Document.Pages.Add(source.Document.Pages[p]);
+        }
+    }
+}
+```
+
+Child bookmarks (`Children`) are sections inside a chapter; split by the top level unless the developer asks otherwise.
+
+### Add a Bookmark
+
+```csharp
+processor.Document.Bookmarks.Add(new PdfBookmark
+{
+    Title = "Summary",
+    // 1-based page number, then left and top in page coordinates
+    Destination = processor.CreateDestination(3, 0, 792)
+});
+```
+
+## ZUGFeRD / Factur-X Invoices
+
+A ZUGFeRD / Factur-X invoice must be a PDF/A-3 document. Convert the visual invoice to PDF/A-3b with `PdfDocumentConverter` (see [PDF/A Conversion](#pdfa-conversion)), then embed the XML with `PdfDocument.AttachZugferdInvoice`. It adds the attachment and the ZUGFeRD XMP metadata, and the result stays PDF/A-3b:
+
+```csharp
+using (PdfDocumentConverter converter = new PdfDocumentConverter("invoice.pdf", password: ""))
+{
+    converter.Convert(PdfCompatibility.PdfA3b);
+    if (converter.ConversionReport.ConversionStatus is PdfConversionStatus.Errors or PdfConversionStatus.Fail)
+        throw new InvalidOperationException("invoice.pdf cannot be converted to PDF/A-3b.");
+    converter.SaveDocument("invoice-pdfa.pdf");
+}
+
+using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
+{
+    processor.LoadDocument("invoice-pdfa.pdf");
+    processor.Document.AttachZugferdInvoice(File.ReadAllBytes("invoice.xml"),
+        PdfZugferdVersion.Version2_3_2, PdfZugferdConformanceLevel.EN16931);
+    processor.SaveDocument("invoice-zugferd.pdf");
+}
+```
+
+The attachment name follows the version: `factur-x.xml` for `Version2_1` and `Version2_3_2`, `zugferd-invoice.xml` for `Version2_0_1`, and `ZUGFeRD-invoice.xml` for `Version1_0` (also used by the overload without a version). Match the version and conformance level to the XML.
 
 ## File Size Optimization
 

@@ -40,13 +40,3 @@ role.AddNavigationPermission(
 ## SecurityPermissionState
 
 Use `SecurityPermissionState.Allow` to grant an operation and `SecurityPermissionState.Deny` to block an operation.
-
-```csharp
-role.AddTypePermission<Order>(
-    SecurityOperations.Read,
-    SecurityPermissionState.Allow);
-
-role.AddTypePermission<Order>(
-    SecurityOperations.Delete,
-    SecurityPermissionState.Deny);
-```

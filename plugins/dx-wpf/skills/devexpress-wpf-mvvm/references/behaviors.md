@@ -273,6 +273,20 @@ public enum Priority { Low, Medium, High, Critical }
 
 The combo's `ItemsSource` is populated with the enum's values. Use `[Display(Name = "...")]` on enum values for friendly captions.
 
+**Icons from the DevExpress Icon Library (v26.2+).** Mark enum values with `[Image(Icon = "...")]` (`DevExpress.Mvvm.DataAnnotations`) and the behavior shows that icon next to each caption (`AllowImages` is `true` by default). `Set`, `Palette` and `Size` are strings with the same values as in `{dx:DXImage}` markup — `"Fluent"` / `"DesktopClassic"`, `"Colored"` / `"Neutral"`, `"Size16"` (or `"16"`):
+
+```csharp
+using DevExpress.Mvvm.DataAnnotations;
+
+public enum Folder {
+    [Image(Icon = "mail", Palette = "Neutral")] Inbox,
+    [Image(Icon = "calendar", Palette = "Neutral")] Calendar,
+    [Image(Icon = "settings_gear", Palette = "Neutral")] Settings
+}
+```
+
+Icon names are not guessable — pick them in the DevExpress Image Picker. An unknown name shows no image; an invalid `Set` / `Palette` / `Size` string throws `ArgumentException`. Icon names need DevExpress WPF (`DevExpress.Wpf.Core`); the existing `[Image("path/to/image.png")]` form keeps working.
+
 ## ConfirmationBehavior
 
 Show a confirmation dialog before a command executes:

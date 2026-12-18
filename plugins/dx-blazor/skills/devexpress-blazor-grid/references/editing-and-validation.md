@@ -56,6 +56,7 @@ Set `EditMode` on `DxGrid`:
 ## EF Core Editing Pattern
 
 ```razor
+@using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<AppDbContext> DbFactory
 @implements IDisposable
 
@@ -115,40 +116,31 @@ Set `EditMode` on `DxGrid`:
 | `DataItem` | `object` | The original data item (null when `IsNew` is true) |
 | `IsNew` | `bool` | True when a new row is being created |
 | `CopyChangesToDataItem()` | `void` | Copies edit model property values to the original data item |
-| `Reload` | `bool` | Set to `true` to trigger a grid data reload after the handler completes — alternative to calling `Grid.Reload()` when you do not hold a `@ref` |
+| `Reload` | `bool?` | `false` skips the automatic reload; see [Reload After Saving or Deleting](#reload-after-saving-or-deleting) |
 
 ## GridDataItemDeletingEventArgs Members
 
 | Member | Type | Description |
 |---|---|---|
 | `DataItem` | `object` | The data item to delete — cast to your type |
-| `Reload` | `bool` | Set to `true` to trigger a grid data reload after the handler completes — alternative to calling `Grid.Reload()` when you do not hold a `@ref` |
+| `Reload` | `bool?` | `false` skips the automatic reload; see [Reload After Saving or Deleting](#reload-after-saving-or-deleting) |
 
-### Using e.Reload Instead of Grid.Reload()
+### Reload After Saving or Deleting
 
-When the component that handles the event does not hold a `@ref="Grid"`, set `e.Reload = true` to request a data reload without needing a reference:
+The Grid reloads its data after the `EditModelSaving` / `DataItemDeleting` handler returns. Update the bound collection in the handler and let the Grid do the reload:
 
 ```csharp
-// No @ref needed on DxGrid
 void OnEditModelSaving(GridEditModelSavingEventArgs e) {
     var model = (Product)e.EditModel;
     if (e.IsNew)
         Items.Add(model);
     else
         e.CopyChangesToDataItem();
-    e.Reload = true; // triggers reload automatically after handler returns
-}
-
-void OnDataItemDeleting(GridDataItemDeletingEventArgs e) {
-    Items.Remove((Product)e.DataItem);
-    e.Reload = true;
+    // The Grid reloads itself after the handler returns
 }
 ```
 
-**`Grid.Reload()` vs `e.Reload`**:
-- Use `Grid.Reload()` when you hold `@ref="Grid"` and need to reload at an arbitrary moment.
-- Use `e.Reload = true` inside `EditModelSaving` / `DataItemDeleting` handlers when no `@ref` is held — cleaner and avoids the need for `IGrid` injection.
-- `Grid.Reload()` returns `void` — do **not** `await` it.
+When you call `Grid.Reload()` inside a handler yourself, set `e.Reload = false` to avoid a second reload. Call `Grid.Reload()` when the bound collection changes outside these handlers (for example, a button that modifies a `List<T>`).
 
 ## Input Validation
 
@@ -187,17 +179,17 @@ await Grid.CancelEditAsync();
 
 ## Popup Edit Form Size
 
-```razor
-<DxGrid EditMode="GridEditMode.PopupEditForm" ...>
-    <CustomizeElement>
-        @{ /* Use CSS to control popup width */ }
-    </CustomizeElement>
-</DxGrid>
-```
-
-To control popup size, apply CSS to the `.dxbs-popup` class or use `PopupEditFormCssClass`:
+Assign a CSS class with `PopupEditFormCssClass` and set the size in that class:
 
 ```razor
 <DxGrid EditMode="GridEditMode.PopupEditForm"
         PopupEditFormCssClass="my-popup">
 ```
+
+```css
+.my-popup {
+    min-width: 800px;
+}
+```
+
+The popup is 500px wide by default and has its own `max-width`, so a lone `width` in your class has no effect. To make the popup wider, set `min-width` (as the DevExpress docs sample does). If a rule is still ignored, make the selector more specific than a single class.

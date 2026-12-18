@@ -215,11 +215,29 @@ exportToExcel({ worksheet, component: e.component, selectedRowsOnly: true });
 
 ---
 
+## Export to CSV
+
+Add `'csv'` to `export.formats` only when the user asks for CSV. Cell values that start with `=`, `+`, `-`, or `@` run as formulas when the recipient opens the file in a spreadsheet application, so pass `encodeExecutableContent: true` to the exporter:
+
+```ts
+if (e.format === 'csv') {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet('Employees');
+    exportToExcel({ worksheet, component: e.component, encodeExecutableContent: true }).then(() => {
+        workbook.csv.writeBuffer().then((buffer) => {
+            saveAs(new Blob([buffer], { type: 'application/octet-stream' }), 'Employees.csv');
+        });
+    });
+}
+```
+
+---
+
 ## Common `export` Options
 
 | Option | Type | Description |
 |---|---|---|
 | `enabled` | `Boolean` | Shows the Export button in the toolbar |
-| `formats` | `Array` | `['xlsx']`, `['pdf']`, or `['xlsx', 'pdf']` |
+| `formats` | `Array` | `['xlsx']`, `['pdf']`, `['xlsx', 'pdf']`, or with `'csv'` (see Export to CSV) |
 | `fileName` | `String` | Default file name (without extension) |
 | `allowExportSelectedData` | `Boolean` | Adds "Export selected rows" option to the button dropdown |

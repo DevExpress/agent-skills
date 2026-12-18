@@ -36,36 +36,23 @@
   appears missing, the script exits INCONCLUSIVE (exit code 2) rather than claiming success or
   failure — verify in a real browser in that case.
 
-  LAUNCH MODE (-ProjectDir). Prefer this over -Url. The script starts the app itself, checks the
-  port is free before launching and that the launched process stays alive on every poll, and
-  stops only the process it started — so a dead launch reports INCONCLUSIVE instead of silently
-  attaching to whatever else answers on that port. The RESULT block carries the provenance line
-  ("Launched by script: pid N, bound after N s on attempt N"), so a verbatim paste always states which
-  server was verified.
-
   WHAT THIS SCRIPT CANNOT DO. It fetches and parses page text; it does NOT execute JavaScript. It
   reads the init script's "callbacks" map, so it DOES fail a handler that is declared below the
   init script (a guaranteed ReferenceError at init), and WARNS when a handler has no declaration
   anywhere in the page HTML — only a warning, because the handler may legitimately live in an
   external .js file this script never opens. A handler that runs and throws, or that runs and does
   the WRONG thing (wrong ActionId / ExportFormatID), produces the same PASS as a correct one.
-  Whenever handlers are present the output says the browser check is required and, without
-  -KeepAlive, that it was NOT done — 'handler behaviour' is named in the VERIFIED stamp's
-  NOT-verified list. Use -KeepAlive and read the real console with a browser-automation tool.
+  Whenever handlers are present the output says the browser check is required and that it was NOT done — 'handler behaviour' is named in the VERIFIED stamp's
+  NOT-verified list. Keep the app running and read the real console with a browser-automation tool.
+
+.PARAMETER Url
   Full URL of an ALREADY-RUNNING page, e.g. http://localhost:5276/Reports/Viewer.
-  Mutually exclusive with -ProjectDir. The RESULT block is stamped to say the server was not
-  launched by this script.
+  Start the app yourself before running the script. The RESULT block is stamped to say the server
+  was started outside this script.
 
-.PARAMETER ProjectDir
-  Project DIRECTORY (not the .csproj) to `dotnet run` -- which builds and executes it, so point
-  it only at a project you trust. Passed via -WorkingDirectory, so a path containing spaces is
-  safe. Requires -Route.
-
-.PARAMETER Route
-  Page route to verify in launch mode, e.g. /Reports/Viewer
-
-.PARAMETER Port
-  Port for launch mode. Default 0 = pick a free one automatically.
+.PARAMETER SourceDir
+  Optional. The project DIRECTORY whose C# sources are scanned (read-only, never built or run) for
+  a project that registers both IReportProvider and ReportStorageWebExtension.
 
 .PARAMETER Component
   Which control the page hosts: Viewer, Designer, ParametersPanel, or Auto (default).
@@ -75,45 +62,22 @@
   Promote warnings (missing Bootstrap/ace, a handler with no declaration in the page) to
   failures.
 
-.PARAMETER KeepAlive
-  Launch mode only. Leave the launched server RUNNING after the static checks, and print its URL
-  and PID, so a browser-automation MCP (Chrome DevTools MCP, Playwright MCP, BrowserTools MCP, or
-  similar) can navigate to it and read the console -- the only way to catch a client-side handler
-  that is undefined or throwing. THE CALLER MUST STOP THE PRINTED PID when finished; the script
-  prints the exact command. Early-exit paths (launch failed, never bound) always tear down, so a
-  dead launch is never left running.
-
 .PARAMETER TimeoutSec
   Per-request timeout. Default 100.
-
-.PARAMETER StartupTimeoutSec
-  Wall-clock seconds to wait for the app to bind in launch mode. Default 60.
-
-.EXAMPLE
-  ./Verify-ReportingPage.ps1 -ProjectDir 'C:\src\My App\Web' -Route /Reports/Viewer
-
-.EXAMPLE
-  ./Verify-ReportingPage.ps1 -ProjectDir 'C:\src\My App\Web' -Route /Reports/Designer -Component Designer
 
 .EXAMPLE
   ./Verify-ReportingPage.ps1 -Url http://localhost:5276/Reports/Viewer
 
 .OUTPUTS
-  Exit code 0 = PASS, 1 = FAIL, 2 = INCONCLUSIVE (unidentifiable resources, the app never
-  started / the port was already taken, or the route did not render (401/403 or redirect) -- neither of which is success).
+  Exit code 0 = PASS, 1 = FAIL, 2 = INCONCLUSIVE (unidentifiable resources, or the route did not render (401/403 or redirect) -- neither of which is success).
 #>
-[CmdletBinding(DefaultParameterSetName = 'Url')]
 param(
-    [Parameter(Mandatory = $true, ParameterSetName = 'Url')][string]$Url,
-    [Parameter(Mandatory = $true, ParameterSetName = 'Launch')][string]$ProjectDir,
-    [Parameter(Mandatory = $true, ParameterSetName = 'Launch')][string]$Route,
-    [Parameter(ParameterSetName = 'Launch')][int]$Port = 0,
+    [Parameter(Mandatory = $true)][string]$Url,
+    [string]$SourceDir,
     [ValidateSet('Auto', 'Viewer', 'Designer', 'ParametersPanel')]
     [string]$Component = 'Auto',
     [switch]$Strict,
-    [switch]$KeepAlive,
-    [int]$TimeoutSec = 100,
-    [int]$StartupTimeoutSec = 60
+    [int]$TimeoutSec = 100
 )
 
 Set-StrictMode -Version Latest
@@ -194,84 +158,8 @@ $ComponentSpecs = @{
                          ExpectedJs = @('bootstrap'); RequiredCss = @('dxTheme','analyticsCommon','analyticsTheme','viewerCss') }
 }
 
-# ---------------------------------------------------------------------------------------------
-# 0. Launch mode
-# ---------------------------------------------------------------------------------------------
-# Owns the app's lifetime so the page verified is provably the one this run built:
-#   a) the target port must be FREE before launching, or a foreign server would answer instead.
-#   b) the launched process must still be ALIVE on every poll; a dead launch reports INCONCLUSIVE.
-$script:launched   = $null   # process we started; $null in -Url mode
-$script:launchStamp = $null  # provenance line, printed inside the RESULT block
-$script:launchLog  = $null
-$script:launchLogDir = $null # per-run temp directory holding the redirected stdout/stderr
-$script:launchPort = 0       # port we bound; used to identify the apphost at teardown
-$script:launchTime = $null   # taken BEFORE Start-Process; anything older cannot be ours
-$script:keepRunning = $false # set only by -KeepAlive, so the teardown guard skips this run
-
-function Stop-LaunchedApp {
-    if ($null -eq $script:launched) { return }
-    $procId = $script:launched.Id
-    $script:launched = $null
-
-    # `dotnet run` spawns an apphost named after the project, which survives a parent-only kill
-    # and keeps bin/ locked and the port bound if not also terminated.
-    $tree = [System.Collections.Generic.List[int]]::new()
-    $tree.Add($procId)
-    try {
-        foreach ($kid in (Get-CimInstance Win32_Process -Filter "ParentProcessId=$procId" -ErrorAction SilentlyContinue)) {
-            if (-not $tree.Contains([int]$kid.ProcessId)) { $tree.Add([int]$kid.ProcessId) }
-        }
-    } catch { }
-
-    # Port ownership widens the set, but only for a process that started at or after our launch
-    # time -- an unrelated process that later reused a recycled ephemeral port must not be killed.
-    $foreign = [System.Collections.Generic.List[int]]::new()
-    try {
-        foreach ($conn in (Get-NetTCPConnection -LocalPort $script:launchPort -State Listen -ErrorAction SilentlyContinue)) {
-            $ownerPid = [int]$conn.OwningProcess
-            if ($ownerPid -le 4 -or $tree.Contains($ownerPid)) { continue }
-            $isOurs = $false
-            try {
-                $owner = Get-Process -Id $ownerPid -ErrorAction SilentlyContinue
-                $isOurs = ($null -ne $owner -and $null -ne $script:launchTime -and $owner.StartTime -ge $script:launchTime)
-            } catch { }
-            if ($isOurs) { $tree.Add($ownerPid) }
-            elseif (-not $foreign.Contains($ownerPid)) { $foreign.Add($ownerPid) }
-        }
-    } catch { }
-    if ($foreign.Count -gt 0) {
-        Write-Host ("  Port {0} is also held by pid(s) {1}, which predate this launch. Left running." -f $script:launchPort, ($foreign -join ', ')) -ForegroundColor DarkYellow
-    }
-
-    try {
-        if ($IsWindows) { & taskkill.exe /PID $procId /T /F *>$null }
-        foreach ($id in $tree) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
-    } catch { }
-
-    # taskkill returns before the tree has finished exiting; wait for every identified process to
-    # be gone and the port to be released so an immediate rebuild/relaunch does not race it.
-    $waitForPort = ($foreign.Count -eq 0)
-    foreach ($i in 1..100) {
-        $alive = @($tree | ForEach-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
-        if ($alive.Count -eq 0 -and ((-not $waitForPort) -or (Test-TcpPortFree -P $script:launchPort))) { break }
-        Start-Sleep -Milliseconds 100
-    }
-}
-
-function Test-TcpPortFree {
-    param([int]$P)
-    $client = [System.Net.Sockets.TcpClient]::new()
-    try {
-        $async = $client.BeginConnect([System.Net.IPAddress]::Loopback, $P, $null, $null)
-        if ($async.AsyncWaitHandle.WaitOne(400) -and $client.Connected) { return $false }
-        return $true
-    } catch { return $true } finally { $client.Dispose() }
-}
-
-# Emits the verdict detail, then a one-line VERIFIED stamp on success only, and exits. With
-# -KeepAlive the launched server is left up so a browser-automation tool can read the real console.
-# Early-exit paths (launch failed, never bound) call Stop-LaunchedApp directly and never reach
-# here, so a dead launch is never left running.
+# Emits the verdict detail, then a one-line VERIFIED stamp on success only, and exits.
+# A failed run never emits the stamp.
 function Write-FinalResult {
     param(
         [Parameter(Mandatory = $true)][string]$Verdict,
@@ -283,50 +171,25 @@ function Write-FinalResult {
     $handlerCount = @($script:handlerPairs).Count
     $handlerNames = (@($script:handlerPairs) | ForEach-Object { $_.Event }) -join ', '
 
-    if ($KeepAlive -and $null -ne $script:launched) {
-        $script:keepRunning = $true   # tells the teardown guard at the end of the script to stand down
-        $keptPid = $script:launched.Id
-        Write-Host "`nSERVER LEFT RUNNING for browser check" -ForegroundColor Cyan
-        Write-Host "  URL: $Url"
-        Write-Host "  PID: $keptPid"
-        Write-Host "  Stop it when done:  Stop-Process -Id $keptPid -Force"
-        if ($script:launchLogDir) { Write-Host "  Its logs (delete when done): $script:launchLogDir" }
-        # Fields, not prose: an unverified claim and a verified one read identically as prose, but
-        # a blank field cannot be mistaken for a completed check.
-        $browserLine = @"
-Browser check: server left running at $Url (pid $keptPid). Fill in EVERY field below from the
-         browser itself, or replace this whole line with 'NOT DONE - no browser tool available'.
-         A field left as ____ , or filled from anything other than the tool's own output, is a
-         reporting failure - not a shortcut.
-           console errors - count, then the verbatim text of each: ____
-           non-200 requests - count, then URL + status of each (favicon.ico excluded): ____
-           typeof window.$($script:instanceName): ____
-"@
-        if ($resolvedComponent -eq 'Designer') {
-            $browserLine += "`n           ReportStorageGetUrls() - count + report names returned: ____"
-        }
+    # Handlers and Designer storage are independent concerns; both must be surfaced when both apply.
+    $notDoneParts = @()
+    if ($handlerCount -gt 0) {
+        $notDoneParts += "$handlerCount client-side handler(s) wired on this page ($handlerNames) - nothing in this run executed them, so the customization they implement is NOT VERIFIED."
+    }
+    if ($resolvedComponent -eq 'Designer') {
+        $notDoneParts += "Report storage is NOT VERIFIED: a Designer whose storage is missing, dead, or shadowed by a conflicting IReportProvider reaches this same verdict. Run the read-only probe in references/report-storage.md."
+    }
+    if ($notDoneParts.Count -gt 0) {
+        $browserLine = "Browser check: REQUIRED BUT NOT DONE - " + ($notDoneParts -join ' ALSO: ') + " Keep the app running and read the browser console with any browser-automation tool."
     } else {
-        Stop-LaunchedApp
-        # Handlers and Designer storage are independent concerns; both must be surfaced when both apply.
-        $notDoneParts = @()
-        if ($handlerCount -gt 0) {
-            $notDoneParts += "$handlerCount client-side handler(s) wired on this page ($handlerNames) - nothing in this run executed them, so the customization they implement is NOT VERIFIED."
-        }
-        if ($resolvedComponent -eq 'Designer') {
-            $notDoneParts += "Report storage is NOT VERIFIED: a Designer whose storage is missing, dead, or shadowed by a conflicting IReportProvider reaches this same verdict. Run the read-only probe in references/report-storage.md."
-        }
-        if ($notDoneParts.Count -gt 0) {
-            $browserLine = "Browser check: REQUIRED BUT NOT DONE - " + ($notDoneParts -join ' ALSO: ') + " Re-run with -KeepAlive and read the browser console with any browser-automation tool."
-        } else {
-            $browserLine = 'Browser check: not required - no client-side handlers detected in the rendered page.'
-        }
+        $browserLine = 'Browser check: not required - no client-side handlers detected in the rendered page.'
     }
 
     # Agent-facing detail; not meant to be pasted verbatim. The VERIFIED stamp at the end of this
     # function is the one line a reply needs.
     Write-Host "`nStatic verification detail" -ForegroundColor Cyan
     Write-Host 'Verified with: Verify-ReportingPage.ps1 (static checks only - does not execute JavaScript)'
-    if ($script:launchStamp) { Write-Host $script:launchStamp }
+    Write-Host $serverStamp
     Write-Host "Verdict: $Verdict (exit $ExitCode)"
     Write-Host 'Checked: resource status, required libraries and stylesheets, load order, init-vs-library order,'
     Write-Host '         duplicate loads, stylesheet asset references, leaked Razor text'
@@ -349,7 +212,7 @@ Browser check: server left running at $Url (pid $keptPid). Fill in EVERY field b
     if ($ExitCode -eq 0) {
         $notVerified = @('JS execution')
         if ($handlerCount -gt 0) { $notVerified += 'handler behaviour' }
-        if ($resolvedComponent -eq 'Designer' -and -not $KeepAlive) { $notVerified += 'report storage' }
+        if ($resolvedComponent -eq 'Designer') { $notVerified += 'report storage' }
         Write-Host ("`nVERIFIED: {0} - static checks only. NOT verified: {1}." -f $Verdict, ($notVerified -join ', ')) -ForegroundColor Cyan
     } else {
         Write-Host "`nNo VERIFIED stamp is emitted for a failed run. The only accurate report is NOT VERIFIED" -ForegroundColor Yellow
@@ -360,102 +223,20 @@ Browser check: server left running at $Url (pid $keptPid). Fill in EVERY field b
     exit $ExitCode
 }
 
-# Everything below runs inside try/finally so that ANY unexpected terminating error still tears
-# the launched app down. `exit` inside Write-FinalResult still runs the finally block.
-try {
-
-if ($PSCmdlet.ParameterSetName -eq 'Launch') {
-    if (-not (Test-Path -LiteralPath $ProjectDir -PathType Container)) {
-        Write-Host "INCONCLUSIVE - -ProjectDir '$ProjectDir' is not a directory. Pass the project FOLDER, not the .csproj." -ForegroundColor Yellow
-        exit 2
-    }
-    if ($Port -eq 0) {
-        $probe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
-        $probe.Start(); $Port = $probe.LocalEndpoint.Port; $probe.Stop()
-    }
-    if (-not (Test-TcpPortFree -P $Port)) {
-        Write-Host "INCONCLUSIVE - port $Port is already in use. Something else would answer this verification; refusing to report on a server this script did not start. Stop it, or omit -Port to auto-pick a free one." -ForegroundColor Yellow
-        exit 2
-    }
-
-    if (-not $Route.StartsWith('/')) { $Route = "/$Route" }
-    $Url = "http://localhost:$Port$Route"
-    $script:launchPort = $Port
-    # Random name inside a directory this run creates and deletes, so logs (which routinely carry
-    # connection strings) never linger and the name can't be guessed by another local process.
-    $script:launchLogDir = Join-Path ([System.IO.Path]::GetTempPath()) ('dx-verify-' + [System.IO.Path]::GetRandomFileName())
-    New-Item -ItemType Directory -Path $script:launchLogDir -Force | Out-Null
-    $script:launchLog = Join-Path $script:launchLogDir 'app'
-
-    Write-Host "Launching: dotnet run in '$ProjectDir' on port $Port" -ForegroundColor Cyan
-    $script:launchTime = Get-Date
-    $script:launched = Start-Process dotnet `
-        -ArgumentList 'run', '--urls', "http://localhost:$Port" `
-        -WorkingDirectory $ProjectDir -PassThru -NoNewWindow `
-        -RedirectStandardOutput "$script:launchLog.out" -RedirectStandardError "$script:launchLog.err"
-
-    $bound = $false
-    $attempt = 0
-    while (((Get-Date) - $script:launchTime).TotalSeconds -lt $StartupTimeoutSec) {
-        $attempt++
-        if ($script:launched.HasExited) {
-            Write-Host "`nLAUNCH FAILED - dotnet exited with code $($script:launched.ExitCode) after $([int]((Get-Date) - $script:launchTime).TotalSeconds) s. The app never started, so there is nothing to verify." -ForegroundColor Red
-            foreach ($f in @("$script:launchLog.err", "$script:launchLog.out")) {
-                if (Test-Path $f) { Get-Content $f -TotalCount 20 | ForEach-Object { Write-Host "  | $_" -ForegroundColor DarkGray } }
-            }
-            Write-Host "INCONCLUSIVE - app did not start." -ForegroundColor Yellow
-            Stop-LaunchedApp   # dotnet run can exit while the apphost it spawned survives
-            exit 2
-        }
-        try { Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 2 | Out-Null; $bound = $true; break }
-        catch {
-            # A status code means the app IS bound and routed; the route itself threw. In PowerShell
-            # a 500 raises, so without this the poll mistakes a server error for "not started yet".
-            $st = $null; try { $st = [int]$_.Exception.Response.StatusCode } catch { }
-            # 401/403 = bound and routed, just behind auth.
-            if ($st -eq 401 -or $st -eq 403) { $bound = $true; break }
-            if ($st -and $st -ge 400) {
-                Write-Host "`nFAIL - app is running, but $Route returned HTTP $st." -ForegroundColor Red
-                foreach ($f in @("$script:launchLog.err", "$script:launchLog.out")) {
-                    if (Test-Path $f) { Get-Content $f -Tail 40 | ForEach-Object { Write-Host "  | $_" -ForegroundColor DarkGray } }
-                }
-                Write-Host "The exception above is the defect. Do NOT raise -StartupTimeoutSec; the app started fine." -ForegroundColor Red
-                Stop-LaunchedApp
-                exit 1
-            }
-            Start-Sleep -Seconds 1
-        }
-    }
-
-    if (-not $bound) {
-        Write-Host "`nINCONCLUSIVE - app did not bind to $Url within ${StartupTimeoutSec}s." -ForegroundColor Yellow
-        foreach ($f in @("$script:launchLog.err", "$script:launchLog.out")) {
-            if (Test-Path $f) { Get-Content $f -Tail 20 | ForEach-Object { Write-Host "  | $_" -ForegroundColor DarkGray } }
-        }
-        Write-Host "If the log above shows 'address already in use', a stale server - or this project's" -ForegroundColor Yellow
-        Write-Host "  own launchSettings.json ports - is holding a port. Stop that process and re-run." -ForegroundColor Yellow
-        Write-Host "NEXT STEP - re-run this exact command once with -StartupTimeoutSec 180. A cold start with" -ForegroundColor Yellow
-        Write-Host "  the full DevExpress dependency graph can exceed ${StartupTimeoutSec}s. If it times out again," -ForegroundColor Yellow
-        Write-Host "  report NOT VERIFIED and stop. Do NOT start the app yourself - a hand-started server is not" -ForegroundColor Yellow
-        Write-Host "  verification, and this script catches defects a browser console cannot see." -ForegroundColor Yellow
-        Stop-LaunchedApp
-        exit 2
-    }
-
-    $bindSec = [int]((Get-Date) - $script:launchTime).TotalSeconds
-    $script:launchStamp = "Launched by script: pid $($script:launched.Id), bound after $bindSec s on attempt $attempt, port $Port"
-    Write-Host "APP UP after $bindSec s (pid $($script:launched.Id))`n" -ForegroundColor Green
-    if ($bindSec -gt 15) {
-        $notes.Add("App took $bindSec s to bind. That is slow for a local ASP.NET app (typically 3-8 s); if this repeats, check for a blocking startup path.")
-    }
-} else {
-    $script:launchStamp = "Launched by script: NO - verified a pre-existing server at $Url"
-}
-
 # ---------------------------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------------------------
+# A route typed with a leading slash after the port ("http://localhost:5000//Reports/Viewer")
+# is a different URL on the server and would FAIL a page that is not broken. Collapse repeated
+# slashes in the path only; the scheme, host, query and fragment are left alone.
+$urlBuilder = [UriBuilder]$Url
+if ($urlBuilder.Path -match '/{2,}') {
+    $urlBuilder.Path = $urlBuilder.Path -replace '/{2,}', '/'
+    $notes.Add("The URL had repeated slashes in its path; verified '$($urlBuilder.Uri.AbsoluteUri)' instead of '$Url'.")
+    $Url = $urlBuilder.Uri.AbsoluteUri
+}
 $baseUri = [Uri]$Url
+$serverStamp = "Server: started outside this script (verified $Url)."
 $script:webArgs = @{ UseBasicParsing = $true; TimeoutSec = $TimeoutSec }
 if ($baseUri.Scheme -eq 'https') {
     if ($baseUri.IsLoopback) {
@@ -526,15 +307,13 @@ if ($page.Status -eq 401 -or $page.Status -eq 403 -or
     $why = if ($page.Status -eq 200) { "redirected to $($page.Final.AbsolutePath)" } else { "HTTP $($page.Status)" }
     Write-Host "INCONCLUSIVE - $($baseUri.AbsolutePath) did not render ($why) - most often authentication." -ForegroundColor Yellow
     Write-Host "  Not a page defect - do not change bundles or the view. Re-run against the route that serves the page, or report NOT VERIFIED." -ForegroundColor Yellow
-    Write-Host $script:launchStamp -ForegroundColor DarkCyan
-    Stop-LaunchedApp
+Write-Host $serverStamp -ForegroundColor DarkCyan
     exit 2
 }
 if ($page.Status -ne 200) {
     Write-Host "FAIL: page returned HTTP $($page.Status). $($page.Error)" -ForegroundColor Red
-    Write-Host $script:launchStamp -ForegroundColor DarkCyan
+Write-Host $serverStamp -ForegroundColor DarkCyan
     foreach ($n in $notes) { Write-Host "NOTE: $n" -ForegroundColor DarkCyan }
-    Stop-LaunchedApp
     exit 1
 }
 $html = $page.Content
@@ -734,16 +513,20 @@ if ($Component -eq 'Auto') {
 $spec = $ComponentSpecs[$resolvedComponent]
 
 # ---------------------------------------------------------------------------------------------
-# 4b. Report-resolution service conflict (launch mode only — needs the project's startup source)
+# 4b. Report-resolution service conflict (-SourceDir only — needs the project's startup source)
 # ---------------------------------------------------------------------------------------------
 # IReportProvider and ReportStorageWebExtension both resolve a report name, by different
-# mechanisms. Registered together, IReportProvider takes priority for loading: the 
+# mechanisms. Registered together, IReportProvider takes priority for loading: the
 # Viewer serves a stale report, nothing throws, and every check in this script still passes.
-if ($PSCmdlet.ParameterSetName -eq 'Launch') {
-    $startupFiles = @(Get-ChildItem -LiteralPath $ProjectDir -Filter '*.cs' -File -Recurse -ErrorAction SilentlyContinue |
+if ($SourceDir) {
+    $startupFiles = @(Get-ChildItem -LiteralPath $SourceDir -Filter '*.cs' -File -Recurse -ErrorAction SilentlyContinue |
                       Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' })
     if ($startupFiles.Count -eq 0) {
-        $notes.Add("Report-resolution conflict check SKIPPED: no C# sources found under '$ProjectDir', so IReportProvider and ReportStorageWebExtension could not be compared.")
+        $notes.Add("Report-resolution conflict check SKIPPED: no C# sources found under '$SourceDir', so IReportProvider and ReportStorageWebExtension could not be compared.")
+    } elseif (-not ($startupFiles | Where-Object { $_.Name -in @('Program.cs', 'Startup.cs') })) {
+        # A directory with C# files but no startup file is the wrong folder (a solution root, a
+        # library project): the registrations would not be there and the check would pass vacuously.
+        $notes.Add("Report-resolution conflict check SKIPPED: '$SourceDir' has C# sources but no Program.cs or Startup.cs. Pass the web project's own folder, or compare the registrations by hand.")
     } else {
         $startupText = (@($startupFiles | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n")
         $startupText = [regex]::Replace($startupText, '/\*[\s\S]*?\*/', ' ')
@@ -758,6 +541,8 @@ if ($PSCmdlet.ParameterSetName -eq 'Launch') {
             $failures.Add("This project registers BOTH IReportProvider and ReportStorageWebExtension. IReportProvider takes priority for loading, ReportStorageWebExtension is only called for saving. Symptom: reports saved in the Designer never come back. Remove one registration entirely - see references/report-storage.md, 'Conflict warning'.")
         }
     }
+} elseif ($resolvedComponent -eq 'Designer') {
+    $notes.Add("Report-resolution conflict check NOT RUN: -SourceDir was not passed. A Designer whose project registers both IReportProvider and ReportStorageWebExtension passes this script. Re-run with -SourceDir '<web project folder>'.")
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -1010,7 +795,7 @@ if ($inconclusive) {
 }
 
 Write-Host "`n================== RESULT ==================" -ForegroundColor Cyan
-Write-Host $script:launchStamp -ForegroundColor DarkCyan
+Write-Host $serverStamp -ForegroundColor DarkCyan
 foreach ($n in $notes)    { Write-Host "NOTE: $n" -ForegroundColor DarkCyan }
 foreach ($w in $warnings) { Write-Host "WARN: $w" -ForegroundColor Yellow }
 
@@ -1030,13 +815,3 @@ Write-Host "FAIL — $($failures.Count) issue(s):" -ForegroundColor Red
 $failures | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
 Write-FinalResult -Verdict 'FAIL' -ExitCode 1
 
-}
-finally {
-    # Reached on every path, including an unhandled error and the `exit` inside Write-FinalResult.
-    if (-not $script:keepRunning) {
-        Stop-LaunchedApp
-        if ($script:launchLogDir -and (Test-Path -LiteralPath $script:launchLogDir)) {
-            Remove-Item -LiteralPath $script:launchLogDir -Recurse -Force -ErrorAction SilentlyContinue
-        }
-    }
-}

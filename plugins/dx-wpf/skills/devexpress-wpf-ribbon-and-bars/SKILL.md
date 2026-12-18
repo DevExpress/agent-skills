@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-ribbon-and-bars
-description: Build WPF applications with the DevExpress Ribbon control, toolbars, and menus. Use when adding RibbonControl, ToolBarControl, MainMenuControl, StatusBarControl, BarManager, or RibbonStatusBarControl to a WPF window; defining bar items (BarButtonItem, BarCheckItem, BarSplitButtonItem, BarSubItem, BarEditItem, BarStaticItem, BarItemSeparator) and bar item links; building Ribbon structure with RibbonPageCategory, RibbonPage, RibbonPageGroup; configuring Quick Access Toolbar, Application Menu, BackstageView, Ribbon Status Bar; using glyphs, ItemDisplayMode, RibbonStyle; merging child window bars/ribbons into the parent (MDI merging via DockLayoutManager). Also use when someone mentions "ThemedWindow", "WindowKind=Ribbon", "DevExpress.Xpf.Ribbon", "DevExpress.Xpf.Bars", "dxr:", "dxb:", "BarItem", or asks about Office-style UIs in WPF. Covers .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows (net8.0-windows). The main window must be a ThemedWindow (not a regular Window) for full Ribbon integration. A valid DevExpress license is required.
+name: "devexpress-wpf-ribbon-and-bars"
+description: "Build WPF applications with the DevExpress Ribbon control, toolbars, and menus. Use when adding RibbonControl, ToolBarControl, MainMenuControl, StatusBarControl, BarManager, or RibbonStatusBarControl to a WPF window; defining bar items (BarButtonItem, BarCheckItem, BarSplitButtonItem, BarSubItem, BarEditItem, BarStaticItem, BarItemSeparator) and bar item links; building Ribbon structure with RibbonPageCategory, RibbonPage, RibbonPageGroup; configuring Quick Access Toolbar, Application Menu, BackstageView, Ribbon Status Bar; using glyphs (including DevExpress Fluent icons via DXImage icon names and ApplicationThemeHelper.ActiveIconSet), item badges, ItemDisplayMode, RibbonStyle; merging child window bars/ribbons into the parent (MDI merging via DockLayoutManager). Also use when someone mentions \"ThemedWindow\", \"WindowKind=Ribbon\", \"DevExpress.Xpf.Ribbon\", \"DevExpress.Xpf.Bars\", \"dxr:\", \"dxb:\", \"BarItem\", or asks about Office-style UIs in WPF. Covers .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows (net10.0-windows). The main window must be a ThemedWindow (not a regular Window) for full Ribbon integration. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Ribbon and Bars
@@ -40,17 +40,17 @@ Use this skill when you need to:
 
 `DevExpress.Wpf.Ribbon` brings `DevExpress.Wpf.Bars` transitively — you don't install Bars separately.
 
-### .NET 8+
+### .NET
 
 ```bash
 dotnet add package DevExpress.Wpf.Ribbon
 ```
 
-Add to `.csproj`:
+For a new project, add to `.csproj` (in an existing project, keep its `-windows` target framework):
 
 ```xml
 <PropertyGroup>
-  <TargetFramework>net8.0-windows</TargetFramework>
+  <TargetFramework>net10.0-windows</TargetFramework>
   <UseWPF>true</UseWPF>
 </PropertyGroup>
 ```
@@ -65,7 +65,7 @@ All DevExpress packages must share a version. A valid DevExpress license is requ
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-1. **Target framework**: .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: .NET or .NET Framework 4.x?
 2. **Ribbon or bars**: Office-style Ribbon, classic toolbar/menu/status bar layout, or both? **Don't mix `RibbonControl` and `BarManager` in the same window — pick one paradigm.**
 3. **Window**: Is the main window already a `ThemedWindow`? If not, it must be converted before adding Ribbon UI.
 4. **Bar layout**: For non-ribbon UIs, prefer standalone `ToolBarControl` / `MainMenuControl` / `StatusBarControl` over the older `BarManager`. Use `BarManager` only when you need centralized item sharing across many bars.
@@ -106,6 +106,7 @@ When you need to:
 - Convert a plain `Window` to `ThemedWindow` (required for Ribbon)
 - Place the first `RibbonControl` and configure `WindowKind="Ribbon"`
 - Pick a `RibbonStyle` (Office2007 / Office2010 / Office2019 / OfficeSlim / TabletOffice)
+- Apply a Mica / Acrylic window backdrop (`ThemedWindow.BackdropType`, v26.2+)
 
 ### Items and Item Links
 Refer to [references/items-and-links.md](references/items-and-links.md)
@@ -114,6 +115,8 @@ When you need to:
 - Add `BarButtonItem`, `BarCheckItem`, `BarSplitButtonItem`, `BarSubItem`, `BarEditItem`, separators
 - Understand the difference between **item** and **link** (and when to use each)
 - Set glyphs (`Glyph` / `LargeGlyph` / `MediumGlyph`), display modes (`Default`, `Content`, `ContentAndGlyph`), alignment
+- Use DevExpress Icon Library icons by name (`{dx:DXImage add_circle}`, `Palette=Neutral`) or switch the app to Fluent icons (`ApplicationThemeHelper.ActiveIconSet`) — v26.2+
+- Add badges to bar items and Ribbon pages (`BarItem.Badge`, `RibbonPage.Badge`)
 - Wire items to MVVM commands (`Command` / `CommandParameter`) or `ItemClick` events
 - Generate items dynamically from a ViewModel collection (`ItemLinksSource` + templates)
 
@@ -152,6 +155,7 @@ When you need to:
 - Understand the nesting: `RibbonControl` → `RibbonPageCategory` → `RibbonPage` → `RibbonPageGroup` → `BarItem`
 - Add the default page category (always visible) vs custom (contextual) categories
 - Configure the Quick Access Toolbar (`ToolbarItems`) and Page Header Region (`PageHeaderItems`)
+- Show the page header button; host an Accordion navigation rail pane button and a `NavigationFrame` Back button in the Ribbon window header (v26.2+)
 - Add an `ApplicationMenu` (Office 2007 style) or `BackstageViewControl` (Office 2010+ style)
 - Add a `RibbonStatusBarControl` at the bottom of the window
 - Show contextual pages on demand (visible only when relevant)
@@ -182,7 +186,7 @@ A `ThemedWindow` with `RibbonControl`, Quick Access Toolbar, Application Menu, t
                                    Glyph="{dx:DXImage SvgImages/Save/Save.svg}"
                                    Command="{Binding SaveCommand}"/>
                 <dxb:BarButtonItem Content="Undo"
-                                   Glyph="{dx:DXImage SvgImages/Edit/Undo.svg}"
+                                   Glyph="{dx:DXImage SvgImages/History/Undo.svg}"
                                    Command="{Binding UndoCommand}"/>
             </dxr:RibbonControl.ToolbarItems>
 
@@ -203,16 +207,16 @@ A `ThemedWindow` with `RibbonControl`, Quick Access Toolbar, Application Menu, t
                 <dxr:RibbonPage Caption="Home">
                     <dxr:RibbonPageGroup Caption="Clipboard">
                         <dxb:BarButtonItem Content="Cut"
-                                           Glyph="{dx:DXImage Image=Cut_16x16.png}"
-                                           LargeGlyph="{dx:DXImage Image=Cut_32x32.png}"
+                                           Glyph="{dx:DXImage SvgImages/Edit/Cut.svg}"
+                                           LargeGlyph="{dx:DXImage SvgImages/Edit/Cut.svg}"
                                            Command="{Binding CutCommand}"/>
                         <dxb:BarButtonItem Content="Copy"
-                                           Glyph="{dx:DXImage Image=Copy_16x16.png}"
-                                           LargeGlyph="{dx:DXImage Image=Copy_32x32.png}"
+                                           Glyph="{dx:DXImage SvgImages/Edit/Copy.svg}"
+                                           LargeGlyph="{dx:DXImage SvgImages/Edit/Copy.svg}"
                                            Command="{Binding CopyCommand}"/>
                         <dxb:BarButtonItem Content="Paste"
-                                           Glyph="{dx:DXImage Image=Paste_16x16.png}"
-                                           LargeGlyph="{dx:DXImage Image=Paste_32x32.png}"
+                                           Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
+                                           LargeGlyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                                            Command="{Binding PasteCommand}"/>
                     </dxr:RibbonPageGroup>
                 </dxr:RibbonPage>
@@ -248,6 +252,7 @@ A `ThemedWindow` with `RibbonControl`, Quick Access Toolbar, Application Menu, t
 | `ApplicationMenu` | The application menu (Office 2007 style) or `BackstageViewControl` (Office 2010+) |
 | `ToolbarItems` | Quick Access Toolbar items collection |
 | `PageHeaderItems` | Items shown at the right edge of the title bar |
+| `ShowPageHeaderButton` / `PageHeaderButtonCommand` | Compact header button (Office2019 / OfficeSlim / TabletOffice); v26.2+: an Accordion navigation rail uses it as its pane button |
 | `Categories` / `CategoriesSource` | Page categories (declarative or ViewModel-bound) |
 | `RibbonHeaderVisibility` / `RibbonTitleBarVisibility` | Show/hide the header / title bar areas |
 | `AllowSimplifiedRibbon` / `IsSimplified` | Office-2019-style single-line Ribbon mode |
@@ -258,7 +263,8 @@ A `ThemedWindow` with `RibbonControl`, Quick Access Toolbar, Application Menu, t
 | Property | Purpose |
 |---|---|
 | `Content` | Caption text (or any UI element) |
-| `Glyph` / `LargeGlyph` / `MediumGlyph` | 16x16 / 32x32 / 20x20 icons |
+| `Glyph` / `LargeGlyph` / `MediumGlyph` | 16x16 / 32x32 / 20x20 icons. v26.2+: one icon-library `Glyph` (`{dx:DXImage folder_open}`) serves all sizes |
+| `Badge` | A `dx:Badge` (count, text, status) shown over the glyph / content |
 | `RibbonStyle` | Per-item Ribbon display: `SmallWithText`, `SmallWithoutText`, `Large`, `Default` |
 | `BarItemDisplayMode` | `Default`, `Content` (caption only), `ContentAndGlyph` |
 | `Command` / `CommandParameter` | MVVM command |
@@ -282,7 +288,7 @@ A `ThemedWindow` with `RibbonControl`, Quick Access Toolbar, Application Menu, t
 
 ```xaml
 <dxr:RibbonPageGroup Caption="Clipboard">
-    <dxb:BarButtonItem Content="Paste" Glyph="{dx:DXImage Paste_16x16.png}"
+    <dxb:BarButtonItem Content="Paste" Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                        Command="{Binding PasteCommand}"/>
 </dxr:RibbonPageGroup>
 ```
@@ -295,7 +301,7 @@ The link is created implicitly. Use this for most cases.
 <dxb:BarManager>
     <dxb:BarManager.Items>
         <dxb:BarButtonItem x:Name="bPaste" Content="Paste"
-                           Glyph="{dx:DXImage Paste_16x16.png}"
+                           Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                            KeyGesture="Ctrl+V"
                            Command="{Binding PasteCommand}"/>
     </dxb:BarManager.Items>
@@ -340,9 +346,9 @@ Use explicit links when an item must appear in multiple places.
     </dxb:MainMenuControl>
 
     <dxb:ToolBarControl DockPanel.Dock="Top">
-        <dxb:BarButtonItem Content="Cut"   Glyph="{dx:DXImage Cut_16x16.png}"/>
-        <dxb:BarButtonItem Content="Copy"  Glyph="{dx:DXImage Copy_16x16.png}"/>
-        <dxb:BarButtonItem Content="Paste" Glyph="{dx:DXImage Paste_16x16.png}"/>
+        <dxb:BarButtonItem Content="Cut"   Glyph="{dx:DXImage SvgImages/Edit/Cut.svg}"/>
+        <dxb:BarButtonItem Content="Copy"  Glyph="{dx:DXImage SvgImages/Edit/Copy.svg}"/>
+        <dxb:BarButtonItem Content="Paste" Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"/>
     </dxb:ToolBarControl>
 
     <dxb:StatusBarControl DockPanel.Dock="Bottom">
@@ -358,10 +364,11 @@ Use explicit links when an item must appear in multiple places.
 | Symptom | Cause | Solution |
 |---|---|---|
 | Ribbon doesn't integrate with title bar; window has two title bars | Window is a regular `System.Windows.Window` | Convert to `dx:ThemedWindow` and set `WindowKind="Ribbon"`. |
-| `dxr:` / `dxb:` prefix unresolved | Missing namespace declaration or missing NuGet package | Add `xmlns:dxr=".../winfx/2008/xaml/ribbon"`, `xmlns:dxb=".../winfx/2008/xaml/bars"`. Install `DevExpress.Wpf.Ribbon`. |
+| `dxr:` / `dxb:` prefix unresolved | Missing namespace declaration or missing NuGet package | Add `xmlns:dxr="http://schemas.devexpress.com/winfx/2008/xaml/ribbon"`, `xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"`. Install `DevExpress.Wpf.Ribbon`. |
 | `error CS0104: 'Application' is an ambiguous reference` | `<ImplicitUsings>enable</ImplicitUsings>` + DevExpress.Wpf.Core transitively references `System.Windows.Forms` | Qualify `System.Windows.Application` in `App.xaml.cs`. |
-| Items appear but glyphs don't | Glyph path resolution failed | Use `{dx:DXImage Image=...png}` (raster) or `{dx:DXImage SvgImages/...svg}` (vector), or set `Glyph` to a `Uri` to a packed resource. |
-| Ribbon items move from large to small icons inconsistently | Items haven't been given both `Glyph` (small) and `LargeGlyph` (large) | Supply both; the Ribbon auto-swaps based on width and `RibbonStyle`. |
+| Items appear but glyphs don't | Glyph path resolution failed, or the `DevExpress.Images` NuGet package is missing | Install `DevExpress.Images`. Use `{dx:DXImage SvgImages/...svg}`, or set `Glyph` to a `Uri` to a packed resource. A legacy raster icon needs the `Image=` form (`{dx:DXImage Image=Paste_16x16.png}`) — a bare `{dx:DXImage Paste_16x16.png}` doesn't resolve. Icon names (`{dx:DXImage add_circle}`) require v26.2+. |
+| Ribbon items move from large to small icons inconsistently | Items haven't been given both `Glyph` (small) and `LargeGlyph` (large) | Supply both; the Ribbon auto-swaps based on width and `RibbonStyle`. v26.2+: use one icon-library glyph — the file is picked for the rendered size. |
+| Fluent icon by name shows nothing in a non-Fluent theme | The application icon set is `DesktopClassic`, which lacks that icon | Add `Set=Fluent` to the `{dx:DXImage}` markup, or set `ApplicationThemeHelper.ActiveIconSet = XpfIconSet.Fluent` before the first window is created. |
 | `BarItemLink` shows nothing | `BarItemName` doesn't match any `BarItem` `x:Name` in scope; or item is outside the `BarManager` that owns the link | Verify `x:Name`s and that both item and link are within the same `BarManager` or accessible scope. |
 | MDI merge doesn't happen | Child panel isn't inside a `DockLayoutManager` with `DocumentGroup` / `DocumentPanel`; or `MDIMergeStyle` is `Never` | Wrap docs in `DocumentGroup`. Use default `MDIMergeStyle.WhenChildActivated` or `Always`. |
 | Trying to style a bar item's pressed state via `Style.Triggers` doesn't apply | Standard WPF triggers on `BarItem` don't customize the rendered `BarItemLink` | Use `BarItem.Triggers` (the DevExpress collection) — it evaluates per link. See appearance-customization.md. |

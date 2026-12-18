@@ -6,11 +6,13 @@
 
 ---
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package and Assembly
 
 | Package | Assembly |
 |---|---|
-| `DevExpress.Win.VerticalGrid` | `DevExpress.XtraVerticalGrid.v26.1.dll` |
+| `DevExpress.Win.VerticalGrid` | `DevExpress.XtraVerticalGrid.v26.2.dll` |
 | `DevExpress.Win.Navigation` | (alternative, includes VerticalGrid) |
 
 Install with `dotnet add package` (requires a DevExpress license):

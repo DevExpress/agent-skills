@@ -42,10 +42,11 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
 
     // Add a highlight annotation on page 1 (1-based)
     // Bounds in page coordinate system (origin bottom-left, Y up, units = points)
+    // Returns null if the rectangle contains no text
     PdfTextMarkupAnnotationData highlight = processor.AddTextMarkupAnnotation(
         pageNumber: 1,
-        rect: new PdfRectangle(90, 100, 400, 120),
-        annotationType: PdfTextMarkupAnnotationType.Highlight);
+        rectangle: new PdfRectangle(90, 100, 400, 120),
+        style: PdfTextMarkupAnnotationType.Highlight);
 
     if (highlight != null)
     {
@@ -66,7 +67,7 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
     // Add a sticky note annotation
     PdfTextAnnotationData stickyNote = processor.AddTextAnnotation(
         pageNumber: 1,
-        point: new PdfPoint(50, 300));
+        location: new PdfPoint(50, 300));
 
     stickyNote.Author = "John Editor";
     stickyNote.Contents = "Please verify this figure.";
@@ -122,7 +123,7 @@ PdfMarkupAnnotationComment comment = markup.AddReply("Alice", "I agree with this
 comment.AddReply("Bob", "Thanks for the confirmation.");
 
 // Add a review status
-markup.AddReview("Carol", PdfAnnotationReviewState.Accepted);
+markup.AddReview("Carol", PdfAnnotationReviewStatus.Accepted);
 ```
 
 ## Flatten Annotations
@@ -183,7 +184,7 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
         new PdfRectangle(100, 700, 400, 720));
 
     redact.FillColor = new PdfRGBColor(0, 0, 0);     // Black fill after redaction
-    redact.BorderColor = new PdfRGBColor(1, 0, 0);   // Red border before applying
+    redact.Color = new PdfRGBColor(1, 0, 0);         // Red outline before applying
 
     // Apply the redaction — permanently removes content under the annotation
     // and burns in the fill color

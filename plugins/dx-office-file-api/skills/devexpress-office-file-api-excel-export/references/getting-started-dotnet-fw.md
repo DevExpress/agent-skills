@@ -13,26 +13,28 @@ Use this when you need to:
 ## System Requirements
 
 - .NET Framework 4.6.2 or later
-- Visual Studio 2019+ (recommended)
-- DevExpress installation (v25.2) or the DevExpress NuGet feed
+- Visual Studio 2026+ (recommended)
+- DevExpress installation (v26.2) or the DevExpress NuGet feed
 - Valid DevExpress license (Office File API or Universal Subscription)
+
+In an existing project, keep its target framework and DevExpress version. A new .NET Framework project targets .NET Framework 4.6.2+ and DevExpress `26.2.*`.
 
 ## Installation Option A: DevExpress Installer (Recommended for .NET Framework)
 
 After running the DevExpress installer, the assemblies are available locally. Add references to your project:
 
 1. In **Solution Explorer**, right-click **References** and select **Add Reference**.
-2. In the **Reference Manager**, browse to the DevExpress installation folder (typically `C:\Program Files (x86)\DevExpress 25.2\Components\Bin\Framework\`).
+2. In the **Reference Manager**, browse to the DevExpress installation folder (typically `C:\Program Files (x86)\DevExpress 26.2\Components\Bin\Framework\`).
 3. Add references to these assemblies:
 
 | Assembly | Purpose |
 |----------|---------|
-| `DevExpress.Data.v25.2.dll` | Core data layer |
-| `DevExpress.Drawing.v25.2.dll` | Drawing primitives |
-| `DevExpress.Printing.v25.2.Core.dll` | Excel Export Library core (contains `DevExpress.Export.Xl`) |
+| `DevExpress.Data.v26.2.dll` | Core data layer |
+| `DevExpress.Drawing.v26.2.dll` | Drawing primitives |
+| `DevExpress.Printing.v26.2.Core.dll` | Excel Export Library core (contains `DevExpress.Export.Xl`) |
 
 > **String formulas only**: If you need to parse text-based formulas with `XlFormulaParser`, also reference:
-> - `DevExpress.Spreadsheet.v25.2.Core.dll`
+> - `DevExpress.Spreadsheet.v26.2.Core.dll`
 
 ## Installation Option B: NuGet Package
 
@@ -44,7 +46,7 @@ Install-Package DevExpress.Document.Processor
 
 The NuGet package pulls the correct DLLs automatically.
 
-**Important**: All DevExpress packages must use the **same version**. Do not mix, for example, `25.2.x` with `25.1.x`.
+**Important**: All DevExpress packages must use the **same version**. Do not mix, for example, `26.2.x` with `26.1.x`.
 
 ## Namespace Import
 
@@ -63,10 +65,12 @@ In .NET Framework, use the older `Process.Start` overload (no `ProcessStartInfo`
 System.Diagnostics.Process.Start("Document.xlsx");
 ```
 
-In .NET 8+, use `ProcessStartInfo` with `UseShellExecute = true`:
+In .NET 10+, use `ProcessStartInfo` with `UseShellExecute = true`:
 
 ```csharp
-// .NET 8+ — required overload
+// .NET 10+ — required overload
+using System.Diagnostics;
+
 Process.Start(new ProcessStartInfo("Document.xlsx") { UseShellExecute = true });
 ```
 
@@ -142,7 +146,7 @@ namespace XLExportFrameworkExample
 
 ## Using String Formulas in .NET Framework
 
-Reference `DevExpress.Spreadsheet.v25.2.Core.dll`, then:
+Reference `DevExpress.Spreadsheet.v26.2.Core.dll`, then:
 
 ```csharp
 using DevExpress.Spreadsheet; // for XlFormulaParser
@@ -169,11 +173,11 @@ cell.SetFormula("=SUM(B2:B10)");
 
 - **`FileNotFoundException` for DevExpress assembly**: Verify the assembly path and version match. Check that the `Copy Local` property of each reference is set to `true`.
 - **`TypeLoadException` or binding redirect errors**: Add binding redirects in `app.config` if multiple DevExpress versions are present. Prefer using only one version.
-- **`XlFormulaParser` not found**: Add a reference to `DevExpress.Spreadsheet.v25.2.Core.dll`.
+- **`XlFormulaParser` not found**: Add a reference to `DevExpress.Spreadsheet.v26.2.Core.dll`.
 - **License error at startup**: Register the DevExpress license or ensure the project is running in an environment where the DevExpress installer has activated the license.
 
 ## What to Learn Next
 
-- [getting-started.md](getting-started.md): .NET 8/9/10+ setup with NuGet
+- [getting-started.md](getting-started.md): .NET 10+ setup with NuGet
 - [cells-and-formatting.md](cells-and-formatting.md): Cell values, fonts, colors, borders, number formats
 - [advanced-features.md](advanced-features.md): Tables, formulas, sparklines, printing, data validation

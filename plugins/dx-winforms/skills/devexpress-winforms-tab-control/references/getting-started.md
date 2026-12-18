@@ -8,13 +8,15 @@
 - Choosing the host form and enabling skins
 - Creating a first control with two pages (designer or code)
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 ```
 DevExpress.Win.Navigation
 ```
 
-This package ships `DevExpress.XtraEditors.v26.1.dll`, which contains the `DevExpress.XtraTab` namespace (`XtraTabControl`, `XtraTabPage`, the event-args classes, and `DevExpress.XtraTab.ViewInfo` / `DevExpress.XtraTab.Buttons`).
+This package ships `DevExpress.XtraEditors.v26.2.dll`, which contains the `DevExpress.XtraTab` namespace (`XtraTabControl`, `XtraTabPage`, the event-args classes, and `DevExpress.XtraTab.ViewInfo` / `DevExpress.XtraTab.Buttons`).
 
 > **Install the package:**
 > ```powershell

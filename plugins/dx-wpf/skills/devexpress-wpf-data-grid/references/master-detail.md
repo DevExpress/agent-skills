@@ -538,6 +538,7 @@ For richer header content, use `DetailDescriptorBase.ContentTemplate` — the te
 - **Auto Filter Row** — works only in the root master grid, not in details.
 - **Search** — only searches expanded details; does not auto-expand master rows for matches. No Result Info Panel / Navigation Buttons / Scrollbar Annotations.
 - **Fixed total summary row** — bottom summary rows are only visible when scrolled to the bottom of the detail view. Set the detail view's `TotalSummaryPosition="Top"` to keep visible.
+- **Time zone (v26.2+)** — detail grids use the root master grid's `DataControlBase.TimeZone`; a `TimeZone` set on a detail grid is ignored.
 
 ## TreeListControl
 

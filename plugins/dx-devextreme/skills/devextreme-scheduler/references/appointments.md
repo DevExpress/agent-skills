@@ -130,22 +130,72 @@ $('#scheduler').dxScheduler({
 Use `getOccurrences(startDate, endDate, appointments)` to expand recurring appointments into a flat list of occurrences within a date range. Useful for overlap detection or data export.
 
 ```ts
-// TypeScript — overlap detection before adding
-import Scheduler from 'devextreme/ui/scheduler';
+// TypeScript — overlap detection before adding or moving
+import Scheduler, { type Appointment, type AppointmentAddingEvent, type AppointmentUpdatingEvent } from 'devextreme/ui/scheduler';
 
-function hasOverlap(instance: Scheduler, candidate: { startDate: Date; endDate: Date }): boolean {
-    const dayStart = new Date(candidate.startDate);
-    dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(dayStart);
-    dayEnd.setDate(dayEnd.getDate() + 1);
+interface Candidate { id?: number; startDate: Date; endDate: Date; allDay?: boolean }
 
-    const all = instance.getDataSource().items();
-    const occurrences = instance.getOccurrences(dayStart, dayEnd, all);
-    return occurrences.some(
-        (item) => item.startDate < candidate.endDate && candidate.startDate < item.endDate
-    );
+// The UI saves an all-day appointment with the same start and end (midnight), and the
+// Scheduler shows it from its start day through its end day: compare whole days.
+function toRange(startDate: Date, endDate: Date, allDay?: boolean): { start: Date; end: Date } {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (allDay) {
+        start.setHours(0, 0, 0, 0);
+        end.setHours(24, 0, 0, 0);
+    }
+    return { start, end };
+}
+
+function hasOverlap(instance: Scheduler, candidate: Candidate): boolean {
+    const range = toRange(candidate.startDate, candidate.endDate, candidate.allDay);
+    // Query whole days, so all-day appointments are found and the range is never empty.
+    const from = new Date(range.start);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(range.end);
+    to.setHours(24, 0, 0, 0);
+    // While an appointment is being moved, items() still holds its old version: leave it out.
+    const others = instance.getDataSource().items().filter((item) => candidate.id === undefined || item.id !== candidate.id);
+    return instance.getOccurrences(from, to, others).some((item) => {
+        const other = toRange(item.startDate, item.endDate, item.appointmentData.allDay);
+        return other.start < range.end && range.start < other.end;
+    });
+}
+
+// Set while a refused add is still being processed (see the note below the sample).
+let addRefused = false;
+
+function onAppointmentAdding(e: AppointmentAddingEvent): void {
+    const { id, startDate, endDate, allDay } = e.appointmentData;
+    if (startDate && endDate) {
+        e.cancel = hasOverlap(e.component, { id, startDate: new Date(startDate), endDate: new Date(endDate), allDay });
+    }
+    if (e.cancel === true) {
+        addRefused = true;
+        setTimeout(() => { addRefused = false; });
+    }
+}
+
+function onAppointmentUpdating(e: AppointmentUpdatingEvent): void {
+    const newData = e.newData as Appointment;
+    const oldData = e.oldData as Appointment;
+    // A moved occurrence was refused: refuse the series update that would remove it.
+    if (addRefused && newData.recurrenceException !== oldData.recurrenceException) {
+        e.cancel = true;
+        return;
+    }
+    const { id, startDate, endDate, allDay } = newData;
+    if (startDate && endDate) {
+        e.cancel = hasOverlap(e.component, { id, startDate: new Date(startDate), endDate: new Date(endDate), allDay });
+    }
 }
 ```
+
+`id` here is the store's key field; use your own key name. The move check needs a key field: without one, a move within the appointment's own slot counts as an overlap.
+
+Moving one occurrence of a recurring series (`recurrenceEditMode: 'occurrence'`, or "Edit appointment" in the dialog) fires `onAppointmentAdding` for the moved occurrence and then, in the same task, `onAppointmentUpdating` for the series with a new `recurrenceException`. If only the add is cancelled, the occurrence disappears from the series, so the sample cancels both. The moved occurrence carries the series key only when `dataSource` is a plain array. With a store, it has no key, so a move that overlaps the occurrence's own old slot is refused.
+
+When the user drags a whole series, `e.newData` holds the new dates of the dragged occurrence, so this checks only that occurrence. To check every occurrence, expand `e.newData` with `getOccurrences` over the range you care about and test each one.
 
 ```ts
 // Export occurrences in a date window
@@ -180,17 +230,17 @@ $('#scheduler').dxScheduler({
 ### Angular
 
 ```html
-<dx-scheduler [appointmentTemplate]="'myTemplate'">
-    <ng-template #myTemplate let-data>
-        <div class="custom-appt">{{ data.appointmentData.text }}</div>
-    </ng-template>
+<dx-scheduler appointmentTemplate="appointment">
+    <div *dxTemplate="let data of 'appointment'" class="custom-appt">
+        {{ data.appointmentData.text }}
+    </div>
 </dx-scheduler>
 ```
 
 ### Vue
 
 ```vue
-<DxScheduler>
+<DxScheduler appointment-template="appointment">
     <template #appointment="{ data }">
         <div class="custom-appt">{{ data.appointmentData.text }}</div>
     </template>
@@ -200,13 +250,14 @@ $('#scheduler').dxScheduler({
 ### React
 
 ```tsx
-import { Scheduler } from 'devextreme-react/scheduler';
+import { Scheduler, type SchedulerTypes } from 'devextreme-react/scheduler';
 
-function AppointmentTemplate({ data }: { data: { appointmentData: { text: string } } }) {
-    return <div className="custom-appt">{data.appointmentData.text}</div>;
+// A render function gets the template data itself; a component passed as appointmentComponent gets { data }.
+function renderAppointment(info: SchedulerTypes.AppointmentTemplateData) {
+    return <div className="custom-appt">{info.appointmentData.text}</div>;
 }
 
-<Scheduler appointmentRender={AppointmentTemplate} />
+<Scheduler appointmentRender={renderAppointment} />
 ```
 
 ### ASP.NET Core Controls

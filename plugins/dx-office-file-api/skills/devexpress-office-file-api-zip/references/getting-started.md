@@ -13,9 +13,11 @@ Use this when you need to:
 
 ## System Requirements
 
-- .NET 8.0 / 9.0 / 10.0+ or .NET Framework 4.6.2+
-- Visual Studio 2022+ (recommended) or JetBrains Rider
+- .NET 10+ or .NET Framework 4.6.2+
+- Visual Studio 2026+ (recommended) or JetBrains Rider
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
 
 ## Installation
 
@@ -31,13 +33,13 @@ dotnet add package DevExpress.Document.Processor
 Install-Package DevExpress.Document.Processor
 ```
 
-**For .NET Framework projects only:** Alternatively, add a direct assembly reference to `DevExpress.Docs.v25.2.dll` from your DevExpress installation directory.
+**For .NET Framework projects only:** Alternatively, add a direct assembly reference to `DevExpress.Docs.v26.2.dll` from your DevExpress installation directory.
 
 ### Step 2: License
 
 DevExpress validates your license automatically when you install via the DevExpress installer. For NuGet-only installations, follow the [DevExpress license deployment guide](https://docs.devexpress.com/GeneralInformation/116698).
 
-**Important**: All DevExpress packages in a single project must use the same version number (e.g., all `25.2.x`). Mixed versions cause build errors.
+**Important**: All DevExpress packages in a single project must use the same version number (e.g., all `26.2.x`). Mixed versions cause build errors.
 
 ## Key Classes
 
@@ -243,7 +245,7 @@ using (MemoryStream ms = new MemoryStream())
 }
 ```
 
-## Secure ZIP Policy (v26.1+)
+## Secure ZIP Policy
 
 `SecureZipPolicy` (`DevExpress.Utils.Zip.SecureZipPolicy`) protects against ZIP-based attack vectors by enforcing resource limits. Build a `SecureZipPolicy.ResourceLimits` with its fluent factory methods and pass it to a `ZipArchive.Read()` overload.
 
@@ -275,7 +277,7 @@ using (ZipArchive archive = ZipArchive.Read("untrusted.zip", limits))
 
 To change limits application-wide, call `SecureZipPolicy.SetSizeLimits`, `SetCountAndDepthLimits`, or `SetCompressionLimits`. A limit violation throws `ResourceLimitViolationException`; to skip an entry instead, set `e.Throw = false` in the `SecureZipPolicy.ResourceLimitViolation` handler. Path traversal, absolute paths, reserved device names, and similar trust-boundary checks throw `TrustBoundaryViolationException`, which cannot be suppressed; handle `SecureZipPolicy.TrustBoundaryViolation` to log them. See [ZIP Security Policy](https://docs.devexpress.com/OfficeFileAPI/405924).
 
-> **Note**: `SecureZipPolicy` is new in v26.1 and enforces security best practices for applications that process ZIP files from untrusted sources (user uploads, email attachments). For confirmed API details, use the DxDocs MCP: `devexpress_docs_search(technology="Compression", query="SecureZipPolicy")`.
+> **Note**: `SecureZipPolicy` enforces security best practices for applications that process ZIP files from untrusted sources (user uploads, email attachments). For confirmed API details, use the DxDocs MCP: `devexpress_docs_search(technology="Compression", query="SecureZipPolicy")`.
 
 ## What to Learn Next
 

@@ -15,7 +15,7 @@ glob  **/*.csproj  **/*.vbproj  **/packages.config  **/Directory.Packages.props 
 grep  DevExpress   on the files found
 ```
 
-Report `major.minor` (e.g. `25.2` from `25.2.3`) and whether the project uses
+Report `major.minor` (e.g. `26.2` from `26.2.3`) and whether the project uses
 `PackageReference` (NuGet) or `Reference` with a `HintPath` — then record the folder it points at,
 because the next steps can verify API names against those assemblies. Also report the target framework, and whether it is .NET or .NET Framework — it
 decides how the app gets built. Report the **project kind** separately: SDK-style (the `<Project>`

@@ -10,12 +10,14 @@ DevExpress WinForms supports two MVVM approaches — choose one based on your pr
 | Approach | Package(s) | .NET Requirement | Priority |
 |---|---|---|---|
 | **DevExpress Compile-Time (Code Generator)** | `DevExpress.Mvvm.CodeGenerators` + `DevExpress.Mvvm` | .NET 6+ (C# source generators) | **Recommended for new projects** |
-| DevExpress Runtime POCO | `DevExpress.Utils` (included in all DevExpress WinForms packages) | .NET Framework 4.6.2+ or .NET 8+ | Legacy |
+| DevExpress Runtime POCO | `DevExpress.Utils` (included in all DevExpress WinForms packages) | .NET Framework 4.6.2+ or .NET | Legacy |
 | Microsoft CommunityToolkit.Mvvm | `CommunityToolkit.Mvvm` | .NET 6+ | Alternative; no DevExpress Services/Behaviors |
 
-All approaches use the `MVVMContext` component (`DevExpress.Utils.MVVM` namespace, in `DevExpress.Utils.v26.1.dll`) for binding ViewModel to View.
+All approaches use the `MVVMContext` component (`DevExpress.Utils.MVVM` namespace, in `DevExpress.Utils.v26.2.dll`) for binding ViewModel to View.
 
 ---
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Installation
 

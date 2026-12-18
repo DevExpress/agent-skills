@@ -1,12 +1,12 @@
 ---
-name: devexpress-blazor-toolbar
-description: Build and configure the DevExpress Blazor Toolbar (DxToolbar) — an adaptive command bar for Blazor apps. Use when adding toolbars/command bars, configuring DxToolbarItem buttons, drop-down menus, overflow/adaptivity, icons/tooltips/links, checked and radio-group items, data binding, item templates (ChildContent/Template), and triggering actions like form submission. Also use for DxToolbar, DxToolbarItem, adaptive toolbar, overflow menu, command bar, and toolbar feature comparisons or migration scenarios.
+name: "devexpress-blazor-toolbar"
+description: "Build and configure the DevExpress Blazor Toolbar (DxToolbar) — an adaptive command bar for Blazor apps. Use when adding toolbars/command bars, configuring DxToolbarItem buttons, drop-down menus, overflow/adaptivity, icons/tooltips/links, checked and radio-group items, data binding, item templates (ChildContent/Template), styling items (text color, CssClass, drop-down menu appearance), and triggering actions like form submission. Also use for DxToolbar, DxToolbarItem, adaptive toolbar, overflow menu, command bar, and toolbar feature comparisons or migration scenarios."
 
-compatibility: Requires .NET 8.0, 9.0, or 10.0. Interactive render mode required for interactivity (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto). NuGet package DevExpress.Blazor is available on NuGet.org. A valid DevExpress license is required.
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions). Interactive render mode required for interactivity (InteractiveServer, InteractiveWebAssembly, or InteractiveAuto). NuGet package DevExpress.Blazor is available on NuGet.org. A valid DevExpress license is required."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
-  source-commit: 8493730c9e9a47a009fc307a37c307e157663819
+  source-commit: "8493730c9e9a47a009fc307a37c307e157663819"
 ---
 
 # DevExpress Blazor Toolbar
@@ -33,13 +33,13 @@ metadata:
 | Package | Purpose |
 |---------|---------|
 | `DevExpress.Blazor` | Toolbar component and all core Blazor UI controls |
+| `DevExpress.Images.Blazor` | DevExpress Icon Library — item icons (`IconUrl="@Icons.Save"`) |
 
 ```bash
 # Install from NuGet.org:
 dotnet add package DevExpress.Blazor
+dotnet add package DevExpress.Images.Blazor
 ```
-
-**Important**: All DevExpress packages must use the same version. A valid DevExpress license is required.
 
 ### Required Registration (all three steps must be present)
 
@@ -50,19 +50,32 @@ builder.Services.AddDevExpressBlazor();
 
 > **v26.1 note**: `DevExpress.Blazor` no longer includes `options.BootstrapVersion` or `DevExpress.Blazor.BootstrapVersion`. Do not generate either API.
 
-**Components/App.razor** — register theme and client scripts inside `<head>`:
+**Components/App.razor** (Blazor Web App) — register theme and client scripts inside `<head>`:
 ```razor
 @using DevExpress.Blazor
 @DxResourceManager.RegisterTheme(Themes.Fluent)
 @DxResourceManager.RegisterScripts()
 ```
 
-> **Without these two calls components render without styles and client interactivity is broken.**
+> **In a Blazor Web App, without these two calls components render without styles and client interactivity is broken.**
 
 **Components/_Imports.razor** — add global namespace:
 ```razor
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 ```
+
+### Icons
+
+Examples in this skill use the v26.2+ API: `IconUrl="@Icons.Save"`. Before you write icon code, check the installed DevExpress version:
+
+- **v26.2+**: use `Icons`, as in the examples.
+- **v26.1**: use `Icon` (`@Icon.Save`). Icon names are the same, but modifiers are not available: use `@Icon.Delete` instead of `@Icons.Delete.PaletteNeutral`. See [Icons (v26.1)](https://docs.devexpress.com/Blazor/401749/styling-and-themes/icons?v=26.1).
+- **v25.2 and earlier**: `DevExpress.Images.Blazor` does not exist. Use an image URL in `IconUrl` or an icon-font class in `IconCssClass`.
+
+### Blazor Hybrid (MAUI)
+
+Blazor Hybrid hosts `<head>` in `wwwroot/index.html`, so it registers the theme with stylesheet links instead of the two `App.razor` calls. Follow "Blazor Hybrid (MAUI) theme setup" in [references/getting-started.md](references/getting-started.md).
 
 ## Before You Start — Ask the Developer
 
@@ -90,11 +103,12 @@ If the host agent has a structured question-asking tool available, use it to ask
 
 ```razor
 @using DevExpress.Blazor
+@using DevExpress.Images.Blazor
 
 <DxToolbar>
-    <DxToolbarItem Text="Save" IconCssClass="oi oi-cloud-upload" />
-    <DxToolbarItem Text="Open" IconCssClass="oi oi-folder" />
-    <DxToolbarItem IconCssClass="oi oi-cog"
+    <DxToolbarItem Text="Save" IconUrl="@Icons.Save" />
+    <DxToolbarItem Text="Open" IconUrl="@Icons.Folder" />
+    <DxToolbarItem IconUrl="@Icons.SettingsGear" Tooltip="Settings" AdaptiveText="Settings"
                    Alignment="ToolbarItemAlignment.Right"
                    BeginGroup="true" />
 </DxToolbar>
@@ -116,10 +130,11 @@ When you need to:
 When you need to:
 - Add drop-down sub-menus to toolbar items
 - Create checked items or radio-group buttons
-- Handle item click events
+- Handle item click events and inspect the clicked item (`e.Info`, `IToolbarItemInfo.Parent`)
 - Add navigation links, tooltips, and icons to items
 - Use `ChildContent` for custom inner markup or `Template` to replace the entire item
 - Submit a form from a toolbar button
+- Bind items to a data collection and handle their clicks
 
 ### Adaptivity and Appearance
 📄 [references/adaptivity-and-appearance.md](references/adaptivity-and-appearance.md)
@@ -127,8 +142,8 @@ When you need to:
 When you need to:
 - Configure adaptive layout (hide text, move items to submenu)
 - Apply render styles (Contained, Plain)
+- Style items with `CssClass` (global vs. scoped CSS, `::deep`)
 - Set item size mode
-- Bind items to a data collection
 - Customize the toolbar title
 
 ## Quick Start Example
@@ -143,55 +158,6 @@ When you need to:
 | 📄 [examples/split-dropdown.razor](examples/split-dropdown.razor) | Split drop-down buttons (separate main action + drop-down arrow) |
 | 📄 [examples/adaptive-toolbar.razor](examples/adaptive-toolbar.razor) | Adaptive layout: icon collapse, overflow menu, AdaptivePriority |
 
-```razor
-@page "/toolbar-demo"
-@rendermode InteractiveServer
-@using DevExpress.Blazor
-
-<DxToolbar Title="Text Editor">
-    <Items>
-        <DxToolbarItem Text="New" IconCssClass="oi oi-file" Click="OnNew" />
-        <DxToolbarItem Text="Open" IconCssClass="oi oi-folder" Click="OnOpen" />
-        <DxToolbarItem Text="Save" IconCssClass="oi oi-cloud-upload" Click="OnSave"
-                       BeginGroup="true" />
-        <DxToolbarItem GroupName="align" IconCssClass="oi oi-align-left"
-                       BeginGroup="true" @bind-Checked="AlignLeft" />
-        <DxToolbarItem GroupName="align" IconCssClass="oi oi-align-center"
-                       @bind-Checked="AlignCenter" />
-        <DxToolbarItem GroupName="align" IconCssClass="oi oi-align-right"
-                       @bind-Checked="AlignRight" />
-        <DxToolbarItem Text="Format" BeginGroup="true">
-            <Items>
-                <DxToolbarItem Text="Bold" />
-                <DxToolbarItem Text="Italic" />
-                <DxToolbarItem Text="Underline" />
-            </Items>
-        </DxToolbarItem>
-        <DxToolbarItem IconCssClass="oi oi-cog"
-                       Alignment="ToolbarItemAlignment.Right" />
-    </Items>
-</DxToolbar>
-
-<p>Alignment: @GetAlignment()</p>
-
-@code {
-    bool AlignLeft  { get; set; } = true;
-    bool AlignCenter { get; set; } = false;
-    bool AlignRight  { get; set; } = false;
-
-    void OnNew()  => Console.WriteLine("New clicked");
-    void OnOpen() => Console.WriteLine("Open clicked");
-    void OnSave() => Console.WriteLine("Save clicked");
-
-    string GetAlignment() =>
-        AlignLeft ? "Left" : AlignCenter ? "Center" : "Right";
-}
-```
-
-### What This Does
-
-Renders a toolbar with file action buttons, a radio-group alignment selector, a drop-down Format menu, and a right-aligned settings icon. Clicking alignment buttons updates the `AlignLeft/Center/Right` state.
-
 ## Key Properties & API Surface
 
 ### DxToolbar
@@ -199,13 +165,13 @@ Renders a toolbar with file action buttons, a radio-group alignment selector, a 
 | Property | Type | Description |
 |---|---|---|
 | `Title` | `string` | Text displayed at the left of the toolbar |
-| `TitleTemplate` | `RenderFragment<string>` | Custom template for the title area |
+| `TitleTemplate` | `RenderFragment<object>` | Custom template for the title area (`context` is the toolbar title) |
 | `Items` | `RenderFragment` | Slot for `DxToolbarItem` components (unbound mode) |
 | `Data` | `object` | Data collection for bound mode |
 | `DataMappings` | `RenderFragment` | Slot for `DxToolbarDataMapping` in bound mode — place `<DataMappings><DxToolbarDataMapping .../></DataMappings>` inside `DxToolbar` |
 | `ItemRenderStyleMode` | `ToolbarRenderStyleMode` | `Contained` or `Plain` fill mode for all items |
 | `SizeMode` | `SizeMode` | Item size: `Small`, `Medium` (default), `Large` |
-| `DropDownDisplayMode` | `DropDownDisplayMode` | `DropDown`, `ModalDialog`, or `ModalBottomSheet` |
+| `DropDownDisplayMode` | `DropDownDisplayMode` | `Auto` (default), `DropDown`, `ModalDialog`, or `ModalBottomSheet` |
 | `DropDownMaxHeight` | `string` | Limits the maximum height of all drop-down lists (CSS unit string, e.g., `"200px"`). Only applies when `DropDownDisplayMode` is `DropDown`. |
 | `DropDownCssClass` | `string` | CSS class applied to all drop-down panels — use for custom width, padding, etc. |
 | `Target` | `string` | Default HTML `target` attribute for all `NavigateUrl` items (e.g., `"_blank"`) — overridden per item by `DxToolbarItem.Target` |
@@ -219,26 +185,26 @@ Renders a toolbar with file action buttons, a radio-group alignment selector, a 
 | Property | Type | Description |
 |---|---|---|
 | `Text` | `string` | Item label |
-| `IconCssClass` | `string` | CSS class for the item icon |
-| `IconUrl` | `string` | URL of an image to use as the item icon — alternative to `IconCssClass` |
-| `GroupName` | `string` | Groups items as toggle buttons; same group = radio behavior |
+| `IconUrl` | `string` | Item icon. Prefer the DevExpress Icon Library: `IconUrl="@Icons.Save"` (theme-adaptive). Also accepts an image URL |
+| `IconCssClass` | `string` | When `IconUrl` is set: extra CSS class for the icon (color, spacing). Otherwise: an icon-font class |
+| `GroupName` | `string` | Check group of the item; required for `@bind-Checked` (rule 3) |
 | `@bind-Checked` | `bool` | Two-way binding for checked state |
-| `Alignment` | `ToolbarItemAlignment` | `Default` (left) or `Right` |
+| `Alignment` | `ToolbarItemAlignment` | `Left` (default) or `Right` |
 | `BeginGroup` | `bool` | Inserts a visual separator before this item |
 | `NavigateUrl` | `string` | Makes the item a navigation link |
 | `Click` | `EventCallback<ToolbarItemClickEventArgs>` | Click event handler |
 | `RenderStyle` | `ButtonRenderStyle` | Item color style (e.g., `Info`, `Success`, `Danger`) |
 | `RenderStyleMode` | `ButtonRenderStyleMode` | Overrides the toolbar-level `ItemRenderStyleMode` for this item |
-| `CssClass` | `string` | CSS class applied to the item element (e.g., custom background, border) |
+| `CssClass` | `string` | CSS class applied to the item element (e.g., custom background, border). Where the CSS rule must live for it to match (global stylesheet, or scoped CSS with `::deep`): "Item CSS Classes" in [references/adaptivity-and-appearance.md](references/adaptivity-and-appearance.md) |
 | `DropDownDisplayMode` | `DropDownDisplayMode` | Per-item override of the toolbar-level drop-down mode (`DropDown`, `ModalDialog`, `ModalBottomSheet`); `Auto` inherits from `DxToolbar.DropDownDisplayMode`. Root items only. |
 | `DropDownCssClass` | `string` | CSS class for this item's drop-down panel (e.g., custom `width`) |
 | `SubmitFormOnClick` | `bool` | When `true`, clicking the item submits the parent `EditForm`. Place `DxToolbar` inside `<EditForm>` and set this on the submit button item. |
-| `AdaptivePriority` | `int` | Order in which items are hidden during adaptivity (lower = hidden first) |
+| `AdaptivePriority` | `int` | Order in which items are hidden during adaptivity (higher value = hidden first; items with lower values stay visible longer) |
 | `AdaptiveText` | `string` | Alternative text shown in the overflow submenu |
 | `Tooltip` | `string` | Tooltip text shown on hover |
 | `Items` | `RenderFragment` | Child items (creates a drop-down menu) |
-| `ChildContent` | `RenderFragment<IToolbarItemInfo>` | Custom markup for the item's inner content area while preserving the default button chrome, border, icon, and drop-down button |
-| `Template` | `RenderFragment<IToolbarItemInfo>` | Replaces the entire item content, including the default text, icon area, border styling, and drop-down button |
+| `ChildContent` | `RenderFragment<IToolbarItemInfo>` | Custom inner content; keeps the item's chrome (rule 9) |
+| `Template` | `RenderFragment<IToolbarItemInfo>` | Replaces the whole item, chrome included (rule 9) |
 | `Name` | `string` | Unique item identifier — required when using `DxToolbar.ItemClick` to identify which item was clicked via `args.ItemName` |
 | `Enabled` | `bool` | Whether the item is interactive |
 | `Visible` | `bool` | Whether the item is visible |
@@ -253,8 +219,39 @@ Renders a toolbar with file action buttons, a radio-group alignment selector, a 
 | Property | Type | Description |
 |---|---|---|
 | `ItemName` | `string` | The `Name` of the clicked `DxToolbarItem` |
-| `Info` | `object` | Internal item descriptor |
+| `Info` | `IToolbarItemInfo` | Information about the clicked item (including bound data in data-bound mode) |
 | `MouseEventArgs` | `MouseEventArgs` | Browser mouse event data |
+
+`ItemName` is `null` when the item has no `Name` (in data-bound mode, when `DxToolbarDataMapping.Name` is not mapped). `Info` is always available, so prefer it when you need the clicked item's data or its position in the hierarchy.
+
+### IToolbarItemInfo (`e.Info`, `context` in item templates)
+
+| Member | Type | Description |
+|---|---|---|
+| `Name` | `string` | The item's `Name` |
+| `Text` | `string` | Item text |
+| `Parent` | `IToolbarItemInfo` | The item's parent. Walk `Parent` (stop on `null`) to find ancestors instead of searching your data source |
+| `Data` | `object` | The bound data object (data-bound mode) |
+| `Checked` | `bool` | Whether the item is checked |
+| `Enabled`, `Visible` | `bool` | Item state |
+| `HiddenToAdaptiveMenu` | `bool` | Whether adaptivity moved the item to the overflow menu |
+| `AdaptiveText`, `Tooltip` | `string` | Item texts |
+| `IconCssClass`, `IconUrl` | `string` | Item icon |
+| `NavigateUrl`, `Target` | `string` | Link settings |
+| `SubmitFormOnClick` | `bool` | Whether the item submits a form |
+| `Click` | `Func<MouseEventArgs, Task>` | The item's `Click` event handler |
+
+```csharp
+// Is the clicked item inside the "Node 2" branch? (data-bound toolbar)
+void OnItemClick(ToolbarItemClickEventArgs e) {
+    for (var info = e.Info; info != null; info = info.Parent) {
+        if (info.Data is MenuItem { Id: 2 }) {
+            Console.WriteLine("hit");
+            break;
+        }
+    }
+}
+```
 
 ### DxToolbarDataMapping
 
@@ -263,6 +260,8 @@ Renders a toolbar with file action buttons, a radio-group alignment selector, a 
 | `Text` | `string` | Data field for item text |
 | `Key` | `string` | Data field for unique item key |
 | `ParentKey` | `string` | Data field for parent item key (hierarchical data) |
+| `Name` | `string` | Data field whose value is returned as `args.ItemName` in `ItemClick` (`null` if not mapped; not the same as `Key`) |
+| `IconUrl` | `string` | Data field with the item icon, for example an `Icons.*` value |
 
 ## Common Patterns
 
@@ -315,15 +314,14 @@ Renders a toolbar with file action buttons, a radio-group alignment selector, a 
 ### Pattern 3: Adaptivity
 
 ```razor
-<DxToolbar AdaptivityAutoHideRootItems="true"
-           AdaptivityAutoCollapseItemsToIcons="true"
+<DxToolbar AdaptivityAutoCollapseItemsToIcons="true"
            AdaptivityMinRootItemCount="2">
     <Items>
-        <DxToolbarItem Text="Bold" IconCssClass="oi oi-bold"
+        <DxToolbarItem Text="Bold" IconUrl="@Icons.TextFontBold"
                        AdaptivePriority="1" AdaptiveText="Bold" />
-        <DxToolbarItem Text="Italic" IconCssClass="oi oi-italic"
+        <DxToolbarItem Text="Italic" IconUrl="@Icons.TextFontItalic"
                        AdaptivePriority="1" AdaptiveText="Italic" />
-        <DxToolbarItem Text="Undo" IconCssClass="oi oi-action-undo"
+        <DxToolbarItem Text="Undo" IconUrl="@Icons.ArrowUndo"
                        AdaptivePriority="2" AdaptiveText="Undo" />
     </Items>
 </DxToolbar>
@@ -333,32 +331,30 @@ Renders a toolbar with file action buttons, a radio-group alignment selector, a 
 
 | Symptom | Likely Cause | Fix |
 |---|---|---|
-| Component renders without styles | `App.razor` missing theme/scripts registration | Add `@DxResourceManager.RegisterTheme(Themes.Fluent)` and `@DxResourceManager.RegisterScripts()` inside `<head>` in `App.razor` |
+| Component renders without styles | Theme registration missing (Blazor Web App: `App.razor`; Blazor Hybrid: `index.html`) | Add the registration from Prerequisites & Installation (rule 8) |
 | Item clicks not firing | Static SSR render mode | Add `@rendermode InteractiveServer` |
 | Checked state not updating | Missing `@bind-Checked` | Use `@bind-Checked` instead of `Checked` |
 | Drop-down not opening | Render mode is static | Ensure interactive render mode |
-| Items overflow but no submenu | `AdaptivityAutoHideRootItems` not enabled | Set `AdaptivityAutoHideRootItems="true"` |
+| Items overflow but no submenu | `AdaptivityAutoHideRootItems` explicitly set to `false` (default is `true`), or `AdaptivityMinRootItemCount` is greater than or equal to the number of root items | Remove `AdaptivityAutoHideRootItems="false"`; lower `AdaptivityMinRootItemCount` (default `0`) |
 | Icon items show no text in submenu | Missing `AdaptiveText` | Set `AdaptiveText` on each item |
-| `"Unhandled exception on the current circuit"` with no detail | `CircuitOptions.DetailedErrors` not set | Add `builder.Services.Configure<CircuitOptions>(o => o.DetailedErrors = true);` in `Program.cs` (development only) |
-| `"Component parameter 'ValueChanged' is used two or more times"` compile error | `@bind-Value` and `ValueChanged` used together | Use `@bind-Value="@val"` for two-way binding, or `Value="@val" ValueChanged="@handler"` — never both simultaneously |
-| `dx-blazor.js` not found (404) behind a reverse proxy | Reverse proxy strips the app base path | Add `app.UsePathBase("/subpath")` before `app.MapBlazorHub()`, or set `<base href="/subpath/" />` in `App.razor` |
-| Static assets return 404 (`dx-blazor.css`, `dx-blazor.js`) | `UseStaticWebAssets()` not called | Add `app.UseStaticWebAssets();` in `Program.cs` before `app.UseStaticFiles()` |
-| `"Could not find 'X' in 'window.DxBlazor'"` JavaScript error | Stale browser-cached JS from an older DevExpress version | Hard-refresh the browser (Ctrl+Shift+R), clear site data, or verify all DevExpress NuGet packages are the same version |
-| `"Cannot pass the parameter 'X' to component 'Y' with rendermode"` | Non-serializable parameter passed across a render mode boundary | Move the component to a child `.razor` file with its own `@rendermode` directive; pass only serializable parameters |
-| Custom text markup removes the item's border or drop-down arrow | `Template` replaces the entire item surface | Use `ChildContent` to customize only the text/content area and keep the built-in button chrome; reserve `Template` for full item replacement |
+| `CS0103: The name 'Icons' does not exist` | The installed DevExpress version has a different icon API | Use the API for that version: see [Icons](#icons) |
+| Item icon area is empty | Icon-font class (`oi oi-*`) without its CSS, or `Icons` namespace/package missing | Use `IconUrl="@Icons.<Name>"`; add `DevExpress.Images.Blazor` and `@using DevExpress.Images.Blazor` |
+| Custom text markup removes the item's border or drop-down arrow | `Template` replaces the item's chrome | Use `ChildContent` (rule 9) |
 
 ## Constraints & Rules
 
 0. **Never invent API**: If a property, method, event, or feature is not documented in this skill or its references, do **not** assume it exists. When asked about an unfamiliar API, first try to verify it using the DevExpress documentation MCP (`devexpress_docs_search`). Only after checking: if confirmed, use the API; if not found, explicitly state that it does not appear to be part of the `DxToolbar` API. Do not warn that a feature "may have been introduced in a recent version" as a way to justify inventing it.
 1. **Build verification**: Run `dotnet build` after changes and fix errors before reporting success.
 2. **Render mode**: Most Toolbar interactivity (clicks, checked state) requires an interactive render mode.
-3. **GroupName for radio behavior**: Items in the same `GroupName` act as a radio group — only one can be checked.
+3. **GroupName on every checked item**: Every item with `@bind-Checked` needs a `GroupName` — without it the item never toggles. A unique name makes an independent toggle; items in the same `GroupName` act as a radio group (only one can be checked).
 4. **Obsolete property**: `ItemSizeMode` is obsolete — use `SizeMode` instead. Do not generate `ItemSizeMode`.
 5. **Version consistency**: All DevExpress packages must use the same version number.
 6. **License**: A valid DevExpress license is required.
 7. **No destructive changes**: Preserve existing using statements and class structure.
-8. **App.razor styles**: When generating a new project or extending an existing one, always verify that `App.razor` contains both `@DxResourceManager.RegisterTheme(Themes.Fluent)` and `@DxResourceManager.RegisterScripts()` inside `<head>`. Without them the component renders without styles.
-9. **Template vs. ChildContent**: `DxToolbarItem.Template` replaces the entire item content, including built-in chrome such as the drop-down button. If the goal is to keep the default border, icon area, or drop-down arrow and only customize the inner text/content area, use `DxToolbarItem.ChildContent` instead.
+8. **Theme and scripts**: Always verify the theme registration from Prerequisites & Installation is present: Blazor Web App, both `App.razor` calls inside `<head>`; Blazor Hybrid, the `index.html` stylesheet links. Without it the component renders without styles.
+9. **Template vs. ChildContent**: An item's *chrome* is its built-in button surface: border, icon area, and drop-down arrow. `ChildContent` keeps the chrome and customizes only the inner content; `Template` replaces the whole item, chrome included. The item renders as a `<button>`, so interactive content (`DxSearchBox`, `DxSpinEdit`, `DxComboBox`, `<input>`) goes in `Template`, and `ChildContent` holds non-interactive markup (text, badges, icons). To size an editor in `Template`, set the width on the editor's own `CssClass`, not on the item's: the editor does not stretch to the item's width.
+10. **ItemClick identity**: `ToolbarItemClickEventArgs.ItemName` is `null` unless the item has a `Name`. Use `e.Info` (including `e.Info.Parent` and `e.Info.Data`) to inspect the clicked item and its ancestors.
+11. **Icons**: Use the API for the installed DevExpress version (see [Icons](#icons)). Use the DevExpress Icon Library — `IconUrl="@Icons.<Name>"` with the `DevExpress.Images.Blazor` package (same version as `DevExpress.Blazor`) and `@using DevExpress.Images.Blazor`. Library icons need no extra stylesheet and follow the theme, so use them for new icons. Leave existing icon-font icons unchanged unless the developer asks to replace them. `IconUrl` wins over `IconCssClass`; use `IconCssClass` only to style a library icon. Give icon-only items `Tooltip` and `AdaptiveText`. To color an icon, use `Icons.<Name>.PaletteNeutral` with an `IconCssClass` class that sets `color` (the default Colored palette has fixed fills). Library icons follow the size mode, so for a fixed pixel size set `width` and `height` in that class. The class lands on the rendered `<svg>`: define it in global CSS or under `::deep`. Do not guess icon names: a wrong name fails the build with `CS0117` (there is no `New` or `Open`; use `DocumentBlank` and `FolderOpen`). Take names from the examples in this skill, or look them up in [DevExpress Icon Library](https://docs.devexpress.com/Blazor/406294/styling-and-themes/icons/icon-library) (docs MCP: search "Icon Library").
 
 ## Using DevExpress Documentation MCP
 

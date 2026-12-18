@@ -181,13 +181,13 @@ class Program
             {
                 foreach (TableCell cell in row.Cells)
                 {
-                    cell.Borders.Left.LineStyle = TableBorderLineStyle.Single;
+                    cell.Borders.Left.LineStyle = BorderLineStyle.Single;
                     cell.Borders.Left.LineThickness = 1;
-                    cell.Borders.Right.LineStyle = TableBorderLineStyle.Single;
+                    cell.Borders.Right.LineStyle = BorderLineStyle.Single;
                     cell.Borders.Right.LineThickness = 1;
-                    cell.Borders.Top.LineStyle = TableBorderLineStyle.Single;
+                    cell.Borders.Top.LineStyle = BorderLineStyle.Single;
                     cell.Borders.Top.LineThickness = 1;
-                    cell.Borders.Bottom.LineStyle = TableBorderLineStyle.Single;
+                    cell.Borders.Bottom.LineStyle = BorderLineStyle.Single;
                     cell.Borders.Bottom.LineThickness = 1;
                 }
             }

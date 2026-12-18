@@ -57,9 +57,9 @@ The simplest layout — `DockPanel` docks each bar to an edge:
     </dxb:MainMenuControl>
 
     <dxb:ToolBarControl DockPanel.Dock="Top">
-        <dxb:BarButtonItem Content="Cut"   Glyph="{dx:DXImage Cut_16x16.png}"/>
-        <dxb:BarButtonItem Content="Copy"  Glyph="{dx:DXImage Copy_16x16.png}"/>
-        <dxb:BarButtonItem Content="Paste" Glyph="{dx:DXImage Paste_16x16.png}"/>
+        <dxb:BarButtonItem Content="Cut"   Glyph="{dx:DXImage SvgImages/Edit/Cut.svg}"/>
+        <dxb:BarButtonItem Content="Copy"  Glyph="{dx:DXImage SvgImages/Edit/Copy.svg}"/>
+        <dxb:BarButtonItem Content="Paste" Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"/>
     </dxb:ToolBarControl>
 
     <dxb:StatusBarControl DockPanel.Dock="Bottom">
@@ -149,13 +149,13 @@ The pattern:
     <!-- Items defined once, in one place -->
     <dxb:BarManager.Items>
         <dxb:BarButtonItem x:Name="bCut"   Content="Cut"
-                           Glyph="{dx:DXImage Cut_16x16.png}"
+                           Glyph="{dx:DXImage SvgImages/Edit/Cut.svg}"
                            KeyGesture="Ctrl+X"/>
         <dxb:BarButtonItem x:Name="bCopy"  Content="Copy"
-                           Glyph="{dx:DXImage Copy_16x16.png}"
+                           Glyph="{dx:DXImage SvgImages/Edit/Copy.svg}"
                            KeyGesture="Ctrl+C"/>
         <dxb:BarButtonItem x:Name="bPaste" Content="Paste"
-                           Glyph="{dx:DXImage Paste_16x16.png}"
+                           Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                            KeyGesture="Ctrl+V"/>
     </dxb:BarManager.Items>
 

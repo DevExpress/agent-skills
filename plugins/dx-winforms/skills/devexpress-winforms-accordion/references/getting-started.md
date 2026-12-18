@@ -9,13 +9,15 @@ The `AccordionControl` is a side-navigation control from the `DevExpress.XtraBar
 - Adding the control to a form in code or in the designer file
 - Choosing the right host form type
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
+
 ## NuGet Package
 
 ```
 DevExpress.Win.Navigation
 ```
 
-This package ships `DevExpress.XtraBars.v26.1.dll`, which contains the entire `DevExpress.XtraBars.Navigation` namespace.
+This package ships `DevExpress.XtraBars.v26.2.dll`, which contains the entire `DevExpress.XtraBars.Navigation` namespace.
 
 > **Install the package:**
 > ```powershell

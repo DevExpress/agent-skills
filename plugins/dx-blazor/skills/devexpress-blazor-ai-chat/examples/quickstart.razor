@@ -5,6 +5,7 @@
    1. Install NuGet packages:
       dotnet add package DevExpress.AIIntegration.Blazor.Chat
       dotnet add package DevExpress.Blazor
+      dotnet add package Microsoft.Extensions.AI.OpenAI
       dotnet add package Azure.AI.OpenAI  (or your provider's package)
 
    2. Register the AI provider in Program.cs:
@@ -38,7 +39,6 @@
 <h1>AI Chat</h1>
 
 <DxAIChat Initialized="ChatInitialized"
-          ResponseContentFormat="ResponseContentFormat.Markdown"
           FileUploadEnabled="true">
     <AIChatSettings>
         <DxAIChatFileUploadSettings MaxFileCount="2"

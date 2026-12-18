@@ -1,14 +1,16 @@
-# Getting Started with the DevExpress WPF Pivot Grid (.NET 8+)
+# Getting Started with the DevExpress WPF Pivot Grid (.NET)
 
-This guide walks you through adding `DevExpress.Xpf.PivotGrid.PivotGridControl` to a .NET 8+ WPF project and binding it to a data source. For .NET Framework 4.x, see [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md).
+This guide walks you through adding `DevExpress.Xpf.PivotGrid.PivotGridControl` to a .NET WPF project and binding it to a data source. For .NET Framework 4.x, see [getting-started-dotnet-fw.md](getting-started-dotnet-fw.md).
 
 ## System Requirements
 
-- .NET 8.0+ targeting Windows
-- Visual Studio 2022+ or JetBrains Rider
+- .NET 10+ targeting Windows (DevExpress v26.2+; .NET 8+ for earlier versions)
+- Visual Studio 2026 or JetBrains Rider
 - A NuGet source providing DevExpress packages
 - (For MDB binding) [Microsoft Access Database Engine 2016 Redistributable](https://www.microsoft.com/en-us/download/details.aspx?id=54920)
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0-windows` and DevExpress `26.2.*`.
 
 ## Step 1: NuGet Source
 
@@ -20,7 +22,7 @@ Install the DevExpress packages from nuget.org — it's registered by default in
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
   </PropertyGroup>

@@ -27,9 +27,9 @@ Use this when you need to:
 | `TextSearchInfo` | Search result: contains matched TextRange and parent TextArea |
 | `TextRange` | A range of characters within a TextArea |
 | `TextProperties` | Text formatting (fill/color, bold, italic, font size, highlight) |
-| `Theme` | Presentation theme (color scheme, font scheme, effects) |
-| `ThemeColorScheme` | Color scheme within a theme |
-| `ThemeFontScheme` | Font scheme (major/minor fonts) within a theme |
+| `Theme` | Presentation theme (color scheme, font scheme, effects) — in `DevExpress.Docs.Office` |
+| `ThemeColorScheme` | Color scheme within a theme — in `DevExpress.Docs.Office` |
+| `ThemeFontScheme` | Font scheme (major/minor fonts) within a theme — in `DevExpress.Docs.Office` |
 | `ViewProperties` | View settings (active view type, grid spacing) |
 | `NormalViewProperties` | Settings specific to the Normal View (pane sizes, single view) |
 | `CommonSlideViewProperties` | Settings for slide and notes regions (drawing guides, scale) |
@@ -304,7 +304,10 @@ foreach (Slide slide in presentation.Slides) {
 
     int imgIndex = 0;
     foreach (PictureShape pic in pictures) {
-        pic.Image.Save($"slide{slideIndex}_img{imgIndex}.png", DXImageFormat.Png);
+        // Image is an OfficeImageBase: embedded images are OfficeImage (DevExpress.Docs),
+        // linked images are UriOfficeImage
+        if (pic.Image is DevExpress.Docs.OfficeImage officeImage)
+            officeImage.DXImage.Save($"slide{slideIndex}_img{imgIndex}.png", DXImageFormat.Png);
         imgIndex++;
     }
     slideIndex++;
@@ -318,6 +321,9 @@ Themes define the visual identity of a presentation: color scheme, font scheme, 
 ### Access the Theme
 
 ```csharp
+using DevExpress.Docs.Office;        // Theme, ThemeColorScheme, ThemeFontScheme
+using DevExpress.Docs.Presentation;
+
 // Access via the slide master
 Theme theme = presentation.SlideMasters[0].Theme;
 ThemeColorScheme colorScheme = theme.ColorScheme;
@@ -326,24 +332,56 @@ ThemeFontScheme fontScheme = theme.FontScheme;
 
 ### Customize the Color Scheme
 
+`ThemeColorScheme` has `Dark1`, `Light1`, `Dark2`, `Light2`, `Accent1`–`Accent6`, `Hyperlink`, and `FollowedHyperlink`. Each is an `OfficeColor` (namespace `DevExpress.Docs`): wrap a `System.Drawing.Color` in `new OfficeColor(...)`.
+
 ```csharp
-// Verify: ThemeColorScheme property names from API documentation
-// Color scheme properties include: Dark1, Dark2, Light1, Light2, Accent1..Accent6, Hyperlink, FollowedHyperlink
-// Example (verify exact property names):
-// theme.ColorScheme.Accent1 = new OfficeColor(Color.DarkBlue);
-// theme.ColorScheme.Accent2 = new OfficeColor(Color.DarkGreen);
+using System.Drawing;
+using DevExpress.Docs;               // OfficeColor
+using DevExpress.Docs.Office;        // Theme, ThemeColorScheme
+using DevExpress.Docs.Presentation;
+
+// Every slide master has its own theme: change all of them
+foreach (SlideMaster master in presentation.SlideMasters) {
+    ThemeColorScheme colors = master.Theme.ColorScheme;
+    colors.Accent1 = new OfficeColor(Color.FromArgb(0xE4, 0x57, 0x2E));
+    colors.Accent2 = new OfficeColor(Color.FromArgb(0x29, 0x33, 0x5C));
+}
 ```
 
-> **Note:** For exact `ThemeColorScheme` property names and `ThemeFontScheme` API, use `devexpress_docs_search`.
+Shapes, charts, and tables that use theme colors (`SchemeColors.Accent1`, the default shape style) pick up the new colors. Shapes with an explicit RGB fill keep it.
 
-### Apply a Theme to a Slide Master
+### Customize the Font Scheme
 
-Each `SlideMaster` carries its own `Theme`. Assign a modified theme or create a new one:
+`ThemeFontScheme.MajorFont` is the heading font and `MinorFont` is the body font. Both are `ThemeFont` values: `ThemeFont.LatinFont` is read-only, so assign a new `ThemeFont`:
 
 ```csharp
-// Verify: Theme constructor and assignment API
-// theme = new Theme();
-// presentation.SlideMasters[0].Theme = theme;
+foreach (SlideMaster master in presentation.SlideMasters) {
+    ThemeFontScheme fonts = master.Theme.FontScheme;
+    fonts.MajorFont = new ThemeFont("Georgia");      // headings (latin font; East Asian and complex script are optional)
+    fonts.MinorFont = new ThemeFont("Segoe UI");     // body text
+}
+
+// Read the current fonts
+string headingFont = presentation.SlideMasters[0].Theme.FontScheme.MajorFont.LatinFont.Name;
+```
+
+Text with an explicit font (`TextProperties.LatinFont`) keeps it; only text that uses the theme fonts changes.
+
+### Replace a Theme
+
+`Theme`, `ThemeColorScheme`, and `ThemeFontScheme` have `Clone()` and public constructors. Build a theme from a copy and assign it to a slide master:
+
+```csharp
+using System.Drawing;
+using DevExpress.Docs;               // OfficeColor
+using DevExpress.Docs.Office;
+using DevExpress.Docs.Presentation;
+
+Theme theme = presentation.SlideMasters[0].Theme.Clone();
+ThemeColorScheme colors = theme.ColorScheme.Clone();
+colors.Accent1 = new OfficeColor(Color.FromArgb(0xE4, 0x57, 0x2E));
+theme.ColorScheme = colors;
+presentation.SlideMasters[0].Theme = theme;
 ```
 
 ## View Settings
@@ -430,7 +468,7 @@ props.CustomProperties.Add("BudgetAmount", 125000.50);
 
 ```csharp
 foreach (var kvp in presentation.DocumentProperties.CustomProperties) {
-    Console.WriteLine($"{kvp.Key}: {kvp.Value.StringValue}");
+    Console.WriteLine($"{kvp.Key}: {kvp.Value.ToStringValue()}"); // or kvp.Value.Value (object)
 }
 ```
 

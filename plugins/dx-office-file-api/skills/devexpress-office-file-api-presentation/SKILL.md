@@ -1,15 +1,15 @@
 ---
-name: devexpress-office-file-api-presentation
-description: Build .NET applications with the DevExpress Presentation API for creating, reading, modifying, and exporting PowerPoint presentations programmatically without Microsoft Office. Use when working with .pptx files, slides, shapes, text, tables, slide masters and layouts, themes, slide backgrounds, notes, headers/footers, or exporting presentations to PDF. Also use when someone mentions "DevExpress Presentation", "Presentation API", "DevExpress.Docs.Presentation", "create PowerPoint in C#", "pptx automation .NET", "merge presentations", or asks about any PowerPoint/presentation processing with DevExpress. Covers .NET.
+name: "devexpress-office-file-api-presentation"
+description: "Build .NET applications with the DevExpress Presentation API for creating, reading, modifying, and exporting PowerPoint presentations programmatically without Microsoft Office. Use when working with .pptx files, slides, shapes, text, tables, slide masters and layouts, themes, slide backgrounds, notes, headers/footers, charts and data labels, hyperlinks and action buttons, inspecting or sanitizing presentations (metadata, comments, hidden content), secure loading of untrusted files, encrypting or write-protecting presentations, or exporting presentations to PDF. Also use when someone mentions \"DevExpress Presentation\", \"Presentation API\", \"DevExpress.Docs.Presentation\", \"create PowerPoint in C#\", \"pptx automation .NET\", \"merge presentations\", or asks about any PowerPoint/presentation processing with DevExpress. Covers .NET."
 metadata:
-  author: DevExpress
-  version: 26.1
-  source-commit: de4c9434f41968f6d85176d94f25a48a94f53c0a
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "de4c9434f41968f6d85176d94f25a48a94f53c0a"
 ---
 
 # DevExpress Presentation API
 
-The Presentation API is a cross-platform .NET library for creating, loading, modifying, saving, and printing PowerPoint presentations in code — without requiring Microsoft Office. It supports PPTX, PPTM, POTX, and POTM formats and can export to PDF. You can use it in console, desktop, and web applications targeting .NET 8+.
+The Presentation API is a cross-platform .NET library for creating, loading, modifying, saving, and printing PowerPoint presentations in code — without requiring Microsoft Office. It supports PPTX, PPTM, POTX, and POTM formats and can export to PDF. You can use it in console, desktop, and web applications targeting .NET 10+.
 
 ## When to Use This Skill
 
@@ -32,6 +32,11 @@ Use this skill when you need to:
 - Extract text and images from presentation slides
 - Print presentations
 - Configure themes, view settings, and document properties
+- Add charts with data labels, including Funnel, Treemap, Sunburst, Pareto, Area, Radar, and 3D charts
+- Add hyperlinks to shapes or text: web pages, email, jumps to other slides, slide show navigation buttons
+- Inspect and sanitize presentations: remove metadata, comments, notes, hidden slides/shapes, macros
+- Load untrusted presentations safely: file size, slide, and shape limits; skip macros, OLE, ActiveX, external images
+- Encrypt a presentation with a password, open encrypted files, or make a file read-only (write protection)
 
 ## Prerequisites & Installation
 
@@ -41,7 +46,7 @@ Use this skill when you need to:
 |---------|---------|
 | `DevExpress.Docs.Presentation` | Core presentation processing (create, load, edit, save, export) |
 
-### .NET (8/9/10+)
+### .NET (10+)
 
 ```bash
 dotnet add package DevExpress.Docs.Presentation
@@ -62,7 +67,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 Before generating code, ask these questions to avoid rework:
 
 ### General Questions
-1. **Target framework**: Are you using .NET 8+ or .NET Framework 4.x?
+1. **Target framework**: Are you using .NET 10+ or .NET Framework 4.x?
 2. **New or existing project?**: Are you creating a new project or adding to an existing one?
 3. **Hosting model**: Console app, ASP.NET Core, Blazor, MAUI, WinForms, WPF, or something else?
 
@@ -70,6 +75,7 @@ Before generating code, ask these questions to avoid rework:
 4. **Operation type**: Create new presentation / read existing / modify slides / merge-split / export to PDF?
 5. **Features needed**: Slides / shapes / text / tables / backgrounds / themes / notes / headers-footers?
 6. **Output**: Do you need to extract content, or produce a .pptx, a PDF, or per-slide images (PNG/JPEG via `ExportToImages`)?
+7. **Untrusted input**: Does the app load presentations from users or other untrusted sources? If yes, plan security loading limits/options (see [references/secure-processing.md](references/secure-processing.md)).
 
 > **Rule**: If the developer's answer is ambiguous or missing, ask before generating code. Do not guess.
 
@@ -82,6 +88,9 @@ The Presentation API provides:
 - **Masters and layouts**: Define consistent slide designs (`SlideMaster`, `SlideLayout`, `SlideLayoutType`)
 - **Shapes and text**: All shape types, text areas, paragraphs, runs, and formatting (`Shape`, `TextArea`, `TextParagraph`, `TextRun`)
 - **Tables**: Create and customize slide tables (`Table`, `TableCell`, `TableRow`, `TableColumn`)
+- **Charts**: Standard and Office 2016+ charts with data labels (`Chart`, `ChartEx`)
+- **Hyperlinks**: Shape and text hyperlinks, slide jumps, slide show navigation (`OfficeHyperlink`, `HyperlinkAction`)
+- **Secure processing**: Loading limits and options, content inspection and sanitization, encryption and write protection (`LoadOptions`, `Inspect`, `Sanitize`, `Encrypt`, `Protect`)
 - **Export and print**: PDF export with options, printing (`ExportToPdf`, `PdfExportOptions`, `PrintOptions`)
 
 ### Core Entry Point
@@ -101,10 +110,11 @@ Presentation fromBytes = new Presentation(File.ReadAllBytes("input.pptx"));
 
 // Save
 using FileStream output = new FileStream("output.pptx", FileMode.Create);
-presentation.SaveDocument(output);
+presentation.Save(output);
 
-// Export to PDF
-presentation.ExportToPdf("output.pdf");
+// Export to PDF (ExportToPdf takes a Stream)
+using FileStream pdfOutput = new FileStream("output.pdf", FileMode.Create);
+presentation.ExportToPdf(pdfOutput);
 ```
 
 ## Documentation & Navigation Guide
@@ -132,7 +142,7 @@ When you need to:
 - Set slide backgrounds
 - Configure slide masters and layouts
 
-### Charts (v26.1+)
+### Charts
 Refer to [references/charts.md](references/charts.md)
 
 When you need to:
@@ -140,8 +150,33 @@ When you need to:
 - Add an Office 2016+ chart type (waterfall, funnel, treemap, sunburst, etc.)
 - Configure chart data series with `ChartStringData` and `ChartNumericData`
 - Choose between `Chart` (standard types) and `ChartEx` (Office 2016+ types)
+- Show data labels, including Area, Bar3D, Line3D, Radar, Funnel, Pareto, Sunburst, and Treemap labels
+- Show cell text in data labels (`DataLabelsRange`)
+- Store dates and number formats in chart data cells (`ChartCellValue`)
+- Bind series with reference expressions (`ChartDataExpressionReference`)
 - Customize individual data points (`CustomDataPoints`, `DataPoint`, `Marker`, `MarkerStyle`)
 - Configure the chart legend (position, appearance, custom entries)
+
+### Hyperlinks
+Refer to [references/hyperlinks.md](references/hyperlinks.md)
+
+When you need to:
+- Make a shape open a web page, compose an email, or jump to another slide
+- Add a hyperlink to part of the text in a shape
+- Add navigation buttons (Home / Previous / Next) or "back to agenda" links
+- Read hyperlink targets from a loaded presentation, or remove hyperlinks
+
+### Secure Processing
+Refer to [references/secure-processing.md](references/secure-processing.md)
+
+When you need to:
+- Limit file size, slide count, or shapes per slide when loading untrusted files
+- Skip macros, ActiveX, OLE objects, custom XML, external images, or restricted hyperlinks on load
+- Handle security violations with `ISecurityLoadingHandler`
+- Inspect a presentation for private or unsafe content (`Inspect`)
+- Remove metadata, comments, notes, hidden or off-slide content before sharing (`Sanitize`)
+- Encrypt a presentation or open an encrypted one (`Encrypt`, `LoadOptions.Password` + `LoadOptions.DocumentFormat`)
+- Make a file read-only (`Protect`), or remove encryption and protection
 
 ### Export
 Refer to [references/export.md](references/export.md)
@@ -149,7 +184,7 @@ Refer to [references/export.md](references/export.md)
 When you need to:
 - Export a presentation to PDF
 - Configure PDF export options (security, image optimization, signatures, attachments)
-- Export slides to images (`DXImage[]`) with configurable resolution (v26.1+)
+- Export slides to images (`DXImage[]`) with configurable resolution
 - Merge two or more presentations
 - Split a presentation into separate files
 - Print a presentation
@@ -216,7 +251,7 @@ presentation.HeaderFooterManager.AddSlideNumberPlaceholder(presentation.Slides);
 
 // Save as .pptx
 using FileStream outStream = new FileStream("output.pptx", FileMode.Create);
-presentation.SaveDocument(outStream);
+presentation.Save(outStream);
 ```
 
 ### What This Does
@@ -235,9 +270,15 @@ Creates a two-slide presentation with a styled blue background. The first slide 
 | `NotesMaster` | `NotesMaster` | Access the notes master layout |
 | `ViewProperties` | `ViewProperties` | Configure view settings |
 | `DocumentProperties` | `DocumentProperties` | Access metadata (title, author, etc.) |
-| `SaveDocument(Stream)` | `void` | Save presentation to a stream |
-| `ExportToPdf(string)` | `void` | Export to PDF file path |
-| `ExportToPdf(Stream, PdfExportOptions)` | `void` | Export to PDF with options |
+| `Save(Stream)` / `Save(Stream, DocumentFormat)` | `void` | Save presentation to a stream |
+| `Save()` | `byte[]` | Save presentation to a byte array |
+| `Inspect()` / `Inspect(PresentationInspectOptions)` | `PresentationInspectResult` | Detect metadata, comments, notes, hidden/off-slide content, macros, etc. |
+| `Sanitize()` / `Sanitize(PresentationSanitizeOptions)` | `IReadOnlyList<PresentationSanitizeResult>` | Remove detected content (defaults remove hidden slides) |
+| `Encrypt(EncryptionOptions)` / `RemoveEncryption()` | `void` | Set or remove the open password (`EncryptionOptions` is in `DevExpress.Docs.Office`) |
+| `Protect(WriteProtectionOptions)` / `RemoveProtection()` | `void` | Make the file open read-only in PowerPoint, or remove that |
+| `ProtectionMode` | `DocumentProtectionMode` | `None` or `ReadOnly` |
+| `ExportToPdf(Stream)` | `void` | Export to PDF (stream only; there is no file-path overload) |
+| `ExportToPdf(Stream, PdfExportOptions)` | `void` | Export to PDF with options (hidden slides, images, encryption) |
 | `Print()` | `void` | Print with default printer |
 | `Print(PrintOptions)` | `void` | Print with specified options |
 | `FindText(string, TextSearchOptions)` | `IList<TextSearchInfo>` | Search text across all slides |
@@ -272,6 +313,7 @@ Creates a two-slide presentation with a styled blue background. The first slide 
 | `PlaceholderSettings` | `PlaceholderSettings` | Placeholder type, index, size |
 | `Effects` | `ShapeEffectProperties` | Visual effects (shadow, glow, etc.) |
 | `Name` | `string` | Shape name |
+| `Hyperlink` | `OfficeHyperlink` | Click action: URL, email, slide jump, slide show navigation (on `ShapeBase`) |
 
 ## Common Patterns
 
@@ -297,6 +339,47 @@ table.HasHeaderRow = true;
 slide.Shapes.Add(table);
 ```
 
+### Add a Hyperlink
+
+```csharp
+// Shape that opens a web page; text run that jumps to the last slide
+slide.Shapes.Add(new Shape(ShapeType.Rectangle, 300, 1500, 1800, 600) {
+    TextArea = new TextArea("Visit website"),
+    Hyperlink = new OfficeHyperlink(HyperlinkAction.CreateUri("https://www.devexpress.com/"))
+});
+TextRun link = new TextRun("summary", new TextProperties {
+    Hyperlink = new OfficeHyperlink(HyperlinkAction.CreateSlideJump(presentation.Slides[presentation.Slides.Count - 1]))
+});
+```
+
+Create actions only with `HyperlinkAction` members (`CreateUri`, `CreateEmail`, `CreateSlideJump`, `NextSlide`, `PreviousSlide`, `FirstSlide`, `LastSlide`, `EndShow`). See [references/hyperlinks.md](references/hyperlinks.md).
+
+### Load an Untrusted File and Sanitize It
+
+```csharp
+using DevExpress.Docs;               // SecurityLoadingLimitExceededException
+using DevExpress.Docs.Office;
+using DevExpress.Docs.Presentation;
+
+LoadOptions loadOptions = new LoadOptions {
+    SecurityLoadingLimits = new PresentationSecurityLoadingLimits { MaxFileSize = 20L * 1024 * 1024, MaxSlideCount = 200 },
+    SecurityLoadingOptions = new PresentationSecurityLoadingOptions { RemoveMacros = true, RemoveOleObjects = true, RemoveActiveXContent = true }
+};
+try {
+    using FileStream input = File.OpenRead("upload.pptx");
+    using Presentation presentation = new Presentation(input, loadOptions);
+    PresentationInspectResult found = presentation.Inspect();
+    IReadOnlyList<PresentationSanitizeResult> removed = presentation.Sanitize(found.CreateSanitizeOptions());
+    using FileStream output = File.Create("clean.pptx");
+    presentation.Save(output);
+}
+catch (SecurityLoadingLimitExceededException ex) {
+    Console.WriteLine($"Rejected: {ex.Message}");
+}
+```
+
+`Sanitize()` without options (and `CreateSanitizeOptions()` when hidden slides were found) **deletes hidden slides** and removes embedded chart data. Set `PresentationSanitizeOptions` properties explicitly to keep them. See [references/secure-processing.md](references/secure-processing.md).
+
 ### Load, Modify, Save
 
 ```csharp
@@ -307,7 +390,7 @@ foreach (Shape shape in slide.Shapes) {
         s.TextArea.ReplaceText("old text", "new text");
 }
 using FileStream fs = new FileStream("output.pptx", FileMode.Create);
-presentation.SaveDocument(fs);
+presentation.Save(fs);
 ```
 
 ## Troubleshooting
@@ -318,10 +401,16 @@ presentation.SaveDocument(fs);
 | `InvalidOperationException` on save | SlideMasters collection is empty | Always keep at least one SlideMaster in the presentation |
 | `ArgumentOutOfRangeException` on table access | Row or column index is out of range | Check `table.Rows.Count` and `table.Columns.Count` before indexing |
 | SmartArt/Charts not in PDF export | Known limitation: these elements are not exported | Accepted limitation; use image workarounds if needed |
-| Version mismatch error at build | Mixed DevExpress package versions | Ensure all DX packages use the exact same version (e.g., all 25.2.x) |
+| Version mismatch error at build | Mixed DevExpress package versions | Ensure all DX packages use the exact same version (e.g., all 26.2.x) |
 | License error at runtime | Missing or invalid DevExpress license | Register license key per the DevExpress installation guide |
 | Shapes not visible on exported slide | Shape coordinates exceed slide bounds | Check `Presentation.SlideSize` and adjust shape `X`/`Y`/`Width`/`Height` |
 | `DllNotFoundException` for `DevExpress.Drawing.*.Skia` or a SkiaSharp/HarfBuzz assembly (non-Windows) | `DevExpress.Drawing.Skia` package missing, or SkiaSharp native assets for the target OS aren't referenced | Add `DevExpress.Drawing.Skia`. If it persists, explicitly add `SkiaSharp`, `SkiaSharp.HarfBuzz`, and the native asset package for your OS (`SkiaSharp.NativeAssets.Linux`, `SkiaSharp.NativeAssets.macOS`, `SkiaSharp.NativeAssets.WebAssembly`). The engine itself is selected automatically. See [references/getting-started.md](references/getting-started.md). |
+| `System.Exception: Cannot load the document.` for an encrypted file | Missing or wrong `LoadOptions.Password`, or `LoadOptions.DocumentFormat` not set (the format of an encrypted file cannot be detected) | Set both; the reason is in `ex.InnerException.Message`. See [references/secure-processing.md](references/secure-processing.md#open-an-encrypted-presentation) |
+| `SecurityLoadingLimitExceededException` when loading | The file exceeds a `PresentationSecurityLoadingLimits` value | Expected for oversized files; catch it (namespace `DevExpress.Docs`) and reject the file, or raise the limit |
+| Hidden slides appear in the exported PDF | `ExportToPdf` exports hidden slides by default | Pass `new PdfExportOptions { ExportHiddenSlides = false }` (namespace `DevExpress.Docs.Presentation.Export`) |
+| Hidden slides are gone after `Sanitize()` | Default sanitize options use `HiddenSlides = Remove` | Pass `PresentationSanitizeOptions` with `HiddenSlides = HiddenContentSanitizeMode.Ignore` or `MakeVisible` |
+| `'AreaChartView' does not contain a definition for 'DataLabels'` | Area, Bar3D, Line3D, Radar, and `ChartEx` labels exist only on the series | Use `series.DataLabels`; for per-point labels use the typed class (`AreaDataLabel`, `FunnelDataLabel`, ...) |
+| Compile error creating `UriHyperlinkAction` / `SlideHyperlinkAction` | Action classes have no public constructors | Use `HyperlinkAction.CreateUri` / `CreateSlideJump` / `NextSlide` and wrap in `new OfficeHyperlink(...)` |
 | Empty placeholder frames ("Click to add...") visible when the file is opened in PowerPoint | A layout's placeholder shape (e.g., Subtitle, Body) was never assigned a `TextArea`, so it stays on the slide unpopulated | Remove placeholders you don't use — see [Remove Unused Placeholders](references/slides-and-shapes.md#remove-unused-placeholders). This mostly affects the PowerPoint editing view; slide show mode and PDF/image export are largely unaffected. |
 
 ## Constraints & Rules
@@ -330,11 +419,11 @@ Follow these rules in every interaction:
 
 1. **Build verification**: After making changes, verify the project builds with `dotnet build`. Check for errors before reporting success.
 2. **NuGet packages**: Use `DevExpress.Docs.Presentation` for core features. Do not guess other package names.
-3. **Namespace imports**: Always include `using DevExpress.Docs.Presentation;` and `using DevExpress.Docs.Office;` (for text types, fills, and effects). Add `DevExpress.Docs.Presentation.Export` and `DevExpress.Docs.Presentation.Printing` as needed.
+3. **Namespace imports**: Always include `using DevExpress.Docs.Presentation;` and `using DevExpress.Docs.Office;` (for text types, fills, effects, shape presets, outlines, and themes). `ShapeType`, `LineStyle`, `Theme`, `ThemeColorScheme`, and `ThemeFontScheme` are in `DevExpress.Docs.Office`, not `DevExpress.Docs.Presentation`. Add `DevExpress.Docs.Presentation.Export` and `DevExpress.Docs.Presentation.Printing` as needed.
 4. **Version consistency**: All DevExpress packages must use the same version.
 5. **License**: DevExpress requires a valid license. Remind the developer if they encounter license-related errors.
 6. **No destructive changes**: Preserve existing code structure. Only add or modify what is necessary.
-7. **Framework detection**: Check the project's .csproj for target framework. The Presentation API supports .NET 8+ and .NET Framework 4.6.2+.
+7. **Framework detection**: Check the project's .csproj for target framework. The Presentation API supports .NET 10+ and .NET Framework 4.6.2+.
 8. **Coordinate units**: Shape position and size values use document units (1/300 inch). Use appropriate values for visible placement on a typical widescreen slide (default: ~4000 x 2250 units).
 9. **Adding assembly references (.NET Framework)**: Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
 

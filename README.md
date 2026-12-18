@@ -10,15 +10,18 @@ This repository stores DevExpress AI agent skills for [GitHub Copilot](https://g
 
 | **Product/Skills Readme** | **Skills** | **Docs** |
 |---|---|---|
-| [DevExtreme and ASP.NET Core Controls](plugins/dx-devextreme/README.md) | Angular, React, Vue, jQuery, and ASP.NET Core Razor guidance for DataGrid, Scheduler, Form, Chat, Button, SelectBox, DateBox, CheckBox, NumberBox, TextBox, TextArea, DataSource, and Theming | [DevExtreme](https://js.devexpress.com/Documentation/) · [ASP.NET Core](https://docs.devexpress.com/AspNetCore/400263/devextreme-based-controls) |
+| [DevExtreme and ASP.NET Core Controls](plugins/dx-devextreme/README.md) | Angular, React, Vue, jQuery, and ASP.NET Core Razor guidance for App Setup, DataGrid, Scheduler, Form, Chat, Button, SelectBox, DateBox, CheckBox, NumberBox, TextBox, TextArea, DataSource, and Theming | [DevExtreme](https://js.devexpress.com/Documentation/) · [ASP.NET Core](https://docs.devexpress.com/AspNetCore/400263/devextreme-based-controls) |
 | [Blazor Components](plugins/dx-blazor/README.md) | AI Chat, Charts, ComboBox, Gauges, Grid, Pivot Table, Ribbon, Scheduler, Toolbar, TreeList | [Overview](https://docs.devexpress.com/Blazor/) |
 | [WPF Controls](plugins/dx-wpf/README.md) | Data Grid, Tree List, Pivot Grid, Property Grid, Data Editors, Layout Management, Ribbon & Bars, Accordion, Tab Control, Charts, Scheduler, Loading Indicators, AI Chat, MVVM, Dependency Injection, Grid Data Source Advisor, Theme Customization, Screen from Screenshot | [Overview](https://docs.devexpress.com/WPF/) |
 | [WinForms Controls](plugins/dx-winforms/README.md) | Data Grid, Tree List, Pivot Grid, Property Grid, Charts, Scheduler, AI Chat, Data Editors, Loading Indicators, Layout Management, Ribbon and Bars, Accordion, Tab Control, MVVM | [Overview](https://docs.devexpress.com/WindowsForms/) |
 | [DevExpress Reports](plugins/dx-reporting/README.md) | Core API, ASP.NET Core, Blazor, WinForms, WPF, Visual Studio Designer | [Overview](https://docs.devexpress.com/XtraReports/) |
-| [Office & PDF File API](plugins/dx-office-file-api/README.md) | Spreadsheet, Word Processing, PDF, PDF New (CTP), Presentation, Barcode, Unit Conversion, Excel Export, ZIP, AI-powered Extensions | [Overview](https://docs.devexpress.com/OfficeFileAPI/) |
+| [Office & PDF File API](plugins/dx-office-file-api/README.md) | Spreadsheet, Word Processing, PDF, PDF New, Presentation, Barcode, Unit Conversion, Excel Export, ZIP, AI-powered Extensions | [Overview](https://docs.devexpress.com/OfficeFileAPI/) |
+| [Office & PDF File API for Java](plugins/dx-office-file-api-java/README.md) | PDF Document API, Presentation API, Spreadsheet Document API, and Barcode Generation API for Java (CTP; Maven/Gradle, Java 17+) | [Overview](https://docs.devexpress.com/OfficeFileApiJava/) |
 | [XAF: Cross-Platform .NET App UI & Web API](plugins/dx-xaf/README.md) | Business Model, Business Logic, Business Logic XPO, Controllers, Views, Editors, Filtering, Filtering XPO, Appearance, Validation, Security, Reports, Performance | [Overview](https://docs.devexpress.com/eXpressAppFramework/) |
 | [BI Dashboard](plugins/dx-dashboard/README.md) | Data Sources, Export, Dashboard Parameters (ASP.NET Core, Blazor, WinForms, and WPF apps)  | [Overview](https://docs.devexpress.com/Dashboard/) |
-| [VCL Controls](plugins/dx-vcl/README.md) | Data Grids, Editors, Tree List, Scheduler, Layout Management, Ribbon and Bars, Navigation and Accordion Menu, Charts, Reports, Dashboards | [Overview](https://docs.devexpress.com/VCL/) |
+| [VCL Controls](plugins/dx-vcl/README.md) | Data Grids, Tree List, Pivot Grid, Editors, Data Controller, Ribbon and Bars, Navigation and Accordion Menu, Layout and Docking, Tabs and Tiles, Appearance and Icons, Reports, Dashboards (Delphi and C++Builder) | [Overview](https://docs.devexpress.com/VCL/) |
+
+**Requirements:** the skills target DevExpress v26.2: .NET 10+ (.NET 8+ for earlier versions), and .NET Framework 4.6.2+ for WinForms, WPF, Reports, and Office File API. IDE: Visual Studio 2026 for .NET projects, Visual Studio 2022+ for .NET Framework projects, or JetBrains Rider. In an existing project, the skills keep its target framework and DevExpress version. Java skills target Java 17+ with Maven or Gradle.
 
 ## **Installation**
 

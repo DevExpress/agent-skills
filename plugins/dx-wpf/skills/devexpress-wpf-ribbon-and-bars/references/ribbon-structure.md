@@ -11,6 +11,7 @@ Use this when you need to:
 - Build pages and page groups
 - Add a Quick Access Toolbar (QAT)
 - Add commands to the Page Header region (right edge of the title bar)
+- Show the page header button, or let an Accordion navigation rail and a `NavigationFrame` Back button use the Ribbon window header (v26.2+)
 - Use an `ApplicationMenu` (Office 2007 style) or `BackstageViewControl` (Office 2010+)
 - Add a `RibbonStatusBarControl` at the bottom of the window
 
@@ -54,7 +55,7 @@ This snippet exercises every structural element. Reading it once is usually enou
                                    Glyph="{dx:DXImage SvgImages/Save/Save.svg}"
                                    Command="{Binding SaveCommand}"/>
                 <dxb:BarButtonItem Content="Undo"
-                                   Glyph="{dx:DXImage SvgImages/Edit/Undo.svg}"
+                                   Glyph="{dx:DXImage SvgImages/History/Undo.svg}"
                                    Command="{Binding UndoCommand}"/>
             </dxr:RibbonControl.ToolbarItems>
 
@@ -71,7 +72,7 @@ This snippet exercises every structural element. Reading it once is usually enou
             <!-- 3. Page Header items — right edge of the title bar -->
             <dxr:RibbonControl.PageHeaderItems>
                 <dxb:BarButtonItem Content="Help"
-                                   Glyph="{dx:DXImage SvgImages/Help/Help.svg}"
+                                   Glyph="{dx:DXImage 'SvgImages/Icon Builder/Actions_Question.svg'}"
                                    Command="{Binding HelpCommand}"/>
             </dxr:RibbonControl.PageHeaderItems>
 
@@ -80,16 +81,16 @@ This snippet exercises every structural element. Reading it once is usually enou
                 <dxr:RibbonPage Caption="Home">
                     <dxr:RibbonPageGroup Caption="Clipboard">
                         <dxb:BarButtonItem Content="Cut"
-                                           Glyph="{dx:DXImage Image=Cut_16x16.png}"
-                                           LargeGlyph="{dx:DXImage Image=Cut_32x32.png}"
+                                           Glyph="{dx:DXImage SvgImages/Edit/Cut.svg}"
+                                           LargeGlyph="{dx:DXImage SvgImages/Edit/Cut.svg}"
                                            Command="{Binding CutCommand}"/>
                         <dxb:BarButtonItem Content="Copy"
-                                           Glyph="{dx:DXImage Image=Copy_16x16.png}"
-                                           LargeGlyph="{dx:DXImage Image=Copy_32x32.png}"
+                                           Glyph="{dx:DXImage SvgImages/Edit/Copy.svg}"
+                                           LargeGlyph="{dx:DXImage SvgImages/Edit/Copy.svg}"
                                            Command="{Binding CopyCommand}"/>
                         <dxb:BarButtonItem Content="Paste"
-                                           Glyph="{dx:DXImage Image=Paste_16x16.png}"
-                                           LargeGlyph="{dx:DXImage Image=Paste_32x32.png}"
+                                           Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
+                                           LargeGlyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                                            Command="{Binding PasteCommand}"/>
                     </dxr:RibbonPageGroup>
                     <dxr:RibbonPageGroup Caption="Font">
@@ -147,6 +148,7 @@ The root. Holds toolbar items, application menu, page header items, and a flat l
 | `ApplicationMenu` | The Office button menu — assign `ApplicationMenu` (2007 look) or `BackstageViewControl` (2010+ look) |
 | `ToolbarItems` | Items in the Quick Access Toolbar |
 | `PageHeaderItems` | Items at the right edge of the title bar |
+| `ShowPageHeaderButton` / `PageHeaderButtonCommand` | Compact header button (Office2019 / OfficeSlim / TabletOffice styles) |
 | `Categories` / `CategoriesSource` | Page categories (declarative or MVVM) |
 | `AllowSimplifiedRibbon` / `IsSimplified` | Office 2019 single-line Simplified mode |
 | `RibbonHeaderVisibility` / `RibbonTitleBarVisibility` | Hide parts of the header for minimal layouts |
@@ -200,8 +202,8 @@ Place `BarItem`s directly inside `RibbonPageGroup`:
 ```xaml
 <dxr:RibbonPageGroup Caption="Clipboard" ShowLauncherButton="True">
     <dxb:BarButtonItem Content="Paste"
-                       Glyph="{dx:DXImage Paste_16x16.png}"
-                       LargeGlyph="{dx:DXImage Paste_32x32.png}"
+                       Glyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
+                       LargeGlyph="{dx:DXImage SvgImages/Edit/Paste.svg}"
                        Command="{Binding PasteCommand}"/>
     <dxb:BarItemSeparator/>
     <dxb:BarButtonItem Content="Cut"/>
@@ -209,7 +211,7 @@ Place `BarItem`s directly inside `RibbonPageGroup`:
 </dxr:RibbonPageGroup>
 ```
 
-The Ribbon **auto-shrinks** groups: when the window narrows, large buttons collapse to small ones, then groups collapse to a single dropdown button. Always provide both `Glyph` and `LargeGlyph` on bar items inside a Ribbon so the swap looks right.
+The Ribbon **auto-shrinks** groups: when the window narrows, large buttons collapse to small ones, then groups collapse to a single dropdown button. Always provide both `Glyph` and `LargeGlyph` on bar items inside a Ribbon so the swap looks right — or, in v26.2+, use one icon-library glyph (`Glyph="{dx:DXImage folder_open}"`): the control picks the icon file for the rendered size (see [items-and-links.md](items-and-links.md#icons-from-the-devexpress-icon-library-v262)).
 
 ### Quick Access Toolbar (QAT)
 
@@ -219,9 +221,9 @@ Items in `RibbonControl.ToolbarItems` show in a small toolbar at the top of the 
 <dxr:RibbonControl.ToolbarItems>
     <dxb:BarButtonItem Content="Save"  Glyph="{dx:DXImage SvgImages/Save/Save.svg}"
                        Command="{Binding SaveCommand}"/>
-    <dxb:BarButtonItem Content="Undo"  Glyph="{dx:DXImage SvgImages/Edit/Undo.svg}"
+    <dxb:BarButtonItem Content="Undo"  Glyph="{dx:DXImage SvgImages/History/Undo.svg}"
                        Command="{Binding UndoCommand}"/>
-    <dxb:BarButtonItem Content="Redo"  Glyph="{dx:DXImage SvgImages/Edit/Redo.svg}"
+    <dxb:BarButtonItem Content="Redo"  Glyph="{dx:DXImage SvgImages/History/Redo.svg}"
                        Command="{Binding RedoCommand}"/>
 </dxr:RibbonControl.ToolbarItems>
 ```
@@ -229,6 +231,31 @@ Items in `RibbonControl.ToolbarItems` show in a small toolbar at the top of the 
 ### Page Header Region
 
 `RibbonControl.PageHeaderItems` shows items at the **right edge of the title bar**, next to the window controls. Use for help, account, settings — commands that should always be reachable regardless of the selected tab.
+
+### Page Header Button
+
+`RibbonControl.ShowPageHeaderButton="True"` adds a compact button to the Ribbon header (typically to show/hide a navigation pane). Bind its action with `PageHeaderButtonCommand` / `PageHeaderButtonCommandParameter`. The button exists only in the `Office2019`, `OfficeSlim`, and `TabletOffice` Ribbon styles; if `ShowApplicationButton` is also `true`, only the page header button is displayed.
+
+### Navigation Pane and Back Button in a Ribbon Window (v26.2+)
+
+In a `ThemedWindow` with `WindowKind="Ribbon"`:
+
+- An `AccordionControl` with `ViewMode="NavigationRail"` uses the Ribbon page header button as its pane button (☰): it shows the button and assigns its command automatically. If your app sets `PageHeaderButtonCommand` or explicitly sets `ShowPageHeaderButton="False"`, the accordion leaves the button alone and displays the pane button in its own pane. See the `devexpress-wpf-accordion` skill.
+- A `NavigationFrame` (`dxwui:` = `http://schemas.devexpress.com/winfx/2008/xaml/windowsui`, `DevExpress.Wpf.Controls` package) with `SyncWithWindowBackButton="True"` shows the window **Back** button before the window icon (as in Office apps) while the frame can navigate back. The default is `false`.
+
+```xaml
+<dx:ThemedWindow ... WindowKind="Ribbon"
+                 xmlns:dxa="http://schemas.devexpress.com/winfx/2008/xaml/accordion"
+                 xmlns:dxwui="http://schemas.devexpress.com/winfx/2008/xaml/windowsui">
+    <DockPanel>
+        <dxr:RibbonControl DockPanel.Dock="Top" RibbonStyle="Office2019">...</dxr:RibbonControl>
+        <dxa:AccordionControl DockPanel.Dock="Left" ViewMode="NavigationRail">...</dxa:AccordionControl>
+        <dxwui:NavigationFrame x:Name="frame" SyncWithWindowBackButton="True"/>
+    </DockPanel>
+</dx:ThemedWindow>
+```
+
+The `Office2007` Ribbon style does not display the window Back button (the application button occupies that corner).
 
 ### Application Menu — Two Styles
 
@@ -335,3 +362,5 @@ Provide a 20×20 `MediumGlyph` on bar items used in Simplified mode (fallback to
 - ribbon-quick-access-toolbar: https://docs.devexpress.com/content/WPF/7957?md=true
 - ribbon-status-bar: https://docs.devexpress.com/content/WPF/7958?md=true
 - dxribbonwindow: https://docs.devexpress.com/content/WPF/7980?md=true
+- ribbon-menu (page header button): https://docs.devexpress.com/content/WPF/115363?md=true
+- DxDocs API: `DevExpress.Xpf.Ribbon.RibbonControl.ShowPageHeaderButton`, `DevExpress.Xpf.WindowsUI.NavigationFrame.SyncWithWindowBackButton` (v26.2+)

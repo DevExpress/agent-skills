@@ -62,6 +62,16 @@ xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
 xmlns:dxpbars="http://schemas.devexpress.com/winfx/2008/xaml/printing/bars"
 ```
 
+To hide **export formats** (Export and Send commands) use `HiddenExportFormats` instead of removing bar items one by one. It covers every format, including ones that have no bar item, and the Send menu:
+
+```csharp
+using DevExpress.XtraPrinting;
+
+preview.HiddenExportFormats.Add(ExportFormat.Xps);
+preview.HiddenExportFormats.Add(ExportFormat.Htm);
+// To keep only some formats, add every other value of the ExportFormat enum.
+```
+
 ### Update Toolbar Items
 
 Use `UpdateAction` with `DefaultPreviewBarItemNames` in the `DocumentCommandProvider`:
@@ -128,7 +138,7 @@ theme to the entire application. This also affects `ReportDesigner`; see
 
 `DevExpress.Wpf.Themes.All` NuGet package contains all DevExpress themes.
 Or, each separate theme requires the corresponding NuGet package or assembly. For example,
-`DevExpress.Xpf.Core.Theme.Win11Dark` requires `DevExpress.Xpf.Themes.Win11Dark.v26.1` (.NET Framework) or `DevExpress.Wpf.Themes.Win11Dark` (.NET).
+`DevExpress.Xpf.Core.Theme.Win11Dark` requires `DevExpress.Xpf.Themes.Win11Dark.v26.2` (.NET Framework) or `DevExpress.Wpf.Themes.Win11Dark` (.NET).
 
 ### Apply a Theme at Startup
 

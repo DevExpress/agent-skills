@@ -494,10 +494,25 @@ Trade-off: `CustomParameters` changes the value the **queries** receive, not wha
 
 ---
 
+## Object Data Sources Stored in XML
+
+A dashboard whose XML contains a `DashboardObjectDataSource` names a CLR type (for example `OrdersPortal.OrderRow`). When the dashboard is loaded, DevExpress safe deserialization checks that type and refuses one it does not trust, and the load fails with a `NonTrustedTypeDeserializationException` (a "type is not in the list of trusted types" message). Register the type once at startup, before the first dashboard is loaded:
+
+```csharp
+using DevExpress.Utils;   // DeserializationSettings (DevExpress.Data)
+
+DeserializationSettings.RegisterTrustedClass(typeof(OrderRow));
+// by name, when the type is not referenced from this project:
+// DeserializationSettings.RegisterTrustedClass("OrdersPortal.OrderRow");
+```
+
+Register only the types the dashboards really use. `RegisterTrustedAssembly` trusts a whole assembly and is rarely what you want. Do not turn safe deserialization off to avoid the exception.
+
 ## Common Issues & Solutions
 
 | Issue | Cause | Fix |
 |-------|-------|-----|
+| `NonTrustedTypeDeserializationException` when loading a dashboard that has an object data source | The data-source type in the XML is not registered as trusted | `DeserializationSettings.RegisterTrustedClass(typeof(YourType))` at startup (see "Object Data Sources Stored in XML") |
 | Date parameter keeps a stale date instead of tracking today | Parameter defaults are stored literals | Compute the value in `CustomParameters` / `SetInitialDashboardState` (see above) |
 | `CS0246: 'Expression' could not be found` | Wrong namespace | `using DevExpress.DataAccess;` |
 | `CS7036: no argument given for 'lookupsettings'` | 5-argument constructor call | Pass `null` as the sixth argument |

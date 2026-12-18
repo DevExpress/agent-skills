@@ -6,7 +6,7 @@ Precondition: read by `inspect`, or by the main agent when it inspects the proje
 
 | Fact | Where | Why it matters |
 |---|---|---|
-| DevExpress version | `PackageReference Include="DevExpress.*"` in `.csproj` / `Directory.Packages.props`; or `<Reference Include="DevExpress.*.v26.1">` | 26.1+ has built-in `IocServiceProvider` / `{dxmvvm:Ioc}` |
+| DevExpress version | `PackageReference Include="DevExpress.*"` in `.csproj` / `Directory.Packages.props`; or `<Reference Include="DevExpress.*.v26.2">` | 26.1+ has built-in `IocServiceProvider` / `{dxmvvm:Ioc}` |
 | DevExpress package kind | `DevExpress.Wpf.*` vs only `DevExpress.Mvvm` (free, open-source build) | The free `DevExpress.Mvvm` package has no `IocServiceProvider` and its locators do not use a container — treat as "no built-in support" |
 | Target framework | `TargetFramework(s)` | Microsoft.Extensions package major version; .NET Framework needs the NuGet packages too |
 | Existing container | `ServiceCollection`, `IServiceCollection`, `Host.CreateDefaultBuilder`, `Host.CreateApplicationBuilder`, `BuildServiceProvider`, `IServiceProvider` fields/properties on `App` | Must be extended, not duplicated |

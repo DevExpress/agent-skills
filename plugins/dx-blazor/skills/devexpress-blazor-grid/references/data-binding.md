@@ -7,9 +7,9 @@ When you need to: bind the Grid to different data sources; choose between in-mem
 | Mode | Best For | Large Datasets | WASM |
 |---|---|---|---|
 | **In-memory** (`List<T>`, `IEnumerable<T>`) | Small/medium collections | ❌ | ✅ |
-| **IQueryable** (`DbSet<T>` via EF Core) | Medium datasets with deferred execution | ⚠️ | ✅ |
+| **GridDevExtremeDataSource\<T\>** over an `IQueryable<T>` (e.g. a `DbSet<T>`) | Large datasets; the query provider (EF Core, LINQ to Objects) shapes the data | ✅ | ✅ over a Web API URL; a DbContext runs on the server only |
 | **Server Mode** (`EntityInstantFeedbackSource`) | Large datasets (10,000+ rows) | ✅ | ❌ |
-| **GridDevExtremeDataSource** | Web API / OData / custom REST | ✅ | ✅ |
+| **GridDevExtremeDataSource\<T\>** over a Web API | `IQueryable` published as an HTTP service (DevExtreme.AspNet.Data) | ✅ | ✅ |
 | **GridCustomDataSource** | Full custom implementation | ✅ | ✅ |
 
 ## In-Memory Data Binding
@@ -33,15 +33,16 @@ Bind the `Data` property to any `IEnumerable<T>` or `IListSource`:
 }
 ```
 
-## EF Core — IQueryable Binding
+## EF Core — Large IQueryable via GridDevExtremeDataSource
 
-Bind directly to `IQueryable<T>` (e.g., a `DbSet<T>`). EF Core evaluates the query when the Grid requests data:
+Wrap the `IQueryable<T>` (e.g., a `DbSet<T>`) in a `GridDevExtremeDataSource<T>` and assign the wrapper to `Data`. The Grid loads data on demand and delegates sorting, filtering, grouping, and summaries to the query provider:
 
 ```razor
+@using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<NorthwindContext> DbFactory
 @implements IDisposable
 
-<DxGrid Data="@Employees" KeyFieldName="EmployeeId">
+<DxGrid Data="@GridDataSource" KeyFieldName="EmployeeId">
     <Columns>
         <DxGridDataColumn FieldName="FirstName" />
         <DxGridDataColumn FieldName="LastName" />
@@ -49,19 +50,29 @@ Bind directly to `IQueryable<T>` (e.g., a `DbSet<T>`). EF Core evaluates the que
 </DxGrid>
 
 @code {
-    NorthwindContext Db;
-    IQueryable<Employee> Employees;
+    object GridDataSource { get; set; }
+    NorthwindContext Db { get; set; }
 
     protected override void OnInitialized() {
         Db = DbFactory.CreateDbContext();
-        Employees = Db.Employees;
+        GridDataSource = new GridDevExtremeDataSource<Employee>(Db.Employees);
     }
 
     public void Dispose() => Db?.Dispose();
 }
 ```
 
-> **Note**: IQueryable binding does not support: interval grouping, custom sorting/grouping by display text, unbound columns.
+For a small or medium table, load it into a list instead (`Employees = await Db.Employees.ToListAsync();`) and bind as [in-memory](#in-memory-data-binding) data.
+
+### GridDevExtremeDataSource Limitations
+
+- Edit Cell mode, custom sorting, and custom summaries are unavailable
+- Interval and custom grouping are unavailable
+- Search, filtering, sorting, and grouping by display text are unavailable
+- Unbound columns are unavailable
+- `AllPages` mode of the Select All checkbox is unavailable
+- Call `WaitForDataLoadAsync()` before API that reads Grid data (`GetRowValue`, `GetTotalSummaryValue`, ...) and `WaitForRemoteSourceRowLoadAsync(int)` before API that takes a visible row index (`SelectRow`, `StartEditRowAsync`, `SetFocusedRowIndex`, ...)
+- Specify `KeyFieldName` to call `SetFocusedDataItemAsync` or to export selected rows only
 
 ## Server Mode (Large Datasets — Blazor Server only)
 
@@ -69,6 +80,8 @@ Use `EntityInstantFeedbackSource` (async, non-blocking) or `EntityServerModeSour
 
 ```razor
 @using DevExpress.Data.Linq
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<NorthwindContext> DbFactory
 @implements IDisposable
 
 <DxGrid Data="@DataSource" KeyFieldName="EmployeeId">
@@ -107,12 +120,12 @@ The following features are **not supported** with `EntityServerModeSource` / `En
 - Edit Cell mode
 - Sorting/filtering by display text
 - Custom sort/group algorithms
-- Unbound columns (use `UnboundExpression` instead)
+- Unbound columns whose values are calculated in the `UnboundColumnData` event (`UnboundExpression` unbound columns are supported)
 - Custom summaries (only `Finalize` stage fires)
 
 ## Feature Support Matrix
 
-| Feature | In-Memory | IQueryable | Server Mode | Custom |
+| Feature | In-Memory | GridDevExtremeDataSource | Server Mode | Custom |
 |---|---|---|---|---|
 | Sorting | ✅ | ✅ | ✅ | ✅ |
 | Grouping | ✅ | ✅ | ✅ | ✅ |

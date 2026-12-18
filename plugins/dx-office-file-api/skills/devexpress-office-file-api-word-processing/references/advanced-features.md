@@ -47,11 +47,13 @@ using (var server = new RichEditDocumentServer())
     doc.Fields.Create(tocPara.Range.Start, "TOC \\o \"1-3\" \\h \\z \\u");
 
     // Update all fields
-    doc.Fields.UpdateAllFields();
+    doc.Fields.Update();
 
     server.SaveDocument("fields.docx", DocumentFormat.Docx);
 }
 ```
+
+A field created with `Fields.Create` has no result until it is updated: an inserted `TOC` stays empty in the saved file and in the PDF. Update the fields after the last change and before saving or exporting (`Field.Update()`, `Fields.Update()` or `Document.UpdateAllFields()`). A `TOC` lists paragraphs whose style has an outline level (the "Heading 1", "Heading 2", ... styles).
 
 ### Supported Field Codes (partial list)
 
@@ -80,15 +82,33 @@ Field tocField = doc.Fields[0];
 tocField.Update();
 
 // Update all fields in the document
-doc.Fields.UpdateAllFields();
+doc.Fields.Update();
 ```
+
+### Read a Field's Code and Result
+
+`Field` has no `Code` or `Result` text property. It has `CodeRange`, `ResultRange`, `Range`, `IsMergeField`, `Locked` and `ShowCodes`:
+
+```csharp
+foreach (Field f in doc.Fields)
+{
+    string code = doc.GetText(f.CodeRange).Trim();     // e.g. MERGEFIELD CustomerName
+    string result = doc.GetText(f.ResultRange);        // the text shown in the document
+    Console.WriteLine($"{code} -> {result}");
+}
+```
+
+`doc.Fields` holds the fields of the main body only. For fields in a header, use the header's `SubDocument.Fields`.
 
 ### Convert a Field to Static Text
 
 ```csharp
 Field field = doc.Fields[0];
-field.ResultRange; // DocumentRange containing the field result
-doc.Fields.Remove(field); // Removes the field, leaving the result text
+DocumentRange resultRange = field.ResultRange; // DocumentRange containing the field result
+field.Unlink(); // Replaces the field with its current result (static text)
+
+// Or convert all fields at once
+doc.Fields.Unlink();
 ```
 
 ## Content Controls
@@ -97,18 +117,23 @@ Content controls are interactive or structured containers in a document.
 
 ```csharp
 // Access content controls (requires a document with content controls)
-foreach (ContentControl cc in doc.ContentControls)
+foreach (ContentControlBase cc in doc.ContentControls)
 {
-    Console.WriteLine($"Tag: {cc.Tag}, Type: {cc.Type}");
-    if (cc.Type == ContentControlType.PlainText)
+    Console.WriteLine($"Tag: {cc.Tag}, Type: {cc.ControlType}");
+    if (cc.ControlType == ContentControlType.PlainText)
     {
-        string value = doc.GetText(cc.ContentRange);
+        string value = doc.GetText(cc.Range);
         Console.WriteLine($"Value: {value}");
     }
 }
+
+// Insert new content controls at a position
+ContentControlPlainText nameField = doc.ContentControls.InsertPlainTextControl(doc.Range.End);
+nameField.Tag = "CustomerName";
+nameField.Title = "Customer name";
 ```
 
-> For creating new content controls programmatically, use `Document.ContentControls.Create()`. Consult the DxDocs MCP for the exact overload and `ContentControlType` values.
+> Other insert methods: `InsertRichTextControl`, `InsertCheckboxControl`, `InsertComboBoxControl`, `InsertDropDownListControl`, `InsertDatePickerControl`. Remove a control with `doc.ContentControls.Remove(control, isRemoveContent)`.
 
 ## Custom XML Parts
 
@@ -116,9 +141,9 @@ DOCX files can contain custom XML data. The Word Processing Document API allows 
 
 ```csharp
 // Access custom XML parts in a loaded document
-foreach (CustomXmlPart part in doc.CustomXmlParts)
+foreach (ICustomXmlPart part in doc.CustomXmlParts)
 {
-    Console.WriteLine(part.XmlData);
+    Console.WriteLine(part.CustomXmlPartDocument.OuterXml); // System.Xml.XmlDocument
 }
 
 // Add a new custom XML part
@@ -126,7 +151,7 @@ string xml = "<root><item>Value</item></root>";
 doc.CustomXmlParts.Add(xml);
 
 // Remove a custom XML part
-CustomXmlPart partToRemove = doc.CustomXmlParts[0];
+ICustomXmlPart partToRemove = doc.CustomXmlParts[0];
 doc.CustomXmlParts.Remove(partToRemove);
 ```
 
@@ -187,6 +212,12 @@ doc.Sections[0].EndUpdateHeader(header);
 
 // Get revisions in a specific range
 var rangeRevisions = revisions.Get(doc.Paragraphs[0].Range);
+
+// RevisionCollection and Get(...) are IEnumerable<Revision>: no Count property, no indexer.
+int total = doc.Revisions.Count();                 // LINQ (using System.Linq)
+List<Revision> list = revisions.Get(doc).ToList();
+foreach (Revision r in list)
+    Console.WriteLine($"{r.Type} by {r.Author}: '{doc.GetText(r.Range)}'"); // Revision has no Text property
 ```
 
 ### Accept and Reject Revisions
@@ -198,11 +229,16 @@ doc.Revisions.AcceptAll(doc);
 // Reject all revisions in the document
 doc.Revisions.RejectAll(doc);
 
-// Accept or reject by a predicate (e.g., by author)
-var byAuthor = revisions.Get(doc).Where(r => r.Author == "Janet Leverling");
-foreach (Revision revision in byAuthor)
-    revision.Accept();
-    // or: revision.Reject();
+// Accept or reject by a condition (e.g., by author)
+doc.Revisions.AcceptAll(r => r.Author == "Legal");
+doc.Revisions.RejectAll(r => r.Author == "Sales");
+
+// Or one by one. Read the text of a change before you accept or reject it: afterwards its range is gone.
+foreach (Revision revision in doc.Revisions.Where(r => r.Author == "Janet Leverling").ToList())
+{
+    Console.WriteLine($"{revision.Type} by {revision.Author}: {doc.GetText(revision.Range)}");
+    revision.Accept(); // or: revision.Reject();
+}
 
 // Reject all revisions in a specific section header
 SubDocument hdr = doc.Sections[0].BeginUpdateHeader(HeaderFooterType.Odd);
@@ -222,12 +258,15 @@ using (var server2 = new RichEditDocumentServer())
     server1.LoadDocument("original.docx", DocumentFormat.Docx);
     server2.LoadDocument("revised.docx", DocumentFormat.Docx);
 
-    // Both documents must NOT have existing revisions
+    // Compare throws InvalidOperationException ("Compared documents must have no revisions") when a document
+    // has tracked changes. Accept them (or reject them) first, depending on whether they were approved.
     Document original = server1.Document;
     Document revised = server2.Document;
+    original.Revisions.AcceptAll();
+    revised.Revisions.AcceptAll();
 
-    // Compare — returns a new SubDocument with revision marks
-    SubDocument result = RichEditDocumentServerExtensions.Compare(original, revised);
+    // Compare — returns a new Document with revision marks
+    Document result = RichEditDocumentServerExtensions.Compare(original, revised);
 
     // Save result to a new server
     using (var resultServer = new RichEditDocumentServer())
@@ -242,12 +281,15 @@ using (var server2 = new RichEditDocumentServer())
 
 ```csharp
 CompareDocumentOptions compareOpts = new CompareDocumentOptions();
-compareOpts.AuthorName = "Reviewer";
-compareOpts.IgnoreFormatting = true;
-compareOpts.IgnoreSpaces = false;
-// compareOpts.ComparisonLevel = ComparisonLevel.Character; // if available
+compareOpts.Author = "Reviewer";             // Author of the revision marks (empty when not set)
+compareOpts.CompareFormatting = false;       // Ignore formatting changes
+compareOpts.ComparisonLevel = ComparisonLevel.Word; // Word or Character (no Paragraph or Sentence level)
 
-SubDocument result = RichEditDocumentServerExtensions.Compare(original, revised, ComparisonTargetType.NewDocument, compareOpts);
+// Return the comparison as a new document
+Document result = RichEditDocumentServerExtensions.Compare(original, revised, compareOpts);
+
+// Or write the revision marks into one of the source documents
+// RichEditDocumentServerExtensions.Compare(original, revised, compareOpts, ComparisonTargetType.Original);
 ```
 
 > **Limitation**: Comments, tables, math equations, fields, and content controls are ignored when comparing.
@@ -259,15 +301,17 @@ using (var server = new RichEditDocumentServer())
 {
     server.LoadDocument("document1.docx", DocumentFormat.Docx);
 
-    // Append another document at the end
+    // Append another document at the end (the format is detected from the file)
     server.Document.AppendDocumentContent("document2.docx");
 
     // Or insert at a specific position
     // server.Document.InsertDocumentContent(position, "document2.docx");
 
-    // Control formatting behavior
-    server.Document.AppendDocumentContent("document3.docx", InsertOptions.KeepSourceFormatting);
-    // Options: KeepSourceFormatting, UseDestinationStyles, KeepTextOnly
+    // Control formatting behavior: overloads that take InsertOptions
+    // also require an explicit DocumentFormat
+    server.Document.InsertDocumentContent(server.Document.Range.End,
+        "document3.docx", DocumentFormat.Docx, InsertOptions.KeepSourceFormatting);
+    // Options: KeepSourceFormatting, MatchDestinationFormatting, UseDestinationStyles, KeepTextOnly, MergeFormatting
 
     server.SaveDocument("merged.docx", DocumentFormat.Docx);
 }
@@ -281,7 +325,8 @@ To preserve different page layouts (margins, paper size, headers/footers), inser
 // Append a section break before inserting the next document
 Section newSection = server.Document.AppendSection();
 newSection.StartType = SectionStartType.NextPage;
-server.Document.AppendDocumentContent("next_doc.docx", InsertOptions.KeepSourceFormatting);
+server.Document.InsertDocumentContent(server.Document.Range.End,
+    "next_doc.docx", DocumentFormat.Docx, InsertOptions.KeepSourceFormatting);
 ```
 
 ## Split Documents
@@ -295,12 +340,12 @@ using (var sourceServer = new RichEditDocumentServer())
     Document source = sourceServer.Document;
 
     // Split at a specific section boundary
-    foreach (Section section in source.Sections)
+    for (int i = 0; i < source.Sections.Count; i++)
     {
         using (var partServer = new RichEditDocumentServer())
         {
-            partServer.Document.AppendDocumentContent(section.Range);
-            partServer.SaveDocument($"part_{section.Index}.docx", DocumentFormat.Docx);
+            partServer.Document.AppendDocumentContent(source.Sections[i].Range);
+            partServer.SaveDocument($"part_{i}.docx", DocumentFormat.Docx);
         }
     }
 }
@@ -325,6 +370,8 @@ DocumentRange[] words = doc.FindAll("word", SearchOptions.WholeWord);
 
 ```csharp
 using System.Text.RegularExpressions;
+// API.Native also has a Match class: alias it, or CS0104 "'Match' is an ambiguous reference"
+using Match = System.Text.RegularExpressions.Match;
 
 // Find all 6-letter words
 Regex regex = new Regex(@"\b\w{6}\b");
@@ -339,6 +386,37 @@ foreach (DocumentRange match in matches)
 
 ### Search and Replace
 
+`ReplaceAll` replaces every occurrence and returns the count. It searches only the `SubDocument` it is called on: the main body does not include headers, footers, text boxes or comments.
+
+```csharp
+// Body
+int replaced = doc.ReplaceAll("{{ClientName}}", "Contoso Ltd.", SearchOptions.None);
+replaced += doc.ReplaceAll(new Regex(@"\{\{Date\}\}"), DateTime.Today.ToString("d"));
+
+// Every header and footer in use, of every section
+HeaderFooterType[] types = { HeaderFooterType.Primary, HeaderFooterType.First, HeaderFooterType.Even };
+foreach (Section section in doc.Sections)
+{
+    foreach (HeaderFooterType type in types)
+    {
+        if (section.HasHeader(type))
+        {
+            SubDocument header = section.BeginUpdateHeader(type);
+            replaced += header.ReplaceAll("{{ClientName}}", "Contoso Ltd.", SearchOptions.None);
+            section.EndUpdateHeader(header);
+        }
+        if (section.HasFooter(type))
+        {
+            SubDocument footer = section.BeginUpdateFooter(type);
+            replaced += footer.ReplaceAll("{{ClientName}}", "Contoso Ltd.", SearchOptions.None);
+            section.EndUpdateFooter(footer);
+        }
+    }
+}
+```
+
+To replace with formatted content, or to inspect each match first, use `FindAll` and edit the ranges:
+
 ```csharp
 // Replace text manually (FindAll + delete + insert)
 DocumentRange[] occurrences = doc.FindAll("placeholder", SearchOptions.None);
@@ -352,33 +430,62 @@ for (int i = occurrences.Length - 1; i >= 0; i--)
 
 ## Watermarks
 
+`Document.WatermarkManager` adds a watermark to every header of every section, first-page and even-page headers included, in one call:
+
 ```csharp
 using System.Drawing;
 
-// Add a text watermark to all pages (via a floating shape in the header)
-Section section = doc.Sections[0];
-SubDocument header = section.BeginUpdateHeader(HeaderFooterType.Odd);
+TextWatermarkOptions options = new TextWatermarkOptions
+{
+    Layout = WatermarkLayout.Diagonal,
+    Color = Color.LightGray,
+    FontFamily = "Calibri",
+    Semitransparent = true
+};
+doc.WatermarkManager.SetText("CONFIDENTIAL", options);
 
-Shape watermark = header.Shapes.InsertTextBox(
-    header.Range.Start,
-    Units.InchesToDocumentsF(2f),
-    Units.InchesToDocumentsF(1f)
-);
-watermark.TextWrapping = TextWrappingType.InFrontOfText;
-watermark.HorizontalAlignment = ShapeHorizontalAlignment.Center;
-watermark.VerticalAlignment = ShapeVerticalAlignment.Center;
-watermark.Line.LineStyle = ShapeLineStyle.None;
+// One header only: doc.WatermarkManager.SetText(section, HeaderFooterType.First, "CONFIDENTIAL", options);
+// A picture: doc.WatermarkManager.SetImage(...); remove: doc.WatermarkManager.Remove();
+```
 
-// Set watermark text
-SubDocument textBoxDoc = watermark.TextBox.Document;
-textBoxDoc.AppendText("DRAFT");
-CharacterProperties cp = textBoxDoc.BeginUpdateCharacters(textBoxDoc.Range);
-cp.FontSize = 72;
-cp.ForeColor = Color.FromArgb(128, Color.Red); // Semi-transparent
-cp.Bold = true;
-textBoxDoc.EndUpdateCharacters(cp);
+It writes the watermark object that Word's Design > Watermark creates (WordArt in the header). The PDF draws it as outlines, so its text cannot be searched or selected.
 
-section.EndUpdateHeader(header);
+For a custom shape instead, add it to **every header in use of every section**: a section with a different first page has its own first-page header, and each section can have its own headers. Put the shape behind the text, rotate it, and center it on the page. Make the box wide enough for the text at its font size, or the text wraps:
+
+```csharp
+using System.Drawing;
+using DevExpress.Office.Utils;
+
+foreach (Section section in doc.Sections)
+{
+    var types = new List<HeaderFooterType> { HeaderFooterType.Primary };
+    if (section.DifferentFirstPage) types.Add(HeaderFooterType.First);
+    if (doc.DifferentOddAndEvenPages) types.Add(HeaderFooterType.Even);
+    foreach (HeaderFooterType type in types)
+    {
+        SubDocument header = section.BeginUpdateHeader(type);
+        Shape box = header.Shapes.InsertTextBox(header.Range.Start,
+            new SizeF(Units.InchesToDocumentsF(7.5f), Units.InchesToDocumentsF(1.5f)));
+        box.TextWrapping = TextWrappingType.BehindText;
+        box.RotationAngle = -45;
+        box.RelativeHorizontalPosition = ShapeRelativeHorizontalPosition.Page;
+        box.HorizontalAlignment = ShapeHorizontalAlignment.Center;
+        box.RelativeVerticalPosition = ShapeRelativeVerticalPosition.Page;
+        box.VerticalAlignment = ShapeVerticalAlignment.Center;
+        box.Fill.SetNoFill();
+        box.Line.Fill.SetNoFill();
+
+        SubDocument text = box.TextBox.Document;
+        text.AppendText("CONFIDENTIAL");
+        text.Paragraphs[0].Alignment = ParagraphAlignment.Center;
+        CharacterProperties font = text.BeginUpdateCharacters(text.Range);
+        font.FontSize = 80;
+        font.Bold = true;
+        font.ForeColor = Color.LightGray;
+        text.EndUpdateCharacters(font);
+        section.EndUpdateHeader(header);
+    }
+}
 ```
 
 ## Hyphenation
@@ -431,15 +538,20 @@ doc.DocumentProperties.Author = "My Application";
 doc.DocumentProperties.Company = "Acme Corp";
 doc.DocumentProperties.Keywords = "report, quarterly";
 
+// Other built-in properties: Subject, Category, Description, Manager, Creator, LastModifiedBy,
+// Created, Modified, LastPrinted (DateTime), Revision (int), Application, AppVersion, Template, ...
+// (there is no CreatedDate, ModifiedDate or RevisionNumber)
+doc.DocumentProperties.LastModifiedBy = "";
+
 // Custom document properties
-doc.CustomDocumentProperties.Add("ProjectCode", "PROJ-2025-001");
+doc.CustomProperties.Add("ProjectCode", "PROJ-2025-001");
 ```
 
 ## Troubleshooting
 
 - **`Compare` throws exception**: Both input documents must have zero existing tracked revisions. Call `doc.Revisions.AcceptAll(doc)` first.
-- **Field result is `{FIELD}` placeholder**: Call `doc.Fields.UpdateAllFields()` after inserting fields.
+- **Field result is `{FIELD}` placeholder**: Call `doc.Fields.Update()` after inserting fields.
 - **Regex search returns no results**: Verify the pattern with `System.Text.RegularExpressions.Regex` independently before passing to `FindAll`.
-- **Watermark appears only on page 1**: The watermark must be in the section's header; if the document has multiple sections, repeat for each section.
+- **Watermark missing on some pages**: Use `WatermarkManager.SetText`, or add the shape to every header in use of every section (first-page headers too).
 - **VBA modules cannot be added**: This is a known limitation — you can only delete modules; use a pre-built DOCM template if you need macros.
 - **Merge loses header/footer**: Headers/footers belong to sections. When using `AppendDocumentContent`, copy headers/footers manually using `BeginUpdateHeader`/`EndUpdateHeader` pattern (see merge-documents.md).

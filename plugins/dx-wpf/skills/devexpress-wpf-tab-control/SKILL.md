@@ -1,11 +1,11 @@
 ---
-name: devexpress-wpf-tab-control
-description: Build WPF tabbed UIs with DevExpress DXTabControl — define tabs explicitly as DXTabItem children or generate them from a data collection via ItemsSource + ItemHeaderTemplate / ItemTemplate, pick one of three views (MultiLine, Scroll, Stretch) for how headers overflow, customize colors per tab (AccentColor/BorderColor), and template every region of the control (left/right control box, content header/footer, panel area). Use when building document tabs, settings panes, master-detail editors, or any tabbed-page UI in WPF. Also use when someone mentions "DXTabControl", "DXTabItem", "TabControlMultiLineView", "TabControlScrollView", "TabControlStretchView", "TabContentCacheMode", "AccentColor", "AllowHide", "Glyph", "PinMode", or "DragDropMode". The host window should be ThemedWindow (not Window) for proper visual integration. Covers .NET 8+ and .NET Framework 4.6.2+.
-compatibility: Requires .NET 8+ or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Wpf.Core` (DXTabControl lives in `DevExpress.Xpf.Core.v<version>.dll`). A valid DevExpress license is required.
+name: "devexpress-wpf-tab-control"
+description: "Build WPF tabbed UIs with DevExpress DXTabControl — define tabs explicitly as DXTabItem children or generate them from a data collection via ItemsSource + ItemHeaderTemplate / ItemTemplate, pick one of three views (MultiLine, Scroll, Stretch) for how headers overflow, customize colors per tab (AccentColor/BorderColor), and template every region of the control (left/right control box, content header/footer, panel area). Use when building document tabs, settings panes, master-detail editors, or any tabbed-page UI in WPF. Also use when someone mentions \"DXTabControl\", \"DXTabItem\", \"TabControlMultiLineView\", \"TabControlScrollView\", \"TabControlStretchView\", \"TabContentCacheMode\", \"CacheAllTabsDelayed\", \"AccentColor\", \"AllowHide\", \"Glyph\", \"PinMode\", or \"DragDropMode\". The host window should be ThemedWindow (not Window) for proper visual integration. Covers .NET and .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+ targeting Windows. NuGet package `DevExpress.Wpf.Core` (DXTabControl lives in `DevExpress.Xpf.Core.v<version>.dll`). A valid DevExpress license is required."
 metadata:
-  author: DevExpress
-  version: "26.1"
-  source-commit: b16066c633b85ee391d1e6188ffc4cd815ee5e8f
+  author: "DevExpress"
+  version: "26.2"
+  source-commit: "f00d3d84f0ba1f6451499bcfcdfe3177fe2c0f2f"
 ---
 
 # DevExpress WPF Tab Control
@@ -121,7 +121,7 @@ If the host agent has a structured question-asking tool available, use it to ask
 1. **Static or dynamic tabs?** Static set in XAML; dynamic from a view-model — pick `ItemsSource` + templates.
 2. **How many tabs are expected?** Many tabs (10+) → `Scroll` or `Stretch` view; a few → `MultiLine` or default.
 3. **Should tabs be closable / draggable / pinned?** Stretch view supports drag-drop + pin; close button via `DXTabItem.AllowHide`.
-4. **Tab caching**: should content be loaded once and kept alive when switching? See `TabContentCacheMode`.
+4. **Tab caching**: should content be loaded once and kept alive when switching? Is fast startup more important than fast first switch? See `TabContentCacheMode` (`None`, `CacheAllTabs`, `CacheTabsOnSelecting`, `CacheAllTabsDelayed` in v26.2+).
 5. **Visual customization**: per-tab colors? Custom areas around the tab strip (left/right control box, content header/footer)? See [appearance.md](references/appearance.md).
 
 ## Documentation & Navigation Guide
@@ -141,7 +141,7 @@ When you need to:
 - Pick between explicit `DXTabItem` children and `ItemsSource` + templates
 - Bind tabs to a view-model collection
 - Add icons / close buttons / per-tab content templates
-- Control caching (`TabContentCacheMode`)
+- Control caching (`TabContentCacheMode`), including delayed background caching (`CacheAllTabsDelayed`, v26.2+) and the cache-mode comparison
 
 ### Views — MultiLine, Scroll, Stretch
 Refer to [references/views.md](references/views.md)
@@ -223,7 +223,7 @@ public class MainViewModel {
 | `ItemTemplate` | Template for each tab's content when using `ItemsSource` |
 | `View` | Layout / behavior — `TabControlMultiLineView`, `TabControlScrollView`, `TabControlStretchView` |
 | `SelectedIndex` / `SelectedItem` | Active tab |
-| `TabContentCacheMode` | `Default` (no cache), `CacheAllTabs`, `CacheTabsOnSelecting` |
+| `TabContentCacheMode` | `None` (default, no cache), `CacheAllTabs`, `CacheTabsOnSelecting`, `CacheAllTabsDelayed` (v26.2+: selected tab first, the rest cached in the background) |
 | `ControlBoxLeftTemplate` / `ControlBoxRightTemplate` | Custom content at the left / right of the tab strip |
 | `ContentHeaderTemplate` / `ContentFooterTemplate` | Custom content above / below the page area |
 | `ControlBoxPanelTemplate` | Custom elements inside the tab panel |
@@ -286,7 +286,7 @@ public class MainViewModel {
 
 ```xaml
 <dx:DXTabItem Header="General"
-              Glyph="{dx:DXImage Image=Settings_16x16.png}">
+              Glyph="{dx:DXImage SvgImages/Icon Builder/Actions_Settings.svg}">
     ...
 </dx:DXTabItem>
 ```
@@ -301,7 +301,7 @@ public class MainViewModel {
 </dx:DXTabControl>
 ```
 
-All tab contents are constructed once and kept in memory. Use when re-creating content is expensive (e.g., heavy data grids).
+All tab contents are constructed once and kept in memory. Use when re-creating content is expensive (e.g., heavy data grids). `CacheAllTabs` builds every tab before the window appears; on v26.2+, `TabContentCacheMode="CacheAllTabsDelayed"` shows the selected tab first and caches the rest in the background (fast startup and fast switching). Define tab content in a `DataTemplate` (`ContentTemplate` / `ItemTemplate`) so it is created only when the tab loads — see [defining-tabs.md](references/defining-tabs.md#delayed-caching--cachealltabsdelayed-v262).
 
 ### Pattern 4: Header Panel on the Side
 
@@ -337,7 +337,9 @@ All tab contents are constructed once and kept in memory. Use when re-creating c
 | Two title bars, mismatched colors above the tabs | Host is `Window`, not `ThemedWindow` | Convert the window — see Getting Started. |
 | `ControlBoxLeftTemplate` doesn't show | Host is `Window`, not `ThemedWindow` — left/right control box renders in the title bar | Convert to `ThemedWindow`. |
 | `ItemsSource` items show but headers are blank | `ItemHeaderTemplate` not set (or doesn't bind the right property) | Set `ItemHeaderTemplate` with a `DataTemplate` that binds to the header property. |
-| Tab content disappears on tab switch and reloads when switching back | Default is to re-create the content on every selection | Set `TabContentCacheMode="CacheAllTabs"` (or `CacheTabsOnSelecting`). |
+| Tab content disappears on tab switch and reloads when switching back | Default (`None`) is to re-create the content on every selection | Set `TabContentCacheMode="CacheAllTabs"` (or `CacheTabsOnSelecting`, or `CacheAllTabsDelayed` on v26.2+). |
+| Window with many heavy tabs opens slowly | `CacheAllTabs` builds every tab before the window appears, or tab content is placed directly in `DXTabItem` instead of a template | v26.2+: `TabContentCacheMode="CacheAllTabsDelayed"` + content in `ContentTemplate` / `ItemTemplate`. Set the mode before the control loads. |
+| `TabContentCacheMode="Default"` or `DragDropMode="All"` doesn't compile | Not valid enum values | Use `None` for no caching; `ReorderOnly` (default), `ReorderAndMove`, `Full`, or `None` for drag-drop. |
 | Headers overflow off-screen | Default view (`Scroll`) without scroll buttons visible — `ScrollButtonShowMode` may be `Never` | Use `AutoHideBothButtons`, or switch to `MultiLine` view. |
 | Drag-drop doesn't work | `View` is `MultiLine` or `Scroll` — drag-drop is `Stretch`-only | Use `TabControlStretchView` and set `DragDropMode`. |
 | `AccentColor` doesn't show / is ignored | Set as a `Brush` instead of a `Color` | Use a `Color` value (`AccentColor="Red"`), not a brush. |
@@ -356,7 +358,7 @@ Follow these rules in every interaction:
 6. **For dynamic tabs**, use `ItemsSource` + `ItemHeaderTemplate` + `ItemTemplate` — don't manipulate `Items` directly when there's a backing view-model collection.
 7. **`AccentColor` and `BorderColor` are `Color` values**, not brushes.
 8. **Drag-drop, pinning, and pop-out windows are Stretch-view-only** — `TabControlStretchView` is the only view that exposes these features.
-9. **Set `TabContentCacheMode` explicitly** when content re-creation is expensive — the default is no caching.
+9. **Set `TabContentCacheMode` explicitly** when content re-creation is expensive — the default is no caching (`None`). `CacheAllTabsDelayed` requires v26.2+; on older versions use `CacheTabsOnSelecting` or `CacheAllTabs`.
 10. **Adding assembly references (.NET Framework):** Resolve the required assemblies via the DevExpress Docs MCP, add the corresponding NuGet package, or — if a visual designer is available — have the developer drag the control from the Toolbox so references are added automatically. Avoid manually editing the `.csproj` references node to add new assembly references.
 
 ## Using DevExpress Documentation MCP

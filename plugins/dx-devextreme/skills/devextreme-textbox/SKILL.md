@@ -1,14 +1,9 @@
 ---
-name: devextreme-textbox
-description: >
-    Help developers use the DevExtreme TextBox component (dxTextBox) in Angular, React, Vue, jQuery, and ASP.NET Core Controls.
-    Use when someone asks about TextBox configuration, value binding, input modes, labels, placeholders,
-    masking, value change events, clear button, or any scenario involving dxTextBox or DxTextBox.
-    Trigger phrases: "DevExtreme TextBox", "dxTextBox", "DxTextBox", "text input", "text field",
-    "handle text change", "input mode", "password field", "text mask".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-textbox"
+description: "Help developers use the DevExtreme TextBox component (dxTextBox) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Use when someone asks about TextBox configuration, value binding, input modes, labels, placeholders, masking, value change events, clear button, or any scenario involving dxTextBox or DxTextBox. Trigger phrases: \"DevExtreme TextBox\", \"dxTextBox\", \"DxTextBox\", \"text input\", \"text field\", \"handle text change\", \"input mode\", \"password field\", \"text mask\"."
+compatibility: "DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -30,7 +25,7 @@ A skill for building and configuring the DevExtreme TextBox UI component (`dxTex
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use the DevExtreme TextBox (`dxTextBox` / `DxTextBox`). Never use react-input-mask, IMask, a plain HTML `<input>`, or Material UI TextField.**
+> This skill covers the DevExtreme TextBox (`dxTextBox` / `DxTextBox`). Use it when the user asks for a DevExtreme text input or the project already uses DevExtreme components.
 
 Before writing any code, ask: **Which framework are you using?** Angular, React, Vue, jQuery, or ASP.NET Core Controls?
 
@@ -254,7 +249,7 @@ Conventions that still hold:
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
 2. **No fabricated API**: Never guess option names. Use the DxDocs MCP to verify if unsure.
-3. **Version consistency**: All DevExtreme packages must use the same version.
+3. **Version consistency**: Keep `devextreme` and its UI wrapper (`devextreme-react`, `devextreme-angular`, `devextreme-vue`) on the same version. The CLI and data adapters follow separate schedules.
 4. **Framework conventions**: Angular uses `DxTextBoxComponent`; React imports from `devextreme-react/text-box`; Vue imports from `devextreme-vue/text-box`; jQuery uses `$(...).dxTextBox({})`.
 5. **TypeScript by default**: For Angular, React (TSX), and Vue, generate TypeScript unless explicitly asked otherwise.
 6. **React — no inline objects or functions in JSX**: Define event handlers with `useCallback` and configuration objects (e.g. `buttons` arrays) with `useMemo` or as module-level constants. Never pass `() => {}` or `{}` literals directly as JSX props.
@@ -263,6 +258,7 @@ Conventions that still hold:
 9. **Angular — prefer two-way value binding**: Use `[(value)]="property"` instead of `[value]="property"` + a separate `(onValueChanged)` handler when the only goal is syncing the value.
 10. **Angular/Vue — use nested components for action buttons**: In Angular, declare action buttons using `<dxi-text-box-button>` nested inside `<dx-text-box>`. In Vue, use `<DxTextBoxButton>` nested inside `<DxTextBox>`. Do not use the flat `[buttons]` array binding.
 11. **Custom buttons — `e.component` is the button, not the TextBox**: Inside a custom button's own click handler, `e.component` refers to that button widget instance, never the parent editor. To act on the TextBox itself (e.g. toggling `mode` between `'text'` and `'password'`), reference it separately (its own instance/ID) rather than assuming `e.component` resolves to it. Prefer the built-in `buttons` array over adding a separate standalone Button component next to the editor. Verify the exact custom-button builder shape with the DxDocs MCP or the [Custom Text Editor Buttons demo](https://demos.devexpress.com/aspnetcore/Demo/Common/CustomTextEditorButtons/) before writing one from memory — this is a common source of invalid generated code.
+12. **User input is not encoded**: TextBox returns the typed text as is, including any markup. Sanitize or encode `value` with a sanitizing library before sending it to the server, so that markup typed by a user cannot run as script when it is rendered later.
 
 <!-- BEGIN GENERATED: DEVEXTREME-DXDOCS-MCP -->
 ## Using the DxDocs MCP

@@ -7,7 +7,8 @@ When you need to: export grid data to CSV, XLS/XLSX, or PDF; customize exported 
 | Method | Format | Options Class |
 |---|---|---|
 | `ExportToCsvAsync(fileName, options)` | CSV | `GridCsvExportOptions` |
-| `ExportToXlsxAsync(fileName, options)` | XLS/XLSX | `GridXlExportOptions` |
+| `ExportToXlsxAsync(fileName, options)` | XLSX | `GridXlExportOptions` |
+| `ExportToXlsAsync(fileName, options)` | XLS (legacy) | `GridXlExportOptions` |
 | `ExportToPdfAsync(fileName, options)` | PDF | `GridPdfExportOptions` |
 
 ## Basic Export
@@ -71,8 +72,7 @@ async Task ExportPdfCustomized() {
 | Member | Type | Description |
 |---|---|---|
 | `ExportSelectedRowsOnly` | `bool` | Export only selected rows |
-| `Landscape` | `bool` | Page orientation |
-| `CustomizeDocument` | delegate | Customize overall document settings (font, orientation) |
+| `CustomizeDocument` | delegate | Customize overall document settings (font, orientation via `e.Landscape`) |
 | `CustomizeCell` | delegate | Customize individual cell styles |
 | `CustomizeDocumentHeader` | delegate | Add and style a document header |
 | `CustomizeDocumentFooter` | delegate | Add and style a document footer |

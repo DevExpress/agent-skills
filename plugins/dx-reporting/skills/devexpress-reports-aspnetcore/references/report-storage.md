@@ -273,7 +273,8 @@ const t = (p, ms) => new Promise(res => { let done = false; const f = v => { if 
               : Promise.resolve(p).then(v => f({ ok: true, value: v }), e => f({ ok: false, outcome: 'FAILED', error: String(e) })); });
 const tabs = d.GetTabs();
 const urls = await t(d.ReportStorageGetUrls(), 6000);
-return { boundByName: !!(tabs[0] && tabs[0].url()),        // false => instance-bound, not storage-bound
+const tabUrl = tabs[0] && (typeof tabs[0].url === 'function' ? tabs[0].url() : tabs[0].url);   // v26.2+: plain string; earlier: Knockout observable
+return { boundByName: !!tabUrl,        // false => instance-bound, not storage-bound
          reportCount: urls.ok ? urls.value.length : urls.outcome };
 // PASS: boundByName === true AND reportCount > 0
 ```
@@ -323,6 +324,7 @@ When a report's data source is a custom class (not a built-in .NET type) — e.g
 
 - The Report Designer loading, saving, or previewing a report with a custom data source
 - A Viewer loading a report from `ReportStorageWebExtension` or an `IReportProvider` that returns REPX bytes containing a custom data source
+- A Viewer showing a report instance built in C# (`Bind(new MyReport())` or an `IReportProvider` returning `new MyReport()`) whose data source is an `ObjectDataSource` or another custom data source class. Without registration the viewer shows "Error when populating the datasource" instead of the document.
 
 ```csharp
 // Program.cs — after the usings, before var builder = WebApplication.CreateBuilder(args);

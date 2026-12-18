@@ -36,38 +36,32 @@ using DevExpress.Drawing;
 using DevExpress.Pdf;
 using System.Drawing;
 
-using (DXFont font = new DXFont("Arial", 14, DXFontStyle.Bold))
-{
-    graph.DrawString("Hello World", font,
-        new DXSolidBrush(Color.Black), 50f, 100f);
-}
+DXFont font = new DXFont("Arial", 14, DXFontStyle.Bold);
+graph.DrawString("Hello World", font,
+    new DXSolidBrush(Color.Black), 50f, 100f);
 ```
 
 ### Draw in a Rectangle with Alignment
 
 ```csharp
-using (DXFont font = new DXFont("Arial", 12))
-{
-    var rect = new RectangleF(50, 50, 400, 200);
-    PdfStringFormat format = PdfStringFormat.GenericTypographic;
-    format.Alignment = PdfStringAlignment.Center;
-    format.LineAlignment = PdfStringAlignment.Center;
+DXFont font = new DXFont("Arial", 12);
+var rect = new RectangleF(50, 50, 400, 200);
+PdfStringFormat format = PdfStringFormat.GenericTypographic;
+format.Alignment = PdfStringAlignment.Center;
+format.LineAlignment = PdfStringAlignment.Center;
 
-    graph.DrawString("Centered text in a box", font,
-        new DXSolidBrush(Color.DarkSlateBlue), rect, format);
-}
+graph.DrawString("Centered text in a box", font,
+    new DXSolidBrush(Color.DarkSlateBlue), rect, format);
 ```
 
 ### Measure Text Before Drawing
 
 ```csharp
-using (DXFont font = new DXFont("Arial", 12))
-{
-    SizeF textSize = graph.MeasureString("My text", font);
-    // Use textSize.Width and textSize.Height for layout calculations
-    float x = (pageWidth - textSize.Width) / 2f; // center horizontally
-    graph.DrawString("My text", font, new DXSolidBrush(Color.Black), x, 50f);
-}
+DXFont font = new DXFont("Arial", 12);
+SizeF textSize = graph.MeasureString("My text", font);
+// Use textSize.Width and textSize.Height for layout calculations
+float x = (pageWidth - textSize.Width) / 2f; // center horizontally
+graph.DrawString("My text", font, new DXSolidBrush(Color.Black), x, 50f);
 ```
 
 ## Drawing Images
@@ -169,8 +163,8 @@ graph.AddLinkToUri(
 // Link to a specific page and position (page number is 1-based)
 graph.AddLinkToPage(
     new RectangleF(50, 340, 150, 20),  // clickable area
-    pageNumber: 2,                      // destination page
-    x: 0, y: 0);                       // destination position on that page
+    2,                                 // destination page
+    0f, 0f);                           // destination X, Y on that page
 ```
 
 ## Transforms
@@ -187,8 +181,8 @@ graph.RotateTransform(45f);             // rotate 45 degrees clockwise
 graph.ScaleTransform(1.5f, 1.5f);      // scale 150%
 
 // Draw in the transformed space
-using (DXFont font = new DXFont("Arial", 12))
-    graph.DrawString("Rotated Text", font, new DXSolidBrush(Color.Red), 0f, 0f);
+DXFont font = new DXFont("Arial", 12);
+graph.DrawString("Rotated Text", font, new DXSolidBrush(Color.Red), 0f, 0f);
 
 // Restore the original state
 graph.RestoreGraphicsState();
@@ -224,7 +218,7 @@ using (PdfDocumentProcessor processor = new PdfDocumentProcessor())
         graphics.SaveGraphicsState();
         graphics.TranslateTransform(300f, 400f);
         graphics.RotateTransform(45f);
-        using (DXFont font = new DXFont("Arial Black", 48, DXFontStyle.Bold))
+        DXFont font = new DXFont("Arial Black", 48, DXFontStyle.Bold);
         using (DXSolidBrush brush = new DXSolidBrush(Color.FromArgb(80, Color.Red)))
             graphics.DrawString("DRAFT", font, brush, -100f, -25f);
         graphics.RestoreGraphicsState();

@@ -329,6 +329,10 @@ Filter examples (report `FilterString`; escape `<` and `>` as `&lt;` and `&gt;` 
 
 ### Date range parameter
 
+One parameter with a range editor in the panel. When the developer names separate start and end parameters (for
+example `StartDate` and `EndDate`), declare two `System.DateTime` parameters with those names instead: code sets them
+by name with `Parameters['StartDate'].Value`.
+
 ```xml
 <Item1 Ref="2" Description="Order dates" ValueSourceSettings="#Ref-3" Name="dateRange" Type="#Ref-4" />
 <!-- ObjectStorage: -->

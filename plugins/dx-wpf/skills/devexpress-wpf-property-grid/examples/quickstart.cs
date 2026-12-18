@@ -1,11 +1,13 @@
 // DevExpress WPF Property Grid — Quickstart (C#)
-// Demonstrates: auto-generate from CLR object, custom definitions, categories, collection
+// Demonstrates: auto-generate from CLR object, custom definitions, categories, value-change tracking
 
 using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Windows;
 using DevExpress.Xpf.PropertyGrid;
+
+namespace MyApp;
 
 // ------------------------------------------------------------------
 // 1. Data object — auto-generated editors
@@ -37,10 +39,9 @@ public class Customer {
 // ------------------------------------------------------------------
 // 2. Code-behind — bind SelectedObject
 //
-// XAML:
-//   <Window DataContext="{Binding}">
-//       <dxprg:PropertyGridControl SelectedObject="{Binding Customer}"/>
-//   </Window>
+// XAML (see quickstart.xaml):
+//   <dxprg:PropertyGridControl SelectedObject="{Binding Customer}"
+//                              CellValueChanged="OnCellValueChanged"/>
 // ------------------------------------------------------------------
 public partial class MainWindow : Window {
     public Customer Customer { get; } = new();
@@ -49,27 +50,24 @@ public partial class MainWindow : Window {
         InitializeComponent();
         DataContext = this;
     }
+
+    // ------------------------------------------------------------------
+    // 4. Listen for property value changes (PropertyGridControl.CellValueChanged)
+    // ------------------------------------------------------------------
+    void OnCellValueChanged(object sender, CellValueChangedEventArgs e) {
+        System.Diagnostics.Debug.WriteLine($"{e.Row.FullPath} changed to {e.NewValue}");
+    }
 }
 
 // ------------------------------------------------------------------
 // 3. Selective property definitions (hide/reorder/customize editors)
 //
 // XAML:
-//   <dxprg:PropertyGridControl SelectedObject="{Binding Customer}">
-//       <dxprg:PropertyGridControl.PropertyDefinitions>
-//           <dxprg:PropertyDefinition Name="Id" IsReadOnly="True"/>
-//           <dxprg:PropertyDefinition Name="FirstName" ShowName="True"/>
-//           <dxprg:PropertyDefinition Name="LastName"  ShowName="True"/>
-//           <dxprg:PropertyDefinition Name="BirthDate" ShowName="True"/>
-//       </dxprg:PropertyGridControl.PropertyDefinitions>
+//   <dxprg:PropertyGridControl SelectedObject="{Binding Customer}"
+//                              ShowProperties="WithPropertyDefinitions">
+//       <dxprg:PropertyDefinition Path="Id" IsReadOnly="True"/>
+//       <dxprg:PropertyDefinition Path="FirstName" Header="First Name"/>
+//       <dxprg:PropertyDefinition Path="LastName"  Header="Last Name"/>
+//       <dxprg:PropertyDefinition Path="BirthDate" Header="Birth Date"/>
 //   </dxprg:PropertyGridControl>
 // ------------------------------------------------------------------
-
-// ------------------------------------------------------------------
-// 4. Listen for property value changes
-// ------------------------------------------------------------------
-public partial class TrackingWindow : Window {
-    void OnPropertyValueChanged(object sender, PropertyValueChangedEventArgs e) {
-        System.Diagnostics.Debug.WriteLine($"{e.Property.Name} changed to {e.NewValue}");
-    }
-}

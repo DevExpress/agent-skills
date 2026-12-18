@@ -1,13 +1,15 @@
 # Getting Started with the DevExpress WPF TreeList (.NET Framework 4.6.2+)
 
-This guide is for **.NET Framework** projects. For .NET 8+, see [getting-started.md](getting-started.md).
+This guide is for **.NET Framework** projects. For .NET 10+, see [getting-started.md](getting-started.md).
 
 ## System Requirements
 
 - .NET Framework 4.6.2 or newer
-- Visual Studio 2022+ (Visual Studio 2019 also supported)
+- Visual Studio 2022+
 - DevExpress WPF subscription with the [Unified Component Installer](https://www.devexpress.com/Products/Try/) for the designer-first workflow, or DevExpress NuGet packages from nuget.org
 - A valid DevExpress license
+
+In an existing project, keep its target framework and DevExpress version. For a new .NET Framework project, target 4.6.2+ and use DevExpress `26.2.*`.
 
 ## Two Installation Paths
 
@@ -19,7 +21,7 @@ This guide is for **.NET Framework** projects. For .NET 8+, see [getting-started
 1. Install the DevExpress Universal/WPF Component Installer.
 2. File → New → Project → DevExpress Template Gallery → **Blank MVVM Application (.NET Framework)**.
 3. Drag a **TreeListControl** from the toolbox onto `MainView.xaml`. Visual Studio adds the required references automatically.
-4. Use the TreeListControl's **Quick Actions** smart tag to:
+4. Select the TreeListControl and open its **Quick Actions** menu (light bulb icon) to:
    - Set `ItemsSource` via **Create Data Binding**
    - Add columns via **Add Columns**
    - Configure the View (`KeyFieldName`, `ParentFieldName`, `AutoExpandAllNodes`, etc.)
@@ -32,7 +34,7 @@ Install-Package DevExpress.Wpf.Grid
 
 ## Required Assemblies (Manual Reference)
 
-If you reference assemblies directly (no NuGet, no installer), add references to (replace `<:xx.x:>` with your DevExpress version, e.g., `26.1`):
+If you reference assemblies directly (no NuGet, no installer), add references to (replace `<:xx.x:>` with your DevExpress version, e.g., `26.2`):
 
 - `DevExpress.Data.Desktop.v<:xx.x:>.dll`
 - `DevExpress.Data.v<:xx.x:>.dll`

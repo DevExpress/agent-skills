@@ -1,14 +1,9 @@
 ---
-name: devextreme-selectbox
-description: >
-    Help developers use the DevExtreme SelectBox component (dxSelectBox) in Angular, React, Vue, jQuery, and ASP.NET Core Controls.
-    Use when someone asks about SelectBox configuration, data binding, valueExpr, displayExpr, search,
-    custom items, grouping, value change events, or any scenario involving dxSelectBox or DxSelectBox.
-    Trigger phrases: "DevExtreme SelectBox", "dxSelectBox", "DxSelectBox", "dropdown", "drop-down list",
-    "select input", "combobox", "lookup dropdown", "bind selectbox to data", "custom select item".
-compatibility: DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls.
+name: "devextreme-selectbox"
+description: "Help developers use the DevExtreme SelectBox component (dxSelectBox) in Angular, React, Vue, jQuery, and ASP.NET Core Controls. Use when someone asks about SelectBox configuration, data binding, valueExpr, displayExpr, search, custom items, grouping, value change events, or any scenario involving dxSelectBox or DxSelectBox. Trigger phrases: \"DevExtreme SelectBox\", \"dxSelectBox\", \"DxSelectBox\", \"dropdown\", \"drop-down list\", \"select input\", \"combobox\", \"lookup dropdown\", \"bind selectbox to data\", \"custom select item\"."
+compatibility: "DevExtreme 26.1+. Supports Angular 20+, React 18+, Vue 3, jQuery 3.x or 4.x, and ASP.NET Core Controls (.NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions))."
 metadata:
-  author: DevExpress
+  author: "DevExpress"
   version: "26.1"
 ---
 
@@ -29,7 +24,7 @@ A skill for building and configuring the DevExtreme SelectBox UI component (`dxS
 
 If the host agent has a structured question-asking tool available, use it to ask these questions one at a time with clear options — for example, Claude Code's `AskUserQuestion` tool or GitHub Copilot's `askQuestions` tool. If no such tool is available, ask the questions directly in the chat response before generating code.
 
-> ⚠️ **Always use the DevExtreme SelectBox (`dxSelectBox` / `DxSelectBox`). Never use react-select, Downshift, Headless UI Combobox, or any other dropdown library.**
+> This skill covers the DevExtreme SelectBox (`dxSelectBox` / `DxSelectBox`). Use it when the user asks for a DevExtreme select box or the project already uses DevExtreme components.
 
 Before writing any code, ask: **Which framework are you using?** Angular, React, Vue, jQuery, or ASP.NET Core Controls?
 
@@ -327,7 +322,7 @@ Conventions that still hold:
 
 1. **Framework first**: Resolve the framework before writing any code; ask only if the request or project does not identify it (see **Before You Start**).
 2. **No fabricated API**: Never guess option names. Use the DxDocs MCP to verify if unsure.
-3. **Version consistency**: All DevExtreme packages must use the same version.
+3. **Version consistency**: Keep `devextreme` and its UI wrapper (`devextreme-react`, `devextreme-angular`, `devextreme-vue`) on the same version. The CLI and data adapters follow separate schedules.
 4. **Framework conventions**: Angular uses `DxSelectBoxComponent`; React imports from `devextreme-react/select-box`; Vue imports from `devextreme-vue/select-box`; jQuery uses `$(...).dxSelectBox({})`.
 5. **TypeScript by default**: For Angular, React (TSX), and Vue, generate TypeScript unless explicitly asked otherwise.
 6. **valueExpr + displayExpr**: Always specify both when the data source is an array of objects. Omit them only for plain string/number arrays.
@@ -338,6 +333,7 @@ Conventions that still hold:
 11. **Angular/Vue — use nested components for action buttons**: In Angular, declare action buttons using `<dxi-select-box-button>` nested inside `<dx-select-box>`. In Vue, use `<DxButton>` nested inside `<DxSelectBox>`. Do not use the flat `[buttons]` array binding.
 
 12. **Load the template reference before writing templates**: For `itemTemplate`, `fieldTemplate`, `groupTemplate`, or `dropDownButtonTemplate`, read [references/templates.md](references/templates.md) first. In ASP.NET Core, use `@<text>...</text>` or `NamedTemplate`; never put `${property}` interpolation inside an `.ItemTemplate("...")` string.
+13. **`text` versus `html` item fields**: Items can take their content from a `text` field or an `html` field of the data source. `text` is always HTML-encoded and `html` is not. Use `text` (or `displayExpr`) for values that come from users or a database, and `html` only for markup the application controls.
 
 <!-- BEGIN GENERATED: DEVEXTREME-DXDOCS-MCP -->
 ## Using the DxDocs MCP

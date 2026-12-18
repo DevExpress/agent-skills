@@ -1,13 +1,13 @@
 ---
-name: devexpress-reports-winforms
-description: "Use this skill to integrate DevExpress Reports into WinForms applications: show a report viewer/print preview with ReportPrintTool, open the built-in End-User Report Designer with ReportDesignTool, or work with an existing DocumentViewer or embedded designer components (XRDesignMdiController / XRDesignPanel). Also use it for custom report storage, security, viewer/designer customization, and troubleshooting."
+name: "devexpress-reports-winforms"
+description: "Use this skill to integrate DevExpress Reports into WinForms applications: show a report viewer/print preview with ReportPrintTool, open the built-in End-User Report Designer with ReportDesignTool, or work with an existing DocumentViewer or embedded designer components (XRDesignMdiController / XRDesignPanel). Also use it for custom report storage, security, viewer/designer customization, and troubleshooting. Use when a WinForms app must show, preview, print, design or edit reports, store designed reports, limit export formats, or restrict custom SQL typed in the designer; and when report code fails or shows nothing: a blank or empty DocumentViewer or preview, \"type is not in the list of trusted types\" or NonTrustedTypeDeserializationException when a .repx opens, or an error in a status line while a report loads, even if the request never says DevExpress. Not for WPF, ASP.NET Core or Blazor."
 version: "26.1"
-compatibility: "DevExpress.Win.Reporting v26.1+; .NET 8+ or .NET Framework 4.6.2+."
+compatibility: "Requires .NET 10+ (DevExpress v26.2+; .NET 8+ for earlier versions) or .NET Framework 4.6.2+. DevExpress.Win.Reporting v26.1+."
 license: "Reporting subscription for preview/designer; WinForms/Universal/DXPerience for DocumentViewer and customization APIs."
 metadata:
-  source-commit: 17f29ded6678b36f6708c900148e59989bd1798b
+  source-commit: "17f29ded6678b36f6708c900148e59989bd1798b"
   version: "26.1"
-  category: reporting
+  category: "reporting"
 ---
 
 # DevExpress WinForms Reporting
@@ -58,12 +58,12 @@ For dependency setup and built-in preview/designer windows, start with [getting-
 
 Before starting work, check the user's application and clarify the following:
 
-- **Target framework** — .NET 8+ or .NET Framework 4.x.
+- **Target framework** — .NET 10+ or .NET Framework 4.x.
 - **Project format — SDK vs. non-SDK (decides HOW you add DevExpress)**:
   - If the `.csproj` uses `<TargetFramework>` (single) or `<TargetFrameworks>` and a top-level `<Project Sdk="...">` element → **SDK-style** → add DevExpress via NuGet (`dotnet add package`).
   - If the `.csproj` uses `<TargetFrameworkVersion>` (for example `v4.7.2`), `<Import Project="...Microsoft.CSharp.targets" />`, and `packages.config`-style references → **legacy non-SDK** → **do NOT run `dotnet add package`** (it produces unreliable/broken results here). Add DevExpress as assembly `<Reference>` elements with `<HintPath>` instead — see [`references/getting-started.md`](references/getting-started.md) → "Assembly References". For a legacy project the `ReportDesignTool` needs **every assembly from both the preview AND the designer lists combined**, not just the designer list. If the default assembly folder does not exist, ask the developer to choose: (1) provide the folder that contains the DevExpress assemblies, or (2) use NuGet packages instead.
 - **UI approach** — a built-in preview/designer window (`ReportPrintTool` / `ReportDesignTool`), or an existing embedded viewer/designer (`DocumentViewer`, `XRDesignMdiController` / `XRDesignPanel`).
-- **DevExpress package versions** — record the version-pinning style of any existing DevExpress `PackageReference` in the `.csproj` (floating `26.1.*` vs. fixed `26.1.3`).
+- **DevExpress package versions** — record the version-pinning style of any existing DevExpress `PackageReference` in the `.csproj` (floating `26.2.*` vs. fixed `26.2.3`).
 - **Report-related services and report instances** — check `Program.cs` for existing `ReportStorageExtension.RegisterExtensionGlobal` calls, `XtraReport` instances, or `.repx` files.
 
 ### Elicitation Questions
@@ -115,9 +115,9 @@ dotnet add package DevExpress.Win.Reporting
 dotnet add package DevExpress.DataAccess
 ```
 
-> Install **without** a `--version` pin so NuGet resolves the current patch. Pinning a major.minor like `26.1` emits an `NU1603` "was not found … resolved instead" warning on every build, because `26.1.0` is not a published version.
+> Install **without** a `--version` pin so NuGet resolves the current patch. Pinning a major.minor like `26.2` emits an `NU1603` "was not found … resolved instead" warning on every build, because `26.2.0` is not a published version.
 >
-> **Existing project with floating references?** If the `.csproj` already pins DevExpress packages as `26.1.*`, add yours the same way (`dotnet add package <name> --version "26.1.*"`) instead — a fixed pin beside a floating one builds today and fails with `NU1107` once the next patch ships.
+> **Existing project with floating references?** If the `.csproj` already pins DevExpress packages as `26.2.*`, add yours the same way (`dotnet add package <name> --version "26.2.*"`) instead — a fixed pin beside a floating one builds today and fails with `NU1107` once the next patch ships.
 
 **.NET Framework without NuGet?** See [`references/getting-started.md`](references/getting-started.md) → "Assembly References" for the required assembly list.
 
@@ -172,11 +172,11 @@ Copy-paste code for each pattern lives in the references. Use the matching file:
 |-------|-------|----------|
 | Report shows no data | Data source is null or binding failed | Set `DevExpress.XtraReports.UI.XtraReportBase.DataSource` before displaying the preview |
 | Parameters don't work | Parameter names don't match data source | Check report's Parameter collection names vs. query param names |
-| DocumentViewer blank | Report document has not been created | Call `DevExpress.XtraReports.UI.XtraReport.CreateDocument()` or use `DevExpress.XtraPrinting.Caching.CachedReportSource.CreateDocumentAsync()` |
+| DocumentViewer or preview blank or empty, even when the app shows a "report loaded" message | The report was loaded and assigned to `DocumentSource`, but its document has not been created: loading a layout or setting `DocumentSource` does not create pages | Call `DevExpress.XtraReports.UI.XtraReport.CreateDocument()` or use `DevExpress.XtraPrinting.Caching.CachedReportSource.CreateDocumentAsync()` |
 | OutOfMemory for 100k+ page report | Report holds entire dataset in memory | Use pagination at data source level, or implement multi-page report with user-selected filters |
 | Designer cannot save when custom `DevExpress.XtraReports.Extensions.ReportStorageExtension` is registered | The storage implementation or its backing store failed | Check `DevExpress.XtraReports.Extensions.ReportStorageExtension.SetNewData()` for new reports, `DevExpress.XtraReports.Extensions.ReportStorageExtension.SetData()` for existing reports, and the backing store's error|
 | SQL validation not working | Handler not registered globally | Register `DevExpress.DataAccess.Sql.SqlDataSource.ValidateCustomSqlQueryGlobal` early |
-| "Cannot load type DevExpress..." | NuGet version mismatch | Verify all DevExpress packages same version (26.1.5, etc.) |
+| "Cannot load type DevExpress..." | NuGet version mismatch | Verify all DevExpress packages same version (26.2.5, etc.) |
 
 ## Constraints & Rules — Important
 
@@ -184,7 +184,7 @@ Copy-paste code for each pattern lives in the references. Use the matching file:
 2. **Parameter visibility**: `Visible=False` hides parameter from preview UI panel, but parameter is still applied to report filter.
 3. **Storage handler registration**: If you use custom report storage, call `DevExpress.XtraReports.Extensions.ReportStorageExtension.RegisterExtensionGlobal()` once in `Program.cs` **before** displaying any designer or preview.
 4. **SQL validation global**: `DevExpress.DataAccess.Sql.SqlDataSource.ValidateCustomSqlQueryGlobal` validates all custom SQL queries. Use `DevExpress.DataAccess.Sql.SqlDataSource.ValidateCustomSqlQuery` for per-instance validation.
-5. **Connection string protection**: Never hardcode credentials. Use `appsettings.json` (.NET 8+) or `app.config` (.NET Framework), or Azure Key Vault for production.
+5. **Connection string protection**: Never hardcode credentials. Use `appsettings.json` (.NET) or `app.config` (.NET Framework), or Azure Key Vault for production.
 6. **Safe deserialization**: A report that uses an `DevExpress.DataAccess.ObjectBinding.ObjectDataSource` with an application-defined type fires `NonTrustedTypeDeserializationException` on load. Register the trusted type with `DevExpress.Utils.DeserializationSettings.RegisterTrustedClass` at startup before you load the report.
 
 ## Using DevExpress Documentation MCP

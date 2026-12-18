@@ -14,6 +14,8 @@ Use this when you are building a **Blazor Web App with Interactive WebAssembly r
 > — Interactive Server (single project) → 📄 [getting-started-js-designer-server.md](getting-started-js-designer-server.md)
 > — Interactive WebAssembly Standalone (no backend, browser-only) → 📄 [getting-started-js-designer-standalone-wasm.md](getting-started-js-designer-standalone-wasm.md)
 
+In an existing project, keep its target framework and DevExpress version. For a new project, use `net10.0` (`net10.0-windows` for WinForms/WPF) and DevExpress `26.2.*`.
+
 ## Setup Workflow
 
 Follow these steps to integrate `DxWasmReportDesigner` into your **Hosted Blazor WebAssembly** app (ASP.NET Core backend + WASM client):

@@ -11,7 +11,7 @@ The WinForms Scheduler prints and previews through the DevExpress **XtraPrinting
 
 ## Prerequisites
 
-Printing requires the XtraPrinting library (`DevExpress.XtraPrinting.v26.1.dll`, provided by the `DevExpress.Win.Printing` package, which most DevExpress Win packages reference transitively). Always guard printing calls with `IsPrintingAvailable`:
+Printing requires the XtraPrinting library (`DevExpress.XtraPrinting.v26.2.dll`, provided by the `DevExpress.Win.Printing` package, which most DevExpress Win packages reference transitively). Always guard printing calls with `IsPrintingAvailable`:
 
 ```csharp
 if (!schedulerControl1.IsPrintingAvailable) {
