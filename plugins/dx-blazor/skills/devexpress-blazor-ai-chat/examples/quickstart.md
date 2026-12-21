@@ -1,3 +1,6 @@
+# AI Chat example: quickstart page
+
+```razor
 @* DevExpress Blazor AI Chat — Quick Start Example
    File: Pages/AIChatPage.razor
 
@@ -76,3 +79,4 @@
         return Task.CompletedTask;
     }
 }
+```

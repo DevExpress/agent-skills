@@ -190,7 +190,7 @@ public class Main {
 }
 ```
 
-A complete program with Code 128, EAN-13, and a QR code with a frame: [examples/QuickStart.java](examples/QuickStart.java).
+A complete program with Code 128, EAN-13, and a QR code with a frame: [examples/QuickStart.md](examples/QuickStart.md).
 
 ## Common Patterns
 
