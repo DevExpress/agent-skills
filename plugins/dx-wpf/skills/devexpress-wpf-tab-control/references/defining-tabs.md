@@ -199,7 +199,7 @@ To configure properties on the *generated* `DXTabItem`s (e.g., `AllowHide`, `Gly
 </dx:DXTabControl>
 ```
 
-> When `Header` is set in `ItemContainerStyle`, you usually don't need `ItemHeaderTemplate` — the header content (a string here) renders with the default text presenter. Use one or the other; not both.
+When `Header` is set in `ItemContainerStyle`, you usually don't need `ItemHeaderTemplate` — the header content (a string here) renders with the default text presenter. Use one or the other; not both.
 
 ### Selecting a Tab from the View Model
 

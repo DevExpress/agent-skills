@@ -1,3 +1,6 @@
+# Editors example: quickstart form
+
+```csharp
 // DevExpress WinForms Editors — Quickstart (C#)
 // Demonstrates: EditValue data binding, masks, ButtonEdit with custom buttons,
 //               SVG glyphs, button-only editors, immediate post on toggle.
@@ -106,3 +109,4 @@ public static class ImmediatePost {
         toggleSwitch1.Properties.InplaceModeImmediatePostChanges = DefaultBoolean.True;
     }
 }
+```

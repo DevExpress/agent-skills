@@ -1,7 +1,7 @@
 {
   "name": "dx-devextreme",
   "description": "DevExtreme skills: App Setup, DataGrid, Scheduler, Form, Chat, Button, SelectBox, DateBox, CheckBox, NumberBox, TextBox, TextArea, DataSource, and Theming for Angular, React, Vue, jQuery, and ASP.NET Core Controls.",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "license": "MIT",
   "author": {
     "name": "DevExpress",

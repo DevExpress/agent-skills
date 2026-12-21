@@ -1,3 +1,6 @@
+# Barcode example: QR code quickstart
+
+```csharp
 // DevExpress Barcode Generation API — Quick Start
 // Generates a QR Code barcode from a URL string and saves it as "qrcode.png"
 //
@@ -33,3 +36,4 @@ using var generator = new BarcodeGenerator(qrOptions);
 generator.Export(urlToEncode, outputStream, DXImageFormat.Png);
 
 Console.WriteLine("QR Code saved to: qrcode.png");
+```

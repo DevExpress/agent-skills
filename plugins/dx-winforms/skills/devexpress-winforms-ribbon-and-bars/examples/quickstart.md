@@ -1,3 +1,6 @@
+# Ribbon and bars example: quickstart form
+
+```csharp
 // DevExpress WinForms Ribbon and Bars — Quickstart (C#)
 // Demonstrates: Ribbon UI (pages/groups, item+links, QAT, status bar) and the
 //               classic BarManager menu/toolbar stack.
@@ -130,3 +133,4 @@ public partial class ClassicForm : DevExpress.XtraEditors.XtraForm {
 
     void CreateNewDocument() { }
 }
+```

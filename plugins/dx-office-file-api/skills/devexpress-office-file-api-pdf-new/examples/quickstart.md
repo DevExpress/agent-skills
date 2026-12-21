@@ -1,3 +1,6 @@
+# PDF example: quickstart
+
+```csharp
 // DevExpress.Docs.Pdf — New PDF Document API Quick Start Example
 // NuGet: dotnet add package DevExpress.Docs.Pdf
 
@@ -174,3 +177,4 @@ public class Program
         Console.WriteLine($"Encrypted: {outputPath}");
     }
 }
+```

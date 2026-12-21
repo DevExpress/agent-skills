@@ -1,3 +1,6 @@
+# Barcode example: Code 128, EAN-13, and QR code (Java)
+
+```java
 // DevExpress Barcode Generation API for Java (CTP): Code 128, EAN-13, and a QR code with a frame.
 // Dependencies: com.devexpress:devexpress-docs-barcode + skija and LWJGL natives (see SKILL.md).
 
@@ -56,3 +59,4 @@ public class QuickStart {
         }
     }
 }
+```

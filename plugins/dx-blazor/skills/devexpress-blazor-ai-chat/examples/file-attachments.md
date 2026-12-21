@@ -1,3 +1,6 @@
+# AI Chat example: file attachments
+
+```razor
 @* DevExpress Blazor AI Chat — File Attachments Example
    File: Pages/AIChatWithFiles.razor
 
@@ -8,7 +11,7 @@
 
    Prerequisites:
    Your AI provider must support multimodal input (e.g., GPT-4o, Claude 3).
-   Register the provider in Program.cs — see quickstart.razor for setup. *@
+   Register the provider in Program.cs — see quickstart.md for setup. *@
 
 @page "/ai-chat-files"
 @rendermode InteractiveServer
@@ -54,3 +57,4 @@
         });
     }
 }
+```

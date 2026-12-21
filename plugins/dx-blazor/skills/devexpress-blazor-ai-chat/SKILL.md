@@ -284,13 +284,13 @@ When you need to:
 
 ## Quick Start Example
 
-📄 [examples/quickstart.razor](examples/quickstart.razor) — complete page with prompt suggestions and system prompt.
+📄 [examples/quickstart.md](examples/quickstart.md) — complete page with prompt suggestions and system prompt.
 
 ### More Examples
 
 | File | What it demonstrates |
 |---|---|
-| 📄 [examples/file-attachments.razor](examples/file-attachments.razor) | PDF and image upload with type/size validation |
+| 📄 [examples/file-attachments.md](examples/file-attachments.md) | PDF and image upload with type/size validation |
 | 📄 [examples/multi-provider.razor](examples/multi-provider.razor) | Switching between Azure OpenAI and Ollama at runtime |
 | 📄 [examples/tool-calling.razor](examples/tool-calling.razor) | AI tool calling with `[AIIntegrationTool]` and `UseDXTools()` |
 | 📄 [examples/save-restore-history.razor](examples/save-restore-history.razor) | Saving and restoring conversation history across page navigations |
@@ -374,8 +374,8 @@ Obtain a component reference to call these methods imperatively:
 
 ## Common Patterns
 
-- **System prompt**: Load via `Initialized` event — `chat.LoadMessages(new[] { new BlazorChatMessage(ChatRole.System, "...") })`. See 📄 [examples/quickstart.razor](examples/quickstart.razor).
-- **File attachments**: Set `FileUploadEnabled="true"` + nest `<DxAIChatFileUploadSettings>` inside `<AIChatSettings>`. See 📄 [examples/file-attachments.razor](examples/file-attachments.razor).
+- **System prompt**: Load via `Initialized` event — `chat.LoadMessages(new[] { new BlazorChatMessage(ChatRole.System, "...") })`. See 📄 [examples/quickstart.md](examples/quickstart.md).
+- **File attachments**: Set `FileUploadEnabled="true"` + nest `<DxAIChatFileUploadSettings>` inside `<AIChatSettings>`. See 📄 [examples/file-attachments.md](examples/file-attachments.md).
 - **Multiple providers**: Register each as `AddKeyedScoped<IChatResponseProvider>("key", ...)` and bind with `ChatResponseProviderServiceKey="@key"`. See 📄 [examples/multi-provider.razor](examples/multi-provider.razor).
 - **Tool calling**: Mark methods with `[AIIntegrationTool]`, register them with `AIToolsContextBuilder` + `AIToolsContextContainer`, and add `.UseDXTools().UseFunctionInvocation()` to the chat client pipeline. See 📄 [examples/tool-calling.razor](examples/tool-calling.razor).
 - **Save/restore history**: Call `chat.SaveMessages()` on navigate-away, `chat.LoadMessages(saved)` on return; restore only `User` and `Assistant` messages. See 📄 [examples/save-restore-history.razor](examples/save-restore-history.razor).
